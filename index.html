@@ -82,9 +82,9 @@ h1{font-size:clamp(42px,11vw,112px);line-height:1;letter-spacing:-.04em;font-wei
 .btn.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
 .btn.p:hover{box-shadow:0 10px 28px color-mix(in srgb,var(--acc) 35%,transparent)}
 
-/* Zero-reflow Star Sync ribbon game */
-.mq{position:relative;overflow:hidden;border-top:1px solid var(--line);padding:46px 0 26px;display:grid;gap:12px;font-size:clamp(28px,6.5vw,68px);font-weight:600;letter-spacing:-.03em;white-space:nowrap;line-height:1.22;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;scroll-margin-top:72px;contain:layout style paint}
-.mq+section{border-top:0}
+/* Zero-reflow Star Sync ribbon game with expanded bottom tap zone */
+.mq{position:relative;overflow:hidden;border-top:1px solid var(--line);padding:52px 0 46px;display:grid;gap:12px;font-size:clamp(28px,6.5vw,68px);font-weight:600;letter-spacing:-.03em;white-space:nowrap;line-height:1.22;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;scroll-margin-top:72px;contain:layout style paint}
+.mq+section{border-top:0;padding-top:44px}
 .mq .row{overflow:visible;white-space:nowrap;padding-bottom:.16em;pointer-events:none}
 .mq .track{display:inline-flex;width:max-content;will-change:transform}
 .mq .r0 span{padding-right:.25em;color:transparent;-webkit-text-stroke:1px var(--mute)}
@@ -92,16 +92,17 @@ h1{font-size:clamp(42px,11vw,112px);line-height:1;letter-spacing:-.04em;font-wei
 .mq em{font-style:normal;color:var(--candy);padding:0 .35em;display:inline-block}
 .mq canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 
-.hud{position:absolute;right:10px;top:6px;z-index:4;display:flex;align-items:center;gap:6px;max-width:calc(100% - 20px);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:11px;line-height:1.2;opacity:0;transform:translate3d(0,-8px,0) scale(.94);transition:opacity .25s,transform .25s;pointer-events:none}
+/* Larger, well-proportioned HUD score bar */
+.hud{position:absolute;right:12px;top:10px;z-index:4;display:flex;align-items:center;gap:9px;max-width:calc(100% - 24px);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;line-height:1.2;opacity:0;transform:translate3d(0,-8px,0) scale(.94);transition:opacity .25s,transform .25s;pointer-events:none}
 .mq.on .hud{opacity:1;transform:translate3d(0,0,0) scale(1)}
-.hud .t{color:var(--mute);white-space:nowrap}
-.hud b{color:var(--candy);font-size:13px;min-width:1.2em;text-align:right;font-variant-numeric:tabular-nums;display:inline-block;transition:transform .16s ease-out}
-.hud .bdg{color:var(--candy);font-weight:700;letter-spacing:.04em;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
-.meter{width:38px;height:4px;background:var(--line);border-radius:4px;overflow:hidden;flex-shrink:0}
-.meter i{display:block;width:100%;height:100%;background:linear-gradient(90deg,var(--candy),var(--cyan),var(--pink));transform-origin:left center;transform:scaleX(.12);transition:transform .25s ease-out;will-change:transform}
+.hud .t{color:var(--mute);white-space:nowrap;font-weight:500}
+.hud b{color:var(--candy);font-size:16px;min-width:1.4em;text-align:right;font-variant-numeric:tabular-nums;display:inline-block;transition:transform .16s ease-out}
+.hud .bdg{color:var(--candy);font-size:12px;font-weight:700;letter-spacing:.05em;white-space:nowrap;max-width:118px;overflow:hidden;text-overflow:ellipsis}
+.meter{width:56px;height:6px;background:var(--line);border-radius:6px;overflow:hidden;flex-shrink:0}
+.meter i{display:block;width:100%;height:100%;background:linear-gradient(90deg,var(--candy),var(--cyan),var(--pink));transform-origin:left center;transform:scaleX(.12);transition:transform .25s ease-out}
 
 /* Hint anchored right near the ribbons, shown once on first interaction */
-.ribbon-hint{position:absolute;left:50%;top:10px;transform:translate3d(-50%,-6px,0) scale(.94);z-index:4;background:var(--acc);color:var(--on);border-radius:99px;padding:6px 16px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.ribbon-hint{position:absolute;left:50%;top:12px;transform:translate3d(-50%,-6px,0) scale(.94);z-index:4;background:var(--acc);color:var(--on);border-radius:99px;padding:7px 18px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .ribbon-hint.show{opacity:1;transform:translate3d(-50%,0,0) scale(1)}
 
 /* Sections & cards (mobile-first) */
@@ -154,12 +155,13 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   .hero{min-height:calc(100svh - 60px);padding:8vh 20px}
   .btns{gap:14px;margin-top:36px}
   .btn{padding:13px 24px;font-size:15px}
-  .mq{padding:52px 0 32px;gap:14px;scroll-margin-top:76px}
-  .hud{right:12px;top:8px;padding:4px 12px;gap:8px;font-size:12px}
-  .hud b{font-size:15px}
-  .hud .bdg{max-width:140px}
-  .meter{width:48px}
-  .ribbon-hint{top:12px;padding:7px 18px;font-size:13px}
+  .mq{padding:58px 0 54px;gap:14px;scroll-margin-top:76px}
+  .mq+section{padding-top:66px}
+  .hud{right:16px;top:12px;padding:7px 16px;gap:11px;font-size:14px}
+  .hud b{font-size:18px}
+  .hud .bdg{font-size:13px;max-width:155px}
+  .meter{width:72px;height:6px}
+  .ribbon-hint{top:14px;padding:8px 20px;font-size:13px}
   section{padding:88px 0}
   form{grid-template-columns:1fr 1fr;gap:14px}
   .f{grid-column:1/-1}
@@ -294,7 +296,7 @@ if(matchMedia('(hover:hover) and (min-width:768px)').matches){
 // Back to top
 document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})});
 
-// Star Sync ribbon game: zero layout reads on click + deferred audio + single-canvas fx
+// Star Sync ribbon game: ultra-light mobile rendering (1x canvas + cached text sprites)
 (()=>{
   const band=document.getElementById('star-sync');
   if(!band)return;
@@ -329,21 +331,47 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
   };
 
   band.innerHTML='<canvas class="fx" aria-hidden="true"></canvas><div class="hud"><span class="t">Score</span><b>0</b><span class="meter"><i></i></span><span class="bdg"></span></div><div class="ribbon-hint" id="ribbon-hint" aria-live="polite">✦ Match the stars</div>';
-  const cvs=band.querySelector('canvas.fx'),ctx=cvs.getContext('2d');
+  const cvs=band.querySelector('canvas.fx'),ctx=cvs.getContext('2d',{alpha:true,desynchronized:true});
   const hud=band.querySelector('.hud'),sc=hud.querySelector('b'),bar=hud.querySelector('i'),bdgEl=hud.querySelector('.bdg'),hintEl=band.querySelector('#ribbon-hint');
   if(bdgEl)bdgEl.textContent=topBadgeLabel();
 
   let speed=BASE_SPEED,score=0,streak=0,on=false,hintShown=false,last=0,cool=0,rzTimer=0,actx=null,bumpTimer=0;
-  let bandW=0,bandH=0,beamTop=0,beamH=40,baseTol=28,inView=true,dpr=1,flashT=0,flashColor='#c6ff3d';
+  let bandW=0,bandH=0,beamTop=0,beamH=40,baseTol=28,inView=true,canvasDirty=false,flashT=0,flashColor='#c6ff3d';
 
   const beams=[],rings=[],sparks=[],pops=[];
+  const spriteCache=new Map();
 
   const isLight=()=>document.documentElement.dataset.theme==='light';
   const candyHex=(idx=Math.floor(streak/3)%4)=>(isLight()?PALETTE_HEX_LIGHT:PALETTE_HEX_DARK)[idx];
   const badHex=()=>isLight()?'#d92648':'#ff4f6d';
   const muteHex=()=>isLight()?'#5f5f5c':'#8a8a88';
 
-  function schedulePluck(step,isMiss){
+  // Pre-bake popup text onto tiny offscreen canvases to avoid fillText rasterization stalls on mobile
+  function getLabelSprite(text,color){
+    const key=text+'|'+color;
+    let spr=spriteCache.get(key);
+    if(spr)return spr;
+    const c=document.createElement('canvas');
+    const g=c.getContext('2d');
+    const font='700 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+    g.font=font;
+    const w=Math.ceil(g.measureText(text).width)+12;
+    const h=26;
+    c.width=w;c.height=h;
+    g.font=font;
+    g.fillStyle=color;
+    g.textAlign='center';
+    g.textBaseline='middle';
+    g.fillText(text,w*0.5,h*0.5);
+    spr={c,hw:w*0.5,hh:h*0.5};
+    if(spriteCache.size>48)spriteCache.clear();
+    spriteCache.set(key,spr);
+    return spr;
+  }
+
+  function schedulePluck(step,isMiss,isTouch){
+    // Skip Web Audio on touch devices to avoid mobile audio-thread hitching during taps
+    if(isTouch)return;
     setTimeout(()=>{
       try{
         const Ctx=window.AudioContext||window.webkitAudioContext;
@@ -379,10 +407,9 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
   const measure=()=>{
     bandW=band.clientWidth;
     bandH=band.clientHeight;
-    dpr=Math.min(2,window.devicePixelRatio||1);
-    cvs.width=Math.max(1,Math.round(bandW*dpr));
-    cvs.height=Math.max(1,Math.round(bandH*dpr));
-    ctx.setTransform(dpr,0,0,dpr,0,0);
+    // 1x canvas buffer keeps mobile GPU clear/composite instant
+    cvs.width=Math.max(1,bandW);
+    cvs.height=Math.max(1,bandH);
 
     const r0=rows[0].row,r1=rows[1].row;
     beamTop=r0.offsetTop+r0.offsetHeight*.25;
@@ -432,27 +459,28 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
   }
 
   function spawnFx(text,color,x,y,count,withBeam,isPerfect){
-    if(withBeam)beams.push({x,t:0,dur:.5,color});
-    rings.push({x,y,t:0,dur:.58,color,perf:isPerfect});
-    pops.push({text,x,y,t:0,dur:.78,color});
+    if(withBeam)beams.push({x,t:0,dur:.46,color});
+    rings.push({x,y,t:0,dur:.52,color,perf:isPerfect});
+    pops.push({spr:getLabelSprite(text,color),x,y,t:0,dur:.74});
     for(let i=0;i<count;i++){
-      const a=Math.random()*6.283,spd=75+Math.random()*115;
-      sparks.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,t:0,dur:.52,color});
+      const a=Math.random()*6.283,spd=75+Math.random()*110;
+      sparks.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,t:0,dur:.48,color});
     }
     flashT=1;
     flashColor=color;
+    canvasDirty=true;
   }
 
   function updateHud(){
     sc.textContent=score;
-    sc.style.transform='scale(1.26)';
+    sc.style.transform='scale(1.24)';
     clearTimeout(bumpTimer);
     bumpTimer=setTimeout(()=>{sc.style.transform=''},140);
     const mastery=Math.min(1,streak/35);
     bar.style.transform=`scaleX(${(0.12+mastery*0.88).toFixed(3)})`;
   }
 
-  function hit(x,y,diff,win){
+  function hit(x,y,diff,win,isTouch){
     cool=performance.now()+280;
     const isPerfect=diff<=win*0.38;
     if(isPerfect){
@@ -465,32 +493,32 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
       const label=milestone
         ? (milestone.isNew?`NEW ${milestone.label}!`:`${milestone.label} ×${streak}`)
         : (streak>=3?`PERFECT ×${streak}`:'PERFECT +1');
-      spawnFx(label,candyHex(),x,y,milestone?14:9,true,true);
-      schedulePluck(streak-1,false);
+      spawnFx(label,candyHex(),x,y,milestone?10:7,true,true);
+      schedulePluck(streak-1,false,isTouch);
     }else{
       score+=1;
-      spawnFx('CLOSE +1',muteHex(),x,y,5,false,false);
-      schedulePluck(Math.max(0,streak-1),false);
+      spawnFx('CLOSE +1',muteHex(),x,y,4,false,false);
+      schedulePluck(Math.max(0,streak-1),false,isTouch);
     }
     updateHud();
   }
 
-  function miss(x,y){
+  function miss(x,y,isTouch){
     cool=performance.now()+450;
     streak=0;
     band.style.setProperty('--candy','var(--acc)');
     speed=Math.max(MIN_SPEED,speed*0.92);
     spawnFx('off-beat',badHex(),x,y,4,false,false);
-    schedulePluck(0,true);
+    schedulePluck(0,true,isTouch);
     updateHud();
   }
 
-  function handleInteract(x,y){
+  function handleInteract(x,y,isTouch){
     triggerHintOnce();
     if(!on){
       on=true;
       band.classList.add('on');
-      schedulePluck(0,false);
+      schedulePluck(0,false,isTouch);
       updateHud();
       return;
     }
@@ -509,28 +537,31 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
         if(diff<best){best=diff;bx=(a+d)*0.5}
       }
     }
-    if(best<=win)hit(bx,bandH*0.5,best,win);
-    else miss(x,y);
+    if(best<=win)hit(bx,(rows[0].row.offsetTop+rows[1].row.offsetTop+rows[1].row.offsetHeight)*0.5,best,win,isTouch);
+    else miss(x,y,isTouch);
   }
 
   band.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
-    // .row has pointer-events:none so e.target is #star-sync; offsetX/Y avoids layout reads
     const x=typeof e.offsetX==='number'?e.offsetX:bandW*0.5;
     const y=typeof e.offsetY==='number'?e.offsetY:bandH*0.5;
-    handleInteract(x,y);
+    handleInteract(x,y,e.pointerType==='touch');
   },{passive:true});
 
   band.addEventListener('keydown',e=>{
-    if(e.key===' '||e.key==='Enter'){e.preventDefault();handleInteract(bandW*0.5,bandH*0.5)}
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();handleInteract(bandW*0.5,bandH*0.5,false)}
   });
 
   function drawCanvas(dt){
-    if(!beams.length&&!rings.length&&!sparks.length&&!pops.length&&flashT<=0)return;
+    const active=beams.length||rings.length||sparks.length||pops.length||flashT>0;
+    if(!active){
+      if(canvasDirty){ctx.clearRect(0,0,bandW,bandH);canvasDirty=false}
+      return;
+    }
     ctx.clearRect(0,0,bandW,bandH);
 
     if(flashT>0){
-      ctx.globalAlpha=flashT*0.12;
+      ctx.globalAlpha=flashT*0.11;
       ctx.fillStyle=flashColor;
       ctx.fillRect(0,0,bandW,bandH);
       flashT=Math.max(0,flashT-dt*4.5);
@@ -568,24 +599,16 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
       s.vx*=0.94;s.vy*=0.94;
       ctx.globalAlpha=1-p;
       ctx.fillStyle=s.color;
-      const rad=3.4*(1-p*0.7);
-      ctx.beginPath();
-      ctx.arc(s.x,s.y,rad,0,6.283);
-      ctx.fill();
+      const rad=3.2*(1-p*0.7);
+      ctx.fillRect(s.x-rad,s.y-rad,rad*2,rad*2);
     }
 
-    if(pops.length){
-      ctx.font='700 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-      ctx.textAlign='center';
-      ctx.textBaseline='middle';
-      for(let i=pops.length-1;i>=0;i--){
-        const m=pops[i];m.t+=dt;
-        const p=m.t/m.dur;
-        if(p>=1){pops.splice(i,1);continue}
-        ctx.globalAlpha=1-p*p;
-        ctx.fillStyle=m.color;
-        ctx.fillText(m.text,m.x,m.y-p*28);
-      }
+    for(let i=pops.length-1;i>=0;i--){
+      const m=pops[i];m.t+=dt;
+      const p=m.t/m.dur;
+      if(p>=1){pops.splice(i,1);continue}
+      ctx.globalAlpha=1-p*p;
+      ctx.drawImage(m.spr.c,(m.x-m.spr.hw)|0,(m.y-p*28-m.spr.hh)|0);
     }
     ctx.globalAlpha=1;
   }
