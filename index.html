@@ -8,7 +8,7 @@
     /    _____\
 =========================
 Haytham Asaya
-V 6.1
+V 6.2
 =========================
 -->
 <html lang="en">
@@ -302,7 +302,7 @@ if(matchMedia('(hover:hover) and (min-width:768px)').matches){
 // Back to top
 document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})});
 
-// Star Sync ribbon game: zero layout reads on click + deferred audio + single-canvas fx
+// Star Sync ribbon game: zero layout reads on click + clean canvas clear + instant HUD transition
 (()=>{
   const band=document.getElementById('star-sync');
   if(!band)return;
@@ -341,9 +341,9 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
   const hud=band.querySelector('.hud'),sc=hud.querySelector('b'),bar=hud.querySelector('i'),bdgEl=hud.querySelector('.bdg'),hintEl=band.querySelector('#ribbon-hint');
   if(bdgEl)bdgEl.textContent=topBadgeLabel();
 
-  let speed=BASE_SPEED,score=0,streak=0,on=false,hintShown=false,last=0,cool=0,raf=0,actx=null,bumpTimer=0,midY=0,down=null;
+  let speed=BASE_SPEED,score=0,streak=0,on=false,hintShown=false,hintTimer=0,last=0,cool=0,raf=0,actx=null,bumpTimer=0,midY=0,down=null;
   const coarse=matchMedia("(pointer:coarse)").matches;
-  let bandW=0,bandH=0,beamTop=0,beamH=40,baseTol=28,inView=true,dpr=1,flashT=0,flashColor='#c6ff3d';
+  let bandW=0,bandH=0,beamTop=0,beamH=40,baseTol=28,inView=true,dpr=1,flashT=0,flashColor='#c6ff3d',dirty=false;
 
   const beams=[],rings=[],sparks=[],pops=[];
 
@@ -352,7 +352,6 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
   const badHex=()=>isLight()?'#d92648':'#ff4f6d';
   const muteHex=()=>isLight()?'#5f5f5c':'#8a8a88';
 
-  // Audio is created/resumed inside the user's gesture (no setTimeout), so iOS unlocks it and the first hit never stutters
   function audio(){
     try{
       if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;actx=new C()}
@@ -409,11 +408,13 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
     });
   };
   measure();
-  // Re-measure only when the ribbon box really changes (mobile address-bar scroll fires 'resize' constantly)
   if('ResizeObserver' in window){let pw=bandW,ph=bandH;new ResizeObserver(()=>{if(band.clientWidth!==pw||band.clientHeight!==ph){measure();pw=bandW;ph=bandH}}).observe(band)}
   else addEventListener('resize',measure,{passive:true});
 
-  const visObs=new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}},{rootMargin:'120px'});
+  const visObs=new IntersectionObserver(es=>{
+    inView=es[0].isIntersecting;
+    if(inView&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}
+  },{rootMargin:'120px'});
   visObs.observe(band);
 
   const hitWindow=()=>{
@@ -421,12 +422,16 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
     return Math.max(coarse?15:11,baseTol*(1-tighten));
   };
 
-  function revealHud(){band.classList.add('on');hintEl&&hintEl.classList.remove('show')}
+  function revealHud(){
+    clearTimeout(hintTimer);
+    band.classList.add('on');
+    hintEl&&hintEl.classList.remove('show');
+  }
   function triggerHintOnce(){
     if(hintShown||!hintEl)return;
     hintShown=true;
     hintEl.classList.add('show');
-    setTimeout(revealHud,2300);
+    hintTimer=setTimeout(revealHud,1300);
   }
 
   function applyCandyHue(){
@@ -454,6 +459,7 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
     }
     flashT=1;
     flashColor=color;
+    dirty=true;
   }
 
   function updateHud(){
@@ -520,8 +526,6 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
     else miss(x,y);
   }
 
-  // Mouse reacts instantly. Touch registers on release (so dragging to scroll never counts as a miss),
-  // but judges the ribbon positions captured at touch-down, so timing still feels instant.
   band.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'){if(e.button===0)handleInteract(e.offsetX,e.offsetY);return}
     down={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,ox:e.offsetX,oy:e.offsetY,x0:rows[0].x,x1:rows[1].x};
@@ -541,7 +545,12 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
   });
 
   function drawCanvas(dt){
-    if(!beams.length&&!rings.length&&!sparks.length&&!pops.length&&flashT<=0)return;
+    const active=beams.length||rings.length||sparks.length||pops.length||flashT>0;
+    if(!active){
+      if(dirty){ctx.clearRect(0,0,bandW,bandH);dirty=false}
+      return;
+    }
+    dirty=true;
     ctx.clearRect(0,0,bandW,bandH);
 
     if(flashT>0){
@@ -605,10 +614,8 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
     ctx.globalAlpha=1;
   }
 
-  // The loop only runs while the ribbon is on screen
   function frame(t){
-    raf=0;
-    if(!inView)return;
+    if(!inView){raf=0;return}
     const dt=Math.min((t-last)/1000||0,.05);last=t;
     for(let i=0;i<rows.length;i++){
       const r=rows[i];
