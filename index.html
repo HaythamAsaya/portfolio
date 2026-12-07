@@ -8,7 +8,7 @@
     /    _____\
 =========================
 Haytham Asaya
-V 6.3
+V 6.6
 =========================
 -->
 <html lang="en">
@@ -106,6 +106,11 @@ h1{font-size:clamp(42px,11vw,112px);line-height:1;letter-spacing:-.04em;font-wei
 .ribbon-hint{position:absolute;left:50%;bottom:14px;transform:translate3d(-50%,8px,0) scale(.94);z-index:4;background:var(--acc);color:var(--on);border-radius:99px;padding:10px 20px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .ribbon-hint.show{opacity:1;transform:translate3d(-50%,0,0) scale(1)}
 
+.win{white-space:normal;position:absolute;left:0;right:0;bottom:10px;margin:0 auto;width:min(560px,calc(100% - 24px));z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;background:var(--acc);color:var(--on);border-radius:24px;font-size:13px;font-weight:700;line-height:1.25;letter-spacing:0;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform:translate3d(0,12px,0) scale(.96);transition:opacity .3s,transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.win span{min-width:0}
+.win a{flex:none;background:var(--on);color:var(--acc);padding:9px 16px;border-radius:99px;white-space:nowrap}
+.mq.won .win{opacity:1;transform:none;pointer-events:auto}
+.mq.won .hud{opacity:0}
 /* Sections & cards (mobile-first) */
 section{padding:64px 0;border-top:1px solid var(--line)}
 h2{font-size:clamp(28px,7vw,48px);letter-spacing:-.03em;font-weight:600;margin-bottom:28px}
@@ -162,6 +167,7 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   .hud .bdg{max-width:160px}
   .meter{height:12px}
   .ribbon-hint{bottom:18px;padding:11px 24px;font-size:14px}
+  .win{bottom:14px;font-size:14px;padding:12px 12px 12px 22px}
   section{padding:88px 0}
   form{grid-template-columns:1fr 1fr;gap:14px}
   .f{grid-column:1/-1}
@@ -314,16 +320,18 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
     ["UI/UX Design","Web Apps","Motion","Branding","Graphic Design","Strategy"],
     ["Let's create","Bold ideas","Pixel perfect","Fast & clean"]
   ];
-  const K=RM?.6:1,BASE=78*K,CEIL=230*K,MIN=52*K,SMOOTH=6;
+  const K=RM?.6:1,BASE=78*K,CEIL=215*K,SMOOTH=6;
+  /* progress: perfect +1, close +.4, miss -8 (never a full reset). Ranks sit on it; reaching ETERNAL = synced. */
+  const GOAL=100,GAIN_PERFECT=1,GAIN_CLOSE=.4,LOSS_MISS=8;
   const PALETTE_CSS=['var(--acc)','var(--cyan)','var(--pink)','var(--violet)'];
   const HEX_D=['#c6ff3d','#00c2ff','#ff4fd8','#7b5cff'];
   const HEX_L=['#3a5f0b','#0077b6','#c41e8a','#5a38e8'];
   const SCALE=[261.63,293.66,329.63,392.00,440.00,523.25,587.33,659.25];
   const BADGES=[
-    {streak:5,id:'spark',label:'✦ SPARK'},
-    {streak:12,id:'prism',label:'✦ PRISM'},
-    {streak:22,id:'supernova',label:'✦ SUPERNOVA'},
-    {streak:35,id:'eternal',label:'✦ ETERNAL'}
+    {streak:14,id:'spark',label:'✦ SPARK'},
+    {streak:34,id:'prism',label:'✦ PRISM'},
+    {streak:63,id:'supernova',label:'✦ SUPERNOVA'},
+    {streak:100,id:'eternal',label:'✦ ETERNAL'}
   ];
   const KEY='asaya_starsync_badges_v2',BEST_KEY='asaya_starsync_best';
 
@@ -332,12 +340,12 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
   try{best=+localStorage.getItem(BEST_KEY)||0}catch(_){}
   const topBadge=()=>{let c='';for(const b of BADGES)if(unlocked.has(b.id))c=b.label;return c};
 
-  band.innerHTML='<canvas class="fx" aria-hidden="true"></canvas><div class="hud"><span class="t">Score</span><b>0</b><span class="meter"><i></i></span><span class="bdg"></span></div><div class="ribbon-hint" id="ribbon-hint" aria-live="polite">✦ Match the stars</div>';
+  band.innerHTML='<canvas class="fx" aria-hidden="true"></canvas><div class="hud"><span class="t">Score</span><b>0</b><span class="meter"><i></i></span><span class="bdg"></span></div><div class="ribbon-hint" id="ribbon-hint" aria-live="polite">✦ Match the stars</div><div class="win"><span>✦ Synced! Let\'s build something together</span><a href="#contact">Say hello →</a></div>';
   const cvs=band.querySelector('canvas.fx'),ctx=cvs.getContext('2d');
   const hud=band.querySelector('.hud'),sc=hud.querySelector('b'),bar=hud.querySelector('i'),bdgEl=hud.querySelector('.bdg'),hintEl=band.querySelector('#ribbon-hint');
   bdgEl.textContent=topBadge();
 
-  let speed=BASE,vis=BASE,score=0,beat=false,streak=0,on=false,hintShown=false,hintTimer=0,last=0,cool=0,raf=0,actx=null,down=null;
+  let prog=0,winTO=0,speed=BASE,vis=BASE,score=0,beat=false,streak=0,on=false,hintShown=false,hintTimer=0,last=0,cool=0,raf=0,actx=null,down=null;
   let inView=true,q=RM?.5:1,emaDt=.0167,slowN=0,drew=false,flashT=0,flashHex='#c6ff3d',flashX=0,pUntil=0,pn=0;
   let bandW=0,bandH=0,beamTop=0,beamH=40,baseTol=28,dpr=1,fs=40,y0=0,y1=0,midY=0;
 
@@ -457,23 +465,27 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
     }
     return BP;
   }
-  const hitWindow=()=>Math.max(coarse?15:11,baseTol*(1-Math.min(.64,streak*.022)));
+  const hitWindow=()=>Math.max(coarse?15:11,baseTol*(1-Math.min(.35,streak*.012)),speed*2*.07);
 
   function revealHud(){clearTimeout(hintTimer);band.classList.add('on');hintEl.classList.remove('show')}
   function triggerHintOnce(){
     if(hintShown)return;hintShown=true;
     hintEl.classList.add('show');hintTimer=setTimeout(revealHud,1300);
   }
-  function milestone(){
-    const b=BADGES.find(x=>x.streak===streak);if(!b)return null;
-    const isNew=!unlocked.has(b.id);unlocked.add(b.id);bdgEl.textContent=topBadge();
-    try{localStorage.setItem(KEY,JSON.stringify([...unlocked]))}catch(_){}
-    return {label:b.label,isNew};
+  const speedFor=()=>BASE+(CEIL-BASE)*Math.pow(prog/GOAL,.7);
+  function gain(d){
+    const before=prog;prog=Math.min(GOAL,prog+d);speed=speedFor();
+    let r=null;
+    for(const b of BADGES)if(before<b.streak&&prog>=b.streak&&b.streak<GOAL){
+      const isNew=!unlocked.has(b.id);unlocked.add(b.id);r={label:b.label,isNew};
+    }
+    if(r){bdgEl.textContent=topBadge();try{localStorage.setItem(KEY,JSON.stringify([...unlocked]))}catch(_){}}
+    return r;
   }
   function updateHud(){
     sc.textContent=score;
     if(!RM)sc.animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
-    bar.style.transform=`scaleX(${(.12+Math.min(1,streak/35)*.88).toFixed(3)})`;
+    bar.style.transform=`scaleX(${(.06+(prog/GOAL)*.94).toFixed(3)})`;
   }
   const jolt=(el,px)=>{if(RM)return;el.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(${-px}px,0,0)`},{transform:`translate3d(${px*.8}px,0,0)`},{transform:`translate3d(${-px*.4}px,0,0)`},{transform:'translate3d(0,0,0)'}],{duration:320,easing:'ease-out'})};
 
@@ -484,14 +496,13 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
       streak++;
       hud.style.setProperty('--candy',PALETTE_CSS[Math.floor(streak/3)%4]);
       score+=1+(streak/5|0);
-      speed=Math.min(CEIL,speed+(CEIL-speed)*.09);
-      const ms=milestone();
+      const ms=gain(GAIN_PERFECT);
       const label=ms?(ms.isNew?`NEW ${ms.label}!`:`${ms.label} ×${streak}`):(streak>=3?`PERFECT ×${streak}`:'PERFECT +1');
       celebrate(x,y,label,candyHex(),!!ms,true);
       pluck(streak-1,false,streak>=5);
       haptic(streak%5===0?[12,40,18]:12);
     }else{
-      score+=1;
+      score+=1;gain(GAIN_CLOSE);
       celebrate(x,y,'CLOSE +1',muteHex(),false,false);
       pluck(Math.max(0,streak-1),false,false);
       haptic(8);
@@ -501,11 +512,12 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
       best=score;try{localStorage.setItem(BEST_KEY,best)}catch(_){}
     }
     updateHud();
+    if(prog>=GOAL)syncWin();
   }
   function miss(x,y){
     cool=performance.now()+450;streak=0;
     hud.style.setProperty('--candy','var(--acc)');
-    speed=Math.max(MIN,speed*.92);
+    prog=Math.max(0,prog-LOSS_MISS);speed=speedFor();
     const hx=badHex();
     flashHex=hx;flashX=x;flashT=.7;
     rings.push({x,y,t:0,dur:.45,c:hx,w:2});
@@ -513,6 +525,20 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
     pops.push({sp:popSprite('off-beat',hx,16),x:clampX(x),y,t:0,dur:.7});
     jolt(hud,7);for(const r of rows)jolt(r.row,6);
     pluck(0,true);haptic(35);updateHud();
+  }
+  function fanfare(){
+    const a=audio();if(!a)return;
+    try{const t=a.currentTime;[0,2,4,5,7].forEach((n,i)=>{voice(a,'sine',SCALE[n],t+i*.09,.06,.5);voice(a,'sine',SCALE[n]*2,t+i*.09,.02,.6)})}catch(_){}
+  }
+  function syncWin(){
+    const P=PAL();unlocked.add('eternal');bdgEl.textContent=topBadge();try{localStorage.setItem(KEY,JSON.stringify([...unlocked]))}catch(_){}
+    for(let i=0;i<6;i++){const x=bandW*(.08+i*.168),c=P[i%4];beams.push({x,t:-i*.07,dur:.7,c});rings.push({x,y:midY,t:-i*.07,dur:.8,c,w:3})}
+    for(let i=0,n=Math.round(40*q);i<n;i++){const a=-Math.PI*(.1+Math.random()*.8),sp=160+Math.random()*320;emit(bandW*.5,midY,Math.cos(a)*sp,Math.sin(a)*sp-40,1+Math.random()*.6,5+Math.random()*6,P[i%4],1)}
+    flashHex=P[0];flashX=bandW*.5;flashT=1;
+    pops.push({sp:popSprite('✦ SYNCED ✦',P[0],26),x:clampX(bandW*.5),y:midY-6,t:0,dur:1.6});
+    fanfare();haptic([20,40,20,40,60]);
+    band.classList.add('won');clearTimeout(winTO);winTO=setTimeout(()=>band.classList.remove('won'),7000);
+    prog=0;speed=BASE;streak=0;hud.style.setProperty('--candy','var(--acc)');updateHud();
   }
   function tryHit(){
     if(performance.now()<cool)return 'cool';
@@ -527,6 +553,7 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
   /* Mouse: instant. Touch: hits fire on touch-down (zero lag); a miss only counts if the touch ends as a
      real tap, so scrolling the page with a finger on the ribbons is never punished. */
   band.addEventListener('pointerdown',e=>{
+    if(e.target.closest&&e.target.closest('.win'))return;
     if(e.pointerType==='mouse'){if(e.button===0)press(e.offsetX,e.offsetY);return}
     down={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,ox:e.offsetX,oy:e.offsetY,s:0};
     if(on){const s=tryHit();down.s=s==='hit'?1:s==='miss'?2:0}
@@ -626,7 +653,7 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
       if(BP.best<=win){const p=(now%520)/520;ctx.globalAlpha=(1-p)*.8*aMul;ctx.lineWidth=2;ctx.beginPath();ctx.arc(BP.bx,midY,fs*(.5+p*.9),0,6.283);ctx.stroke()}
     }
     for(let i=beams.length-1;i>=0;i--){
-      const b=beams[i];b.t+=dt;const p=b.t/b.dur;
+      const b=beams[i];b.t+=dt;if(b.t<0)continue;const p=b.t/b.dur;
       if(p>=1){beams.splice(i,1);continue}
       const a=(1-p)*aMul,h=beamH*(p<.3?.2+p/.3*.8:1),yy=beamTop+(beamH-h)/2,w=3+22*(1-p);
       ctx.fillStyle=b.c;ctx.globalAlpha=a*.18;ctx.fillRect(b.x-w/2,yy,w,h);
