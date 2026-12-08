@@ -8,44 +8,25 @@
     /    _____\
 =========================
 Haytham Asaya
-V 6.6
+V 7.0
 =========================
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Haytham Asaya | Designer &amp; Developer</title>
-<meta name="description" content="Explore the professional portfolio of Haytham Asaya, designer and developer, featuring design and web development projects.">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://asaya.netlify.app/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Haytham Asaya | Designer &amp; Developer">
-<meta property="og:description" content="Explore Haytham Asaya's design and development portfolio.">
-<meta property="og:url" content="https://asaya.netlify.app/">
+<title>Haytham Asaya — Designer & Developer</title>
+<meta name="description" content="Haytham Asaya designs and builds digital experiences that captivate, perform and deliver results.">
+<meta property="og:title" content="Haytham Asaya">
+<meta property="og:description" content="Crafting digital experiences with passion and precision">
 <meta property="og:image" content="https://asaya.netlify.app/png.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://asaya.netlify.app/">
+<meta property="og:type" content="website">
 <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
 <meta name="author" content="Haytham Asaya">
 <link rel="icon" type="image/png" href="png.png">
 <link rel="apple-touch-icon" href="png.png">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  "url": "https://asaya.netlify.app/",
-  "mainEntity": {
-    "@type": "Person",
-    "@id": "https://asaya.netlify.app/#person",
-    "name": "Haytham Asaya",
-    "alternateName": "Asaya",
-    "url": "https://asaya.netlify.app/",
-    "jobTitle": "Designer and Developer",
-    "description": "Professional design and web development portfolio."
-  }
-}
-</script>
 <script>addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
 <style>
 :root{--bg:#0b0b0c;--fg:#f2f2f0;--mute:#8a8a88;--line:#222224;--card:#141416;--acc:#c6ff3d;--on:#000;--err:#ff7ac6;--bad:#ff4f6d;--violet:#7b5cff;--cyan:#00c2ff;--pink:#ff4fd8;--candy:#c6ff3d}
@@ -166,7 +147,7 @@ label.err{color:var(--err)}
 #msg.ok{color:var(--acc)}
 
 footer{padding:36px 0;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer .w{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .r{opacity:0;transform:translateY(18px);transition:opacity .65s,transform .65s}
 .r.in{opacity:1;transform:none}
 
@@ -555,7 +536,7 @@ document.querySelectorAll('#top,.logo').forEach(a=>a.onclick=e=>{e.preventDefaul
     for(let i=0,n=Math.round(40*q);i<n;i++){const a=-Math.PI*(.1+Math.random()*.8),sp=160+Math.random()*320;emit(bandW*.5,midY,Math.cos(a)*sp,Math.sin(a)*sp-40,1+Math.random()*.6,5+Math.random()*6,P[i%4],1)}
     flashHex=P[0];flashX=bandW*.5;flashT=1;
     pops.push({sp:popSprite('✦ SYNCED ✦',P[0],26),x:clampX(bandW*.5),y:midY-6,t:0,dur:1.6});
-    fanfare();haptic([20,40,20,40,60]);
+    fanfare();haptic([20,40,20,40,60]);dispatchEvent(new Event('starsync'));
     band.classList.add('won');clearTimeout(winTO);winTO=setTimeout(()=>band.classList.remove('won'),7000);
     prog=0;speed=BASE;streak=0;hud.style.setProperty('--candy','var(--acc)');updateHud();
   }
@@ -744,6 +725,451 @@ f.querySelector('button').addEventListener('click',async e=>{
     f.reset();say("Thanks! Your message is on its way — I'll get back to you soon.",'ok');
   }catch(_){say('Something went wrong. Please try again or reach me on LinkedIn.','bad')}
 });
+</script>
+<style>
+/* Chatbot */
+.bot-fab{position:fixed;right:16px;bottom:16px;z-index:20;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:var(--on);font-size:24px;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .25s;touch-action:manipulation}
+.bot-fab:active{transform:scale(.92)}
+.bot-fab.away{transform:scale(.6) translate3d(0,70px,0);opacity:0;pointer-events:none}
+.bot-tip{position:fixed;right:16px;bottom:82px;z-index:20;max-width:210px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:9px 13px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transform:translate3d(0,6px,0);transition:opacity .3s,transform .3s;pointer-events:none}
+.bot-tip.show{opacity:1;transform:none}
+.bot{position:fixed;z-index:21;left:0;right:0;bottom:0;height:min(82svh,620px);display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.4);transform:translate3d(0,105%,0);visibility:hidden;transition:transform .35s cubic-bezier(.22,1,.36,1),visibility 0s .35s}
+.bot.open{transform:none;visibility:visible;transition-delay:0s}
+.bot-h{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.bot-h i{font-style:normal;width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;font-size:18px;flex:none}
+.bot-h div{flex:1;min-width:0;line-height:1.25}
+.bot-h b{display:block;font-size:15px}
+.bot-h small{color:var(--mute);font-size:12px}
+.bot-h button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg);font-size:18px;cursor:pointer;flex:none}
+.bm{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.bm p{max-width:86%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;animation:bin .3s cubic-bezier(.22,1,.36,1)}
+.bm .b{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bm .u{align-self:flex-end;background:var(--acc);color:var(--on);border-bottom-right-radius:4px;font-weight:600}
+.bm a{color:var(--acc);text-decoration:underline;text-underline-offset:2px}
+.bm .tp{display:flex;gap:4px;padding:13px 14px}
+.bm .tp s{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:bd 1s infinite ease-in-out}
+.bm .tp s:nth-child(2){animation-delay:.15s}.bm .tp s:nth-child(3){animation-delay:.3s}
+.bc{display:flex;flex-wrap:wrap;gap:8px;animation:bin .35s .1s both}
+.bc button{padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;cursor:pointer;transition:border-color .2s,transform .2s;touch-action:manipulation}
+.bc button:hover{border-color:var(--acc)}.bc button:active{transform:scale(.96)}
+.bc .m{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
+.bf{display:flex;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.bot input{flex:1;min-width:0;font-size:16px;padding:11px 14px;border-radius:99px}
+.bf button{flex:none;width:44px;border:0;border-radius:50%;background:var(--acc);color:var(--on);font-size:18px;font-weight:700;cursor:pointer}
+@keyframes bin{from{opacity:0;transform:translate3d(0,8px,0)}}
+@keyframes bd{0%,60%,100%{transform:none;opacity:.5}30%{transform:translate3d(0,-4px,0);opacity:1}}
+@media(min-width:601px){.bot{left:auto;right:24px;bottom:24px;width:390px;height:min(620px,calc(100svh - 48px));border-radius:20px;border-bottom:1px solid var(--line)}.bot-fab{right:24px;bottom:24px}.bot-tip{right:24px;bottom:92px}}
+@media(prefers-reduced-motion:reduce){.bot,.bot-fab,.bm p,.bc{transition:none;animation:none}.bm{scroll-behavior:auto}}
+</style>
+<button class="bot-fab" id="bot-fab" aria-label="Chat with Haytham's assistant" aria-expanded="false">✦</button>
+<div class="bot-tip" id="bot-tip" aria-hidden="true">Ask me anything about Haytham 👋</div>
+<aside class="bot" id="bot" role="dialog" aria-label="Chat with Haytham's assistant" aria-hidden="true">
+  <div class="bot-h"><i aria-hidden="true">✦</i><div><b>Haytham's assistant</b><small>Instant answers · runs in your browser</small></div><button type="button" id="bot-x" aria-label="Close chat">×</button></div>
+  <div class="bm" id="bm" role="log" aria-live="polite"></div>
+  <div class="bf"><input id="bi" type="text" maxlength="300" enterkeyhint="send" placeholder="Ask anything about Haytham…" aria-label="Your question"><button type="button" id="bs" aria-label="Send">➤</button></div>
+</aside>
+<script>
+(()=>{
+const EMAIL='Haytham.asaya@gmail.com',LI='https://www.linkedin.com/in/haytham-a-1bab6b4b';
+/* id, chip label, keywords, answers (rotated), follow-ups, optional more */
+const D=[
+['hi','Say hi',['hi','hello','hey','hej','hallo','yo','howdy','greetings','sup','good morning','good evening','good afternoon','مرحبا','السلام','salam','marhaba'],
+ ['Hey there! 👋 I\'m Haytham\'s assistant. Ask me about his work, projects, skills or availability, or tap a topic below.','Hello! ✦ Curious about Haytham? I know his career, projects, tools and even his hobbies. Where shall we start?','Hej hej! 👋 (Yes, he speaks Swedish, too.) What would you like to know about Haytham?'],['who','avail','projects']],
+['who','Who is Haytham?',['who is haytham','who is he','haytham','asaya','tell me about him','about him','about haytham','introduce','profile','bio','summary','overview','who'],
+ ['**Haytham Asaya** is a designer, developer and digital strategist in Nacka, Stockholm, with 15+ years across web development, e-commerce, analytics and digital growth. He works across tech, UX and marketing, so ideas get designed *and* shipped.'],['now','projects','style'],
+ 'He holds a Bachelor\'s in Management Information Systems, is fluent in Swedish, English and Arabic, and is exploring AI right now.'],
+['now','What does he do now?',['now','current','currently','present','today','job','role','position','occupation','employer','what does he do','what does haytham do','what do you do','haytham do','doing','digital lead','marketing lead'],
+ ['Since 2018 he\'s been a **Web & Digital Marketing Lead** in Stockholm: web development, UX, SEO, content, user testing, analytics and cross-team coordination, all pointed at business goals.'],['results','skills','career'],
+ 'The CV credits that work with **+35% online engagement** and **+40% site-performance metrics**.'],
+['career','Career journey',['career','journey','history','background','experience','work history','resume','timeline','worked','companies','previous','past jobs','cv story'],
+ ['A quick tour: **Web & Digital Marketing Lead** (2018–now) · co-founder of **Zeta Redovisning** (2023–24) · Assistant Art Director at **Bisnode** (2017–18) · co-founder of **Skylt Reklam** (2015–17) · Graphic Designer in Jeddah (2014–15) · Office Manager at Albaseqat (2013–14) · CEO Executive Assistant & IT Manager at **Alamina Co** (2008–12).'],['cofounder','results','story'],
+ 'Fifteen-plus years that mix design, development, marketing and running things, which is why he sees projects end to end.'],
+['cofounder','Co-founder experience',['cofounder','co-founder','founder','startup','entrepreneur','own company','own business','zeta','skylt','redovisning','reklam','founded','business owner'],
+ ['He\'s co-founded twice: **Skylt Reklam** in Ronneby (2015–17) and **Zeta Redovisning** in Stockholm (2023–24). So he understands budgets, clients and deadlines from the owner\'s side too.'],['career','style','why']],
+['results','Results & achievements',['results','achievements','achievement','accomplishments','impact','numbers','metrics','proud','success','stats','kpi','case study','roi','performance','delivered'],
+ ['Highlights: **+35% online engagement**, **+40% site-performance metrics**, and **+40% onboarding & engagement** on the Matchin social planner. His own words: he\'s a bit of a hitman. He gets things done and never after the deadline. 😄','Numbers first: **+35%** engagement, **+40%** site performance, **+40%** onboarding lift on Matchin. And a perfect record on deadlines, by his account. 🎯'],['p_match','deadline','projects']],
+['skills','Skills & tools',['skills','skill','stack','tech stack','technologies','technology','expertise','good at','capable','tools','tool','software','html','css','javascript','js','php','git','wordpress','shopify','figma','adobe','ga4','analytics','google ads','meta','seo','clarity','a/b','ab testing','microsoft'],
+ ['**Build:** HTML, CSS, JavaScript, PHP, Git, WordPress, Shopify.\n**Design:** UI/UX, responsive design, Figma & Adobe.\n**Grow:** GA4, Google Ads, Meta Business Suite, Bing Webmaster Tools, Clarity, A/B testing, SEO.\n**Work:** Microsoft 365, agile project management.'],['learn','certs','projects'],
+ 'And if a tool isn\'t on the list, see the "fast learner" topic. 😉'],
+['learn','Learns new tools fast?',['learn','learning','fast learner','new tool','unfamiliar','dont know','don\'t know','quickly','adapt','upskill','new technology','new tech','stuck'],
+ ['Haytham loves all tools and learns fast. His motto is basically "no tool can stop me". The tools on his CV were mastered over the years, and the next ones are just a matter of time.'],['skills','ai','deadline']],
+['ai','AI & chatbots',['ai','artificial','llm','gpt','machine learning','nlp','prompt','prompts','chatbot','bot project'],
+ ['AI is what he\'s learning most right now. He has also built an NLP chatbot prototype, **Mars Bot**, which scored well in user testing. (I\'m the lightweight cousin.)'],['p_mars','skills','projects']],
+['edu','Education',['education','study','studied','degree','university','college','school','bachelor','graduate','diploma','academic','mis','management information'],
+ ['Haytham holds a **Bachelor\'s in Management Information Systems** from Prince Sultan College, Jeddah (2011), a mix of business and tech that shows in how he works.'],['certs','career','skills']],
+['certs','Certifications',['certification','certifications','certificate','certified','certs','google analytics','agile','scrum','course','courses','training'],
+ ['**Google Analytics** (2022) and **Agile Project Management** (2020). Handy for data-driven decisions and keeping projects moving.'],['skills','education','results']],
+['langs','Languages',['language','languages','speak','swedish','english','arabic','svenska','fluent','bilingual','multilingual','translate','arabiska'],
+ ['Fluent in **Swedish, English and Arabic**. Projects, clients and coffee chats work in any of the three. 🌍'],['loc','contact','who']],
+['loc','Where is he based?',['where','location','based','live','lives','city','nacka','stockholm','sweden','country','timezone','time zone','remote','hybrid','onsite','on-site','relocate','relocation','office'],
+ ['He lives in **Nacka, Stockholm**. Remote, hybrid or on-site? Best to discuss the details with him directly. He\'s flexible.'],['avail','story','contact']],
+['story','How he ended up in Sweden',['story','jeddah','saudi','moved','move','why sweden','came to sweden','how did he','origin','from','relative','love','girl','girlfriend','stuck'],
+ ['Plot twist: he came to Sweden to visit a relative, fell for the relaxing vibe, and then "got stuck" after falling in love with a girl. Jeddah to Stockholm via romance. 💚','Before Stockholm he spent years in Jeddah (Alamina, Albaseqat, Boarding Printing Solutions). A family visit to Sweden, a love of the calm lifestyle, and one special person later, he stayed.'],['career','hobbies','langs']],
+['avail','Is he available?',['available','availability','hire','hiring','open to','job offer','opportunity','opportunities','freelance','full time','full-time','part time','contract','consulting','consultant','collaborate','collaboration','work with','work together','join','recruit','recruiter','start date','looking for','need a developer','need a designer','vacancy'],
+ ['Short answer: **yes**. He\'s open to pretty much anything: full-time roles, freelance projects, collaborations. Tell him what you have in mind and he\'ll get back to you.','He\'s open to opportunities right now and says "literally anything" is on the table. The fastest path: drop him a note with your idea.'],['msg','price','projects']],
+['price','Rates & pricing',['price','pricing','rate','rates','cost','costs','quote','budget','salary','hourly','how much','fee','fees','expensive','cheap','charge','estimate','proposal'],
+ ['Pricing depends on the role and the project, so there\'s no one-size number. Share a bit of context through the contact form and he\'ll respond with something concrete.'],['msg','avail','services']],
+['contact','Contact him',['contact','email address','email','mail','reach','phone','call','message','talk to','get in touch','linkedin','connect','dm','whatsapp','write to','meeting','book','schedule'],
+ ['Easiest: the **contact form** at the bottom of the page, or email **'+EMAIL+'**. You can also connect on [LinkedIn]('+LI+'). I can pre-fill the form with your question if you like!'],['msg','cv','avail']],
+['cv','Download CV',['cv','resume','résumé','download','pdf','curriculum','vitae'],
+ ['Here you go: [Download Haytham\'s CV (PDF)](ASAYA.pdf), Swedish and English versions inside.'],['career','skills','contact']],
+['services','What can he build for me?',['services','service','offer','build','create','make','develop','website','web app','webapp','web application','landing page','ecommerce','e-commerce','shop','store','design','designer','logo','branding','identity','graphic','poster','ui','ux','interface','app','prototype','redesign','what can he do','help me'],
+ ['Three big buckets: **Web applications** (modern, responsive), **Graphic design** (striking visuals for digital and social) and **UI/UX** (intuitive interfaces, precise craft). Add e-commerce, analytics and SEO from his growth side, and you get an idea all the way from sketch to launch.'],['projects','results','msg']],
+['projects','See projects',['project','projects','portfolio','work','examples','samples','showcase','case studies','previous work','built','show me','examples of'],
+ ['A taste: **Purrple Sky** (clicker game), **SGH Animation**, **Residens Arkitekt** (identity & UI/UX), **Matchin** (social planner), **The Egg** (storytelling), **Mars Bot** (chatbot), plus magazine, event and campaign design. Name any of them for details, or scroll to *Selected projects*.'],['p_purr','p_match','p_sgh']],
+['p_purr','Purrple Sky',['purrple','purple sky','purrple sky','clicker','psky','cat game'],
+ ['**Purrple Sky** is a fast-paced clicker game showing off responsive CSS, clean UI and dynamic JavaScript. [Play it here](https://purrplesky.netlify.app/).'],['game','projects','skills']],
+['p_sgh','SGH Animation',['sgh','swedengreenhouse','greenhouse','lego','animation','animated','assembly'],
+ ['**SGH Animation** for [Swedengreenhouse](https://swedengreenhouse.se/): the greenhouse build process animated so it feels as easy as assembling Lego.'],['p_mag','projects','services']],
+['p_res','Residens Arkitekt',['residens','arkitekt','architect','architecture','architecture studio','logo design'],
+ ['**Residens Arkitekt**: visual identity, logo and end-to-end UI/UX for an architecture studio. [See the site](https://residensark.se/).'],['services','projects','p_match']],
+['p_match','Matchin',['matchin','matchi','social planner','planner','onboarding','engagement'],
+ ['**Matchin, Social Planner**: a responsive web app where refined UX flows lifted onboarding and engagement by **40%**. [Matchi](https://www.matchi.se/).'],['results','p_egg','projects']],
+['p_egg','The Egg',['egg','the egg','narrative','storytelling','story-driven'],
+ ['**The Egg** is a narrative-driven web experience that blends animation, UX storytelling and responsive design.'],['projects','p_pop','p_mars']],
+['p_mars','Mars Bot',['mars','mars bot'],
+ ['**Mars Bot** is an NLP-powered chatbot prototype that earned high usability scores in user testing. Proof that Haytham\'s comfortable with conversational UX.'],['ai','projects','skills']],
+['p_mag','Skapa Stilen magazine',['magazine','skapa stilen','editorial','print','publication','brochure'],
+ ['**Skapa Stilen** is a product magazine that shows customers how to get the most out of their greenhouses, editorial design with a purpose.'],['p_sgh','projects','services']],
+['p_rise','Rise of The Beast',['rise of the beast','beast','event poster','event','venue','concert','rock','swedenrock'],
+ ['**Rise of The Beast** is an event poster that guides visitors to the venue while building excitement before the doors open.'],['p_bis','p_covid','projects']],
+['p_bis','Bisnode event identity',['bisnode','business contacts','roll-up','rollup','banner','dnb'],
+ ['For **Bisnode Business Contacts** he built a cohesive event identity across web banner and print roll-up. Bisnode is also where he worked as Assistant Art Director (2017–18).'],['career','p_rise','projects']],
+['p_covid','COVID-19 Campaign',['covid','covid-19','corona','campaign','pandemic','ads','social content','abf'],
+ ['The **COVID-19 Campaign** brought together posters, digital ads and social content with clean, on-brand visuals.'],['p_rise','services','projects']],
+['p_pop','Pop Elephant',['pop elephant','elephant','pop art','pop-art','colour','color','motion','konstfack'],
+ ['**Pop Elephant** is a pop-art animation exploring bold colour, movement and form from multiple angles.'],['p_egg','projects','services']],
+['game','The hidden game',['game','games','easter egg','ribbon','ribbons','star sync','stars','play','hidden','secret','score','eternal','synced','supernova','prism'],
+ ['The moving ribbons under the hero hide a game: **Star Sync**. Tap when a star in the top ribbon lines up above one in the bottom ribbon. Hits speed things up, misses cost you, and if you climb through Spark, Prism, Supernova and Eternal you get "Synced". ✦ Good luck!'],['p_purr','hobbies','fun']],
+['hobbies','Hobbies',['hobby','hobbies','free time','spare time','fun','gaming','gamer','games he plays','walk','walks','walking','outside','interests','weekend','relax','enjoy','like to do'],
+ ['Walks and gaming. 🎮🚶 Relaxing strolls recharge him, and gaming explains the game on this page.'],['game','fun','story']],
+['fun','Fun fact',['fun fact','fact','trivia','interesting','surprise','random','something fun','tell me something','secret','personality','funny'],
+ ['Fun fact: he moved to Sweden "for a visit" and stayed for love and a very calm lifestyle. He describes himself as a fun guy and a hitman for deadlines. 🎯','Fun fact: he built a clicker game, a chatbot prototype and a hidden ribbon game, so yes, he takes play seriously.'],['hobbies','game','story']],
+['style','Working style',['style','working style','how does he work','process','workflow','approach','method','methodology','teamwork','team','collaborate','communication','personality','strengths','strength','different','unique','stand out'],
+ ['Fast, reliable, versatile. He bridges tech, UX and marketing, learns new tools quickly, and is the type of colleague who delivers before the deadline. Coordination across teams is part of his daily job.'],['deadline','why','results']],
+['deadline','Deadlines',['deadline','deadlines','on time','late','reliable','reliability','punctual','delivery','deliver','speed','quick','fast','hitman','agile'],
+ ['Haytham\'s self-description: "more like a hitman. I get things done and never after my deadlines." 🎯 Agile project management certification included.'],['results','style','why']],
+['why','Why hire him?',['why','why him','why hire','why should we hire','should we hire','should i hire','why should i hire','reason','convince','pitch','worth','best','benefit','advantage','value','should i'],
+ ['Because one person covers design, code and growth. 15+ years of experience, measurable results (+35% engagement, +40% performance), fluency in three languages and a track record of hitting deadlines. Hard to find in a single package.'],['results','skills','msg']],
+['bot','About this assistant',['who are you','what are you','are you real','are you human','are you ai','are you a bot','how do you work','how are you built','your name','you built','chatgpt','claude','llm','real person','robot','assistant'],
+ ['I\'m a lightweight assistant that lives in this page, no servers, no tracking. I only know what\'s on Haytham\'s CV and portfolio, and when I don\'t know something I\'ll say so and point you to him. Honest bots only.'],['who','projects','msg']],
+['joke','Tell a joke',['joke','jokes','funny','laugh','humor','humour','make me laugh','tell me a joke'],
+ ['Why did the developer go broke? Because he used up all his cache. 😄','A designer, a developer and a marketer walk into a bar. The bar is responsive, SEO-optimised and beautifully kerned. 🍸','I\'d tell a UDP joke, but you might not get it.'],['fun','game','projects']],
+['thanks','Thanks!',['thanks','thank you','thx','tack','cheers','appreciate','awesome','great','cool','nice','perfect','wow','amazing','love it','shukran'],
+ ['Happy to help! 💚 Anything else you want to know about Haytham?','You\'re welcome! ✦ Shall I show you the projects or help you message him?'],['projects','msg','game']],
+['bye',"Goodbye",['bye','goodbye','see you','later','cya','farewell','hejdå','hej då','ma salama','exit','quit','close'],
+ ['Take care! 👋 If you want Haytham to reach out, the contact form is at the bottom of the page.'],['msg']],
+['age','How old is he?',['age','how old','old is he','old are you','birthday','born','birth year','year of birth','when was he born','date of birth','aged','years old'],
+ [()=>{const n=new Date(),a=n.getFullYear()-1989-((n.getMonth()<8||(n.getMonth()===8&&n.getDate()<9))?1:0);return `Haytham is **${a}** (born in 1989). Which means 15+ years of experience and still gaming like a teenager. 🎮`}],['career','hobbies','who']],
+['limit','Off-limits topics',['politics','political','religion','religious','god','election','vote','party','israel','war','trump','sex','drugs'],
+ ['That\'s outside what I do, politics and religion aren\'t part of Haytham\'s professional story. Happy to talk work, projects or his love of gaming instead!'],['projects','hobbies','avail']],
+['private','Private details',['married','wife','address','home address','family','kids','children','phone number','salary history','passport','id number'],
+ ['That\'s in his private corner, so I\'ll leave it there. For professional topics, I\'m an open book. 📖 Try his career, skills or availability.'],['career','skills','contact']]
+];
+/* ---- extra topics ---- */
+const D2=[
+['brief','Plan a project with me',['plan a project','start a project','new project','have a project','my project','project idea','brief','project brief','work with you','hire you','i want a website','i need a website','i need an app','get started','kick off','kickoff','lets build','let\'s build','build me','make me','quote'],['x'],[]],
+['hiring','I\'m hiring',['i\'m hiring','we\'re hiring','i am hiring','we are hiring','hiring for','looking to hire','recruiting','i\'m a recruiter','we have a role','open position','job description','job requirements'],
+ ['Wonderful, thanks for considering Haytham! ✦ Paste your job requirements (or just list the technologies) and I\'ll check his fit instantly. His CV is [here](ASAYA.pdf), and I can forward your role to him.'],['cv','results','brief']],
+['recap','What do you remember?',['recap','summarize','summarise','what did we','so far','what have we','what do you know about me','what do you remember','remember me','my info'],[()=>recap()],['brief','msg']],
+['forget','Forget me',['forget me','forget everything','clear memory','reset chat','start over','delete my data','erase','wipe'],[()=>forget()],['who','projects']],
+['time','What time is it for him?',['what time','local time','current time','time is it','time there','his time','office hours','working hours','when is he online'],
+ [()=>{const t=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Stockholm',hour:'2-digit',minute:'2-digit'});return `It\'s **${t}** in Stockholm right now (Haytham\'s timezone, CET/CEST). For anything urgent, email him at **${EMAIL}** or use the form.`}],['contact','avail','msg']],
+['mood','How are you?',['how are you','how r u','whats up','what\'s up','how is it going','how are things','you ok','how do you feel','how\'s it going'],
+ ['Running at 60 fps and feeling ✦ sharp. Thanks for asking! What would you like to know about Haytham?','Great, and I get better the longer you stay, because I learn from our chat. What brings you here today?'],['who','projects','brief']],
+['neg','Not helpful?',['useless','stupid','dumb','bad bot','not helpful','terrible','hate','sucks','broken','doesnt work','doesn\'t work','wrong answer','you are wrong','that\'s wrong','thats wrong'],
+ ['Fair, I\'ll own that. 🙏 I only know what\'s in Haytham\'s CV and portfolio, but I can always forward your question to him directly. Want to try a topic, or send it on?'],['msg','who','projects']]
+];
+D2.forEach(a=>D.push(a));
+const KB=D.map(([id,q,k,a,f,more])=>({id,q,k,a,f:f||[],more}));
+const B=Object.fromEntries(KB.map(e=>[e.id,e]));
+const META=new Set(['hi','thanks','bye','limit','private','joke','bot','mood','neg','recap','forget','time','brief','hiring']);
+const W={who:.8,brief:1.25,hiring:1.2};
+B.who.k.push('just browsing','browsing','looking around','curious');
+const FALL=['Hmm, I don\'t have **{kw}** in Haytham\'s file, and I won\'t guess. 🤔','Good question! But I\'d rather not make up an answer about **{kw}**.','Not in my notes: **{kw}**. ✦ I\'ll keep a record of it, and when you message Haytham it will be included.'];
+const STOP=new Set('what when where which would could should about does have that this with from they them their there your yours into just like also been were will than then some more tell know does can you are the and for not but how why who his him her she its was has had get got any all out our can has did doing done say said want need make take give use using ask asked please hello thanks thank'.split(' '));
+const EXM={website:'Residens Arkitekt','web app':'Matchin','webshop':'his Shopify work','branding':'Residens Arkitekt',chatbot:'Mars Bot','marketing campaign':'the COVID-19 Campaign',animation:'SGH Animation','print design':'Skapa Stilen',game:'Purrple Sky','UI/UX design':'Matchin'};
+const TYPES=[[/web ?shop|e-?commerce|online (store|shop)|shopify|woocommerce/,'webshop'],[/web ?app|application|dashboard|platform|saas|portal|\bapp\b/,'web app'],[/web ?site|landing|homepage|wordpress|\bsite\b/,'website'],[/logo|brand|identity/,'branding'],[/chat ?bot|assistant|\bbot\b/,'chatbot'],[/campaign|\bads?\b|marketing|\bseo\b|social media/,'marketing campaign'],[/animation|motion|video/,'animation'],[/poster|flyer|print|magazine|brochure/,'print design'],[/\bgame\b/,'game'],[/\bui\b|\bux\b|redesign|interface|prototype/,'UI/UX design']];
+const CAT={design:['services','p_res','p_pop','p_rise','p_bis','p_covid','p_mag','p_egg'],dev:['skills','p_purr','p_match','game','learn','p_sgh'],growth:['results','cofounder','career','price','why'],ai:['ai','p_mars'],personal:['hobbies','story','fun','langs']};
+const RECO={design:'p_res',dev:'p_match',growth:'results',ai:'p_mars',personal:'game'};
+const CATL={design:'design work',dev:'the dev side',growth:'results and business',ai:'AI',personal:'the human side'};
+const OPEN=['Good one. ','Great question. ','Happy to help. ','Ah, nice. '];
+const topCat=()=>{let b='',n=1;for(const k in M.int)if(M.int[k]>n){n=M.int[k];b=k}return b};
+const EXTRA={recruiter:{now:'Since you\'re recruiting: his CV (Swedish and English) is [one tap away](ASAYA.pdf).',results:'Recruiter tip: these figures come straight from his CV, so they\'re easy to verify.',skills:'Paste your requirements and I\'ll score his fit in seconds.'},founder:{style:'As a founder you\'ll relate: he has co-founded two companies and thinks in outcomes.',price:'For founders he scopes per project, so a short brief gets you a concrete answer fastest.'},developer:{skills:'Fellow dev? Ask "does he know <tech>" and I\'ll answer honestly.'},designer:{projects:'Fellow designer? Residens Arkitekt and Pop Elephant show his visual side best.'},student:{career:'Fun for students: he began in IT and office management in Jeddah and grew into design, dev and growth.'}};
+/* skill lexicon for honest fit checks */
+const KNOWN={'html':'HTML','css':'CSS','javascript':'JavaScript','js':'JavaScript','php':'PHP','git':'Git','wordpress':'WordPress','shopify':'Shopify','figma':'Figma','adobe':'Adobe tools','ux':'UX','ui':'UI','seo':'SEO','ga4':'GA4','google analytics':'Google Analytics','analytics':'Analytics','google ads':'Google Ads','meta business suite':'Meta Business Suite','facebook ads':'Meta Business Suite','a/b testing':'A/B testing','ab testing':'A/B testing','agile':'Agile','scrum':'Agile','responsive':'Responsive design','microsoft 365':'Microsoft 365','office 365':'Microsoft 365','clarity':'Clarity','project management':'Project management','e-commerce':'E-commerce','ecommerce':'E-commerce','web development':'Web development','digital marketing':'Digital marketing','user testing':'User testing','graphic design':'Graphic design','branding':'Branding','content':'Content','arabic':'Arabic','swedish':'Swedish','english':'English','ux design':'UX design','ui design':'UI design'};
+const UNK={'react':'JavaScript','vue':'JavaScript','angular':'JavaScript','svelte':'JavaScript','node':'JavaScript','node.js':'JavaScript','typescript':'JavaScript','next.js':'JavaScript','jquery':'JavaScript','tailwind':'CSS','bootstrap':'CSS','sass':'CSS','python':'PHP','django':'PHP','laravel':'PHP','java':'PHP','c#':'PHP','.net':'PHP','ruby':'PHP','go':'PHP','rust':'PHP','sql':'PHP','mysql':'PHP','mongodb':'PHP','aws':'Git','docker':'Git','kubernetes':'Git','azure':'Git','swift':'JavaScript','kotlin':'JavaScript','flutter':'JavaScript','react native':'JavaScript','magento':'Shopify','woocommerce':'WordPress','webflow':'WordPress','wix':'WordPress','squarespace':'WordPress','hubspot':'Meta Business Suite','salesforce':'Analytics','jira':'Agile','sketch':'Figma','photoshop':'Adobe tools','illustrator':'Adobe tools','after effects':'Adobe tools','blender':'Adobe tools','unity':'JavaScript','three.js':'JavaScript','gsap':'JavaScript'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const has=(t,w)=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])').test(t);
+
+const $=s=>document.getElementById(s),bm=$('bm'),bot=$('bot'),fab=$('bot-fab'),tip=$('bot-tip'),bi=$('bi');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9؀-ۿ'\/\-\.#+\s]/g,' ').replace(/\s+/g,' ').trim();
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const m=[];for(let i=0;i<=a.length;i++)m[i]=[i];for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]};
+const toksOf=t=>t.replace(/[.\-\/]/g,' ').split(' ').filter(Boolean);
+function score(e,t,toks){let s=0;const pad=' '+t+' ';
+  for(const k0 of e.k.concat(M.alias[e.id]||[])){const k=norm(k0);if(!k)continue;
+    if(k.includes(' ')){if(pad.includes(' '+k+' '))s+=k.split(' ').length*2+1;continue}
+    if(toks.includes(k))s+=3;
+    else if(k.length>=4&&toks.some(x=>x.length>=4&&(x.startsWith(k)||(k.startsWith(x)&&x.length>=k.length-2))))s+=2;
+    else if(k.length>=6&&toks.some(x=>lev(x,k)<=1))s+=2.2}
+  return s}
+
+/* ---- session memory (this tab only) ---- */
+const SS='botMem_v2';
+let M={name:'',who:'',co:'',type:'',goal:'',when:'',budget:'',email:'',topics:[],unans:[],notes:[],alias:{},int:{},turns:0,ins:{}};
+try{Object.assign(M,JSON.parse(sessionStorage.getItem(SS)||'{}'))}catch(_){}
+M.notes=M.notes||[];M.unans=M.unans||[];M.alias=M.alias||{};M.int=M.int||{};
+let offer=null,pend=[],pendTTL=0,idleT=0;
+const save=()=>{try{sessionStorage.setItem(SS,JSON.stringify(M))}catch(_){}};
+const F={on:false,step:''};
+const seen=new Set(M.topics);let last=null,miss=0,lastQ='',cur=null;
+
+const NOT_NAME=new Set('looking interested here just a an the not so very curious wondering trying hiring from working also sorry happy sure fine good new back ok okay free ready hoping asking building planning visiting browsing here recruiter developer designer founder student'.split(' '));
+function learn(raw){
+  const L={};
+  const cap=n=>n[0].toUpperCase()+n.slice(1);
+  let m=raw.match(/\b(?:my name is|call me|you can call me|name's|i go by|i'm called|i am called|actually it'?s|it'?s actually|new name is|name is now)\s+([A-Za-zÅÄÖåäö][\wåäöÅÄÖ'-]{1,20})/i)
+    ||raw.match(/\bname\b[^.!?]{0,28}?\b(?:to|is|now|as)\s+([A-Za-zÅÄÖåäö][\wåäöÅÄÖ'-]{1,20})/i)
+    ||raw.match(/\b(?:[Ii] am|[Ii]'m|[Ii]m)\s+([A-ZÅÄÖ][a-zåäö'-]{1,20})\b/)
+    ||(M.name&&raw.trim().match(/^(?:actually|no|sorry|it'?s|its|it is)[ ,]*(?:it'?s|its)?\s*([A-ZÅÄÖ][a-zåäö'-]{1,20})[.!]?$/));
+  if(m&&!NOT_NAME.has(m[1].toLowerCase())&&!['name','called','now','actually'].includes(m[1].toLowerCase())&&m[1].toLowerCase()!==M.name.toLowerCase()){if(M.name)L.renamed=1;M.name=cap(m[1]);L.name=1}
+  m=raw.toLowerCase().match(/\b(?:i am|i'm|im|as an?|we are|we're|i run|i own|i founded|i lead|i work as|my role is)\b[^.!?]{0,30}?\b(recruiter|hiring manager|hr|talent|founder|owner|ceo|developer|engineer|designer|student|freelancer|marketer|agency|client)\b/);
+  if(m){const r={'hiring manager':'recruiter',hr:'recruiter',talent:'recruiter',owner:'founder',ceo:'founder',engineer:'developer',freelancer:'developer',marketer:'client',agency:'client'}[m[1]]||m[1];if(r!==M.who){M.who=r;L.who=m[1]}}
+  m=raw.match(/\b(?:work(?:ing)? (?:at|for)|i'?m (?:at|with)|my company is|company called|we are called|my company,)\s+([A-Z][\w&.-]{1,25}(?:\s[A-Z][\w&.-]{1,25})?)/);
+  if(m&&m[1]!==M.co){M.co=m[1];L.co=1}
+  m=raw.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);if(m&&m[0]!==M.email){M.email=m[0];L.email=1}
+  const t=norm(raw);
+  if(!F.on||F.step!=='type'){for(const [re,ty] of TYPES)if(re.test(t)&&/(need|want|looking|build|make|create|project|plan|get|have)/.test(t)){if(M.type!==ty){M.type=ty;L.type=ty}break}}
+  save();return L;
+}
+
+/* ---- honest skill check ---- */
+function fitCheck(t,toks){
+  const ok=[],no=[],seenK=new Set();
+  for(const k in KNOWN)if(has(t,k)&&!seenK.has(KNOWN[k])){seenK.add(KNOWN[k]);ok.push(KNOWN[k])}
+  for(const k in UNK)if(has(t,k)){no.push([k,UNK[k]])}
+  if(!ok.length&&!no.length)return null;
+  const q=/(know|experience|familiar|use|using|work with|can he|does he|has he|skill|require|need|looking|proficient|worked|good with|stack|hiring|role|job|must|nice to have)/.test(t);
+  if(!(q||toks.length>=9)||(!no.length&&!q))return null;
+  const nm=k=>k.replace(/^./,c=>c.toUpperCase());
+  let h='**Skill check** 🎯';
+  if(ok.length)h+='\n✅ On his CV: **'+ok.join(', ')+'**';
+  if(no.length)h+='\n🌱 Not on his CV: **'+no.map(x=>nm(x[0])).join(', ')+'** (closest: '+[...new Set(no.map(x=>x[1]))].join(', ')+'). He learns new tools fast, but I won\'t claim experience he hasn\'t listed.';
+  const tot=ok.length+no.length;
+  h+=`\n**Coverage: ${ok.length} of ${tot}** from what you mentioned.`+(tot>2?' Want me to forward these requirements to Haytham?':'');
+  M.fit=1;if(tot>2)offer='msg';return{h,c:['msg','skills','learn'],id:'skills'};
+}
+
+/* ---- brief builder ---- */
+const STEPS=['type','goal','when','budget','name','email'];
+const PROMPT={type:'What are we building? (website, web app, webshop, branding, chatbot… or describe it)',goal:'What\'s the main goal? (e.g. more leads, launch a product, modernise the look)',when:'When would you like it live?',budget:'Any budget range in mind? Totally optional. Haytham prices per project.',name:'Great. What\'s your name?',email:'And the best email to reach you?'};
+const SC={type:['Website','Web app','Webshop','Branding','Chatbot'],goal:['More leads','Launch a product','Modernise my brand'],when:['ASAP','1–3 months','Flexible'],budget:['Not sure yet','Skip'],name:[],email:[]};
+const nextStep=()=>STEPS.find(s=>!M[s]);
+function stepReply(pre){const s=nextStep();if(!s)return finishBrief();F.on=true;F.step=s;return{h:(pre?pre+'\n\n':'')+PROMPT[s],c:SC[s]}}
+function startBrief(){return stepReply('Love it ✦ Let\'s shape a quick brief you can send Haytham in one tap. Say "cancel" anytime.')}
+function finishBrief(){offer='msg';F.on=false;F.step='';M.done=1;save();return{h:`Here\'s your brief ✦\n**Project:** ${esc(M.type)}\n**Goal:** ${esc(M.goal)}\n**Timing:** ${esc(M.when)}\n**Budget:** ${esc(M.budget)}\n**Contact:** ${esc(M.name)}, ${esc(M.email)}\n\nWant me to put this in the contact form for Haytham? You only need to tick the consent box.`,c:['msg']}}
+function flow(txt,learned){
+  const t=norm(txt),raw=txt.trim();
+  if(/^(cancel|stop|quit|exit|no thanks|not now|skip brief)$/.test(t)||/never ?mind|cancel (the )?brief/.test(t)){F.on=false;F.step='';return{h:'No problem, brief paused. What you\'ve shared stays in this session. Say "plan a project" to continue later.',c:['who','projects','msg']}}
+  if(/\?$|^(what|how|who|why|where|does|can|is|are|do|tell)\b/.test(t)){
+    const r=routeKB(txt);if(r&&r.strong){r.h+='\n\n↩ Back to your brief: '+PROMPT[F.step];r.c=SC[F.step].length?SC[F.step]:r.c;return r}}
+  const s=F.step;
+  if(s==='type')M.type=(TYPES.find(([re])=>re.test(t))||[0,raw.slice(0,60)])[1];
+  else if(s==='goal')M.goal=raw.slice(0,200);
+  else if(s==='when')M.when=raw.slice(0,60);
+  else if(s==='budget')M.budget=/^(skip|no|not sure( yet)?|later|dont know|don't know|n\/a)$/.test(t)?'To discuss':raw.slice(0,60);
+  else if(s==='name'){if(/@/.test(raw)&&!M.name)return{h:'Got your email, thanks! And your name?',c:[]};if(!M.name){const n=raw.replace(/^(it'?s|i'?m|i am|my name is|call me)\s+/i,'').split(/\s+/).slice(0,2).join(' ').replace(/[^\wåäöÅÄÖ' -]/g,'');M.name=n?n[0].toUpperCase()+n.slice(1):'Visitor'}}
+  else if(s==='email'){if(!/[\w.+-]+@[\w-]+\.[\w.-]+/.test(raw))return{h:'That doesn\'t look like an email yet. Mind trying again? (name@example.com)',c:[]}}
+  save();return stepReply(learned&&learned.name&&s!=='name'?'':'');
+}
+
+/* ---- routing ---- */
+function routeKB(txt,minS){
+  const t=norm(txt),toks=toksOf(t);
+  const ranked=KB.map(e=>[e,score(e,t,toks)*(W[e.id]||1)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const [b,bs]=ranked[0]||[null,0],[s2,ss]=ranked[1]||[null,0];
+  if(!b||bs<(minS||2))return null;
+  if(bs<3.5&&ss>=2&&ss>=bs*.8&&toks.length<=4&&b.id!==s2.id&&!META.has(b.id))return{h:`I want to get this right: did you mean **${b.q}** or **${s2.q}**?`,c:[b.id,s2.id],clarify:1};
+  if(ss>=4&&ss>=bs*.7&&/ and |&|,|compare|versus| vs |both|also/.test(' '+t+' ')&&!META.has(b.id)&&!META.has(s2.id)){
+    const r1=reply(b),r2=reply(s2);return{h:r1.h+'\n\n**Also:** '+r2.h,c:chipsFor(s2),strong:1}}
+  const r=reply(b);r.strong=bs>=5;return r;
+}
+const MORE=/^(more|tell me more|go on|continue|elaborate|details|and|ok|okay|yes|yeah|yep|sure|please|yes please|why|how|really|next|what else|anything else|tell me more about (that|it|him|this)|more about (that|it|this))\??!?$/;
+const AFFIRM=(t,k)=>k.length<=7&&/^(ok|okay|yes|yeah|yep|yup|sure|please|alright|fine|sounds good|go ahead|do it|do that|why not|definitely|absolutely|pass it|send it)\b/.test(t);
+const NEG=/^(no|nope|nah|not now|no thanks|never ?mind|don'?t)\b/;
+const MSGREQ=t=>!/^(where|how|what|who|when|why)\b/.test(t)&&(/\b(pass|forward|send|relay|deliver|give)\b.*\b(haytham|him|question|message|this)\b/.test(t)||/\b(tell|message|contact|email|ask) haytham\b/.test(t));
+const closest=(t,toks)=>{let b=null,bs=0;for(const e of KB){if(META.has(e.id))continue;const s=score(e,t,toks)*(W[e.id]||1);if(s>bs){bs=s;b=e}}return bs>=1?b:null};
+const ST=['Thanks for sharing, I\'ve noted that for this chat. ✦ I\'ll include it if you message Haytham. What else would you like to know?','Noted! 📝 What you tell me stays in this session only, and I\'ll pass it along if you write to Haytham. Anything else I can help with?'];
+function answer(txt,learned){
+  learned=learned||{};
+  if(F.on)return flow(txt,learned);
+  const t=norm(txt),toks=toksOf(t);
+  if(offer){offer=null;if(AFFIRM(t,toks))return{h:'On it',act:1};if(NEG.test(t))return{h:'No problem! What else would you like to know about Haytham?',c:['who','projects','avail']}}
+  if(MSGREQ(t))return{h:'On it',act:1};
+  const tm=txt.match(/^\s*(?:when i say|by)\s+["']?([\w ]{2,25}?)["']?,?\s*i mean\s+["']?([\w ,]{2,40}?)["']?[.!]?\s*$/i)||txt.match(/^\s*["']?([\w ]{2,25}?)["']?\s+(?:means|mean|=)\s+["']?([\w ,]{2,40}?)["']?[.!]?\s*$/i);
+  if(tm){const y=norm(tm[2]),tg=closest(y,toksOf(y));
+    if(tg){const w=norm(tm[1]);M.alias[tg.id]=[...new Set([...(M.alias[tg.id]||[]),w,...toksOf(w).filter(x=>x.length>=3&&!STOP.has(x))])].slice(0,24);save();return{h:`Got it 🧠 "${esc(tm[1])}" now means **${esc(tg.q)}** in this chat.`,c:[tg.id]}}
+    return{h:`I couldn\'t match "${esc(tm[2])}" to a topic I know. Try one of these.`,c:['who','projects','avail']}}
+  const fit=fitCheck(t,toks);if(fit)return fit;
+  if(MORE.test(t)&&last){
+    const e=B[last];if(e.more&&!e._m){e._m=1;return{h:e.more,c:chipsFor(e)}}
+    const nx=e.f.find(id=>B[id]&&!seen.has(id))||e.f[0];if(nx&&B[nx])return reply(B[nx]);
+  }
+  const stmt=!/\?|^(what|when|where|which|who|whom|whose|why|how|does|do|did|can|could|is|are|will|would|has|have|tell|show|give|list|explain)\b/.test(t)&&/^(i|i'm|im|i've|ive|we|my|our|its|it's|actually|also|btw)\b/.test(t);
+  const r=routeKB(txt,stmt?5:2);
+  if(r)return r;
+  if(learned.name||learned.who||learned.co||learned.type||learned.email)return ack(learned);
+  const isQ=/\?|^(what|when|where|which|who|whom|whose|why|how|does|do|did|can|could|is|are|will|would|has|have)\b/.test(t);
+  if(!isQ&&/^(i|i'm|im|i've|ive|we|my|our|its|it's|actually|also|btw)\b/.test(t)){
+    if(!M.notes.includes(txt.slice(0,140))){M.notes.push(txt.slice(0,140));M.notes=M.notes.slice(-5);save()}
+    return{h:ST[M.turns%ST.length],c:['who','projects','avail']};
+  }
+  miss++;
+  const kw=toksOf(t).filter(x=>x.length>=4&&!STOP.has(x)&&!/(ed|ing)$/.test(x)).sort((a,b)=>b.length-a.length)[0];
+  if(txt.length>3&&!M.unans.includes(txt.slice(0,120))){M.unans.push(txt.slice(0,120));M.unans=M.unans.slice(-5);save()}
+  const cl=closest(t,toks);offer='msg';pend=toksOf(t).filter(x=>x.length>=3&&!STOP.has(x)&&!/(ed|ing)$/.test(x));pendTTL=2;
+  const h=(kw?FALL[(miss-1)%FALL.length].replace('{kw}',esc(kw)):'I\'m not sure I follow that one. 🤔')+(cl?`\n\nThe closest topic I have is **${cl.q}**.`:'')+'\n\nWant me to pass your question on to Haytham?';
+  return{h,c:[...new Set([...(cl?[cl.id]:[]),'msg','projects','avail'])].slice(0,4)};
+}
+function ack(L){
+  let h=L.name?(L.renamed?`Got it, I\'ll call you **${esc(M.name)}** from now on. ✦ `:`Nice to meet you, **${esc(M.name)}**! `):'Got it, noted. ';
+  if(L.who)h+=`I\'ve noted you\'re a ${esc(M.who)}, so I\'ll tailor my answers. `;
+  if(L.type)h+=`A ${esc(M.type)} sounds interesting. Want me to help shape a brief? `;
+  h+='What would you like to know about Haytham?';
+  return{h,c:L.type?['brief','projects','price']:['who','projects','avail']};
+}
+function pick(e){const n=e._n=(e._n||0)+1;const a=e.a[(n-1)%e.a.length];return typeof a==='function'?a():a}
+function recap(){
+  const ts=M.topics.map(id=>B[id]&&B[id].q).filter(Boolean);
+  const bits=[];if(M.name)bits.push('your name is **'+esc(M.name)+'**');if(M.who)bits.push('you\'re a **'+esc(M.who)+'**');if(M.co)bits.push('you\'re with **'+esc(M.co)+'**');if(M.type)bits.push('you\'re thinking about a **'+esc(M.type)+'**');
+  return (ts.length?'We\'ve covered: '+ts.slice(-6).join(' · ')+'.':'We\'re just getting started.')+'\n\nI remember (this session only): '+(bits.length?bits.join(', ')+'.':'nothing about you yet. Tell me who you are and what you\'re after!');
+}
+function forget(){M={name:'',who:'',co:'',type:'',goal:'',when:'',budget:'',email:'',topics:[],unans:[],notes:[],alias:{},int:{},turns:0,ins:{}};offer=null;seen.clear();F.on=false;last=null;save();return 'Done. I\'ve wiped everything I remembered about you. 🧹 Fresh start!'}
+function chipsFor(e){
+  const c=[];for(const id of e.f)if(B[id]&&!seen.has(id)&&id!==e.id)c.push(id);
+  for(const id of e.f)if(B[id]&&!c.includes(id)&&id!==e.id)c.push(id);
+  const rest=KB.filter(x=>!seen.has(x.id)&&!c.includes(x.id)&&!META.has(x.id));
+  if(rest.length&&c.length<4)c.push(rest[Math.floor(Math.random()*rest.length)].id);
+  const tc=topCat();if(tc&&M.turns>=3&&B[RECO[tc]]&&!seen.has(RECO[tc])&&RECO[tc]!==e.id)c.unshift(RECO[tc]);
+  const out=c.slice(0,3);
+  if(M.turns===2||M.turns===5)out.unshift('brief');
+  if(M.turns%3===2||['contact','avail','price'].includes(e.id))out.push('msg');
+  return [...new Set(out)].slice(0,4);
+}
+function reply(e){
+  if(e.id==='brief')return startBrief();
+  miss=0;seen.add(e.id);last=e.id;
+  if(!META.has(e.id)&&!M.topics.includes(e.id)){M.topics.push(e.id);save()}
+  let h=pick(e);
+  const cat=Object.keys(CAT).find(k=>CAT[k].includes(e.id));if(cat)M.int[cat]=(M.int[cat]||0)+1;
+  const x=M.who&&EXTRA[M.who]&&EXTRA[M.who][e.id];if(x&&!M.ins['x'+e.id]){h+='\n\n'+x;M.ins['x'+e.id]=1}
+  if(M.type&&EXM[M.type]&&['services','projects','avail','price','why','results'].includes(e.id)&&!M.ins[e.id]){h+=`\n\n💡 For your ${esc(M.type)} idea, the closest example is **${EXM[M.type]}**.`;M.ins[e.id]=1}
+  const top=topCat();if(top&&M.topics.length>=4&&!M.ins.pref&&!META.has(e.id)&&B[RECO[top]]){h+=`\n\n✨ I\'m noticing you\'re drawn to **${CATL[top]}**. I\'d start with **${B[RECO[top]].q}**.`;M.ins.pref=1}
+  if(!META.has(e.id)&&M.turns%4===3)h=OPEN[(M.turns>>2)%OPEN.length]+h;
+  if(e.id==='hi'&&M.name)h=h.replace(/^(Hey there!|Hello!|Hej hej!)/,'Welcome back, '+esc(M.name)+'!');
+  save();
+  return{h,c:chipsFor(e),id:e.id};
+}
+
+/* ---- UI ---- */
+const fmt=s=>s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,(m,t,u)=>u[0]==='#'?`<a href="${u}">${t}</a>`:`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/\n/g,'<br>');
+const clr=()=>bm.querySelectorAll('.bc').forEach(x=>x.remove());
+function add(cls,txt){const p=document.createElement('p');p.className=cls;p.textContent=txt;clr();bm.append(p);bm.scrollTop=bm.scrollHeight;return p}
+function showChips(ids){
+  const d=document.createElement('div');d.className='bc';
+  for(const id of ids){const b=document.createElement('button');b.type='button';
+    if(id==='msg'){b.className='m';b.textContent='✉ Message Haytham';b.dataset.id='msg'}
+    else if(B[id]){b.textContent=B[id].q;b.dataset.id=id}
+    else{b.textContent=id;b.dataset.t=id}
+    d.append(b)}
+  bm.append(d);bm.scrollTop=bm.scrollHeight;
+}
+function typeIn(p,html,cb){
+  p.innerHTML=html;
+  if(RM){cb();return}
+  const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),ns=[];let n;
+  while(n=w.nextNode())ns.push([n,n.nodeValue]);
+  const total=ns.reduce((a,x)=>a+x[1].length,0);ns.forEach(x=>x[0].nodeValue='');
+  const speed=Math.max(240,total/2.2),t0=performance.now();let dead=false;
+  const render=k=>{let left=k;for(const [nd,full] of ns){const c=Math.min(full.length,Math.max(0,left));nd.nodeValue=full.slice(0,c);left-=c}};
+  const done=()=>{dead=true;render(total);cur=null;bm.setAttribute('aria-busy','false');cb()};
+  const step=now=>{if(dead)return;const k=Math.floor((now-t0)/1000*speed);if(k>=total)return done();render(k);bm.scrollTop=bm.scrollHeight;requestAnimationFrame(step)};
+  cur={skip:done};bm.setAttribute('aria-busy','true');requestAnimationFrame(step);
+}
+function say(r,delay){
+  const tp=document.createElement('p');tp.className='b tp';tp.innerHTML='<s></s><s></s><s></s>';clr();bm.append(tp);bm.scrollTop=bm.scrollHeight;
+  setTimeout(()=>{tp.remove();const p=document.createElement('p');p.className='b';bm.append(p);typeIn(p,fmt(r.h),()=>{if(r.c&&r.c.length)showChips(r.c);bm.scrollTop=bm.scrollHeight})},delay==null?320+Math.min(500,r.h.length*2):delay);
+}
+function openForm(){
+  setOpen(false);
+  const g=n=>document.querySelector('#contact [name='+n+']'),m=g('message');
+  let msg;
+  if(M.type&&M.goal){msg=`Hi Haytham, I'm ${M.name||'a visitor'}${M.who?' ('+M.who+(M.co?' at '+M.co:'')+')':''}. I'd like to talk about a ${M.type} project.\nGoal: ${M.goal}\nTiming: ${M.when||'-'}\nBudget: ${M.budget||'-'}`}
+  else msg='Hi Haytham, '+(M.unans.length?'I was chatting with your assistant and it couldn\'t answer my question.':lastQ?'I was chatting with your assistant and wanted to ask: '+lastQ:'');
+  if(M.notes.length)msg+='\n\nNotes from the chat:\n- '+M.notes.join('\n- ');
+  if(M.unans.length)msg+='\n\nQuestions your assistant couldn\'t answer:\n- '+M.unans.join('\n- ');
+  if(m&&!m.value)m.value=msg;
+  if(g('name')&&!g('name').value&&M.name)g('name').value=M.name;
+  if(g('email')&&!g('email').value&&M.email)g('email').value=M.email;
+  if(g('subject')&&!g('subject').value&&M.type)g('subject').value='Project: '+M.type;
+  document.getElementById('contact').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>{try{const f=!g('name').value?g('name'):!g('email').value?g('email'):m;f.focus({preventScroll:true})}catch(_){}},700);
+}
+function ask(txt,id){
+  txt=txt.trim();if(!txt)return;
+  if(cur)cur.skip();
+  add('u',txt);
+  if(id==='msg'){say({h:'Opening the contact form and pre-filling what I know. Just check the details, tick the consent box and send. ✉',c:[]},250);setTimeout(openForm,900);return}
+  let learned={};if(!id)learned=learn(txt);
+  let r=id?reply(B[id]):answer(txt,learned);
+  if(!id&&!r.act&&!F.on&&!/^(ok|yes|no|sure)\b/i.test(txt))lastQ=txt;
+  if(pend.length&&--pendTTL<0)pend=[];
+  if(pend.length&&r.id&&!META.has(r.id)&&(id||r.strong)){M.alias[r.id]=[...new Set([...(M.alias[r.id]||[]),...pend])].slice(0,24);r.h+=`\n\n🧠 Learned: for this chat, "${esc(pend.slice(0,3).join(', '))}" now points to **${esc(B[r.id].q)}**.`;pend=[];save()}
+  if(!id&&!r.act&&!F.on&&/lol|haha|😂|😄|😊|😉|🙂|👍|❤/i.test(txt)&&!/[😄😊]/.test(r.h))r.h+=' 😄';
+  armIdle();
+  if(r.act){M.turns++;save();say({h:'Opening the contact form and pre-filling what I know. Just check the details, tick the consent box and send. ✉',c:[]},250);setTimeout(openForm,900);return}
+  if(!id&&learned.name&&!F.on&&!/Nice to meet you|from now on/.test(r.h))r.h=(learned.renamed?'Got it, I\'ll call you **':'Nice to meet you, **')+esc(M.name)+(learned.renamed?'** from now on! ':'**! ')+r.h;
+  M.turns++;save();say(r);
+}
+function setOpen(o){
+  bot.classList.toggle('open',o);bot.setAttribute('aria-hidden',!o);fab.classList.toggle('away',o||!!fab._game);fab.setAttribute('aria-expanded',o);
+  tip.classList.remove('show');
+  if(o){if(!bm.children.length){
+      const hr=new Date().getHours(),gt=hr<5?'evening':hr<12?'morning':hr<18?'afternoon':'evening',g=gstat();
+      let hello=M.name?`Welcome back, **${esc(M.name)}**! ✦ I remember our chat from this visit. Where were we, or shall we start something new?`:`Good ${gt}! I\'m **Haytham\'s assistant** ✦ I learn from our conversation during your visit, so tell me what brings you here and I\'ll tailor everything.`;
+      if(sec&&SECL[sec])hello+=` I see you\'re ${sec==='game'?'playing':'looking at'} **${SECL[sec]}**.`;
+      if(g.top&&!M.ins.gm){hello+=` And I noticed you unlocked **${g.top}** in the ribbon game 😉`;M.ins.gm=1;save()}
+      const sc=SECC[sec];
+      say({h:hello,c:M.name?['recap','brief','projects']:sc?[...sc,'I\'m hiring']:['I\'m hiring','I have a project','Just browsing','fun']},350);armIdle()}
+    setTimeout(()=>{if(matchMedia('(hover:hover)').matches)bi.focus({preventScroll:true})},380)}
+}
+fab.onclick=()=>setOpen(true);
+$('bot-x').onclick=()=>setOpen(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&bot.classList.contains('open'))setOpen(false)});
+const send=()=>{const v=bi.value;bi.value='';ask(v)};
+bi.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send()}});
+$('bs').addEventListener('click',send);
+$('bs').addEventListener('pointerdown',e=>e.preventDefault());
+bm.addEventListener('click',e=>{
+  const b=e.target.closest('.bc button');if(b){const id=b.dataset.id;if(id)ask(id==='msg'?'Message Haytham':B[id].q,id);else ask(b.dataset.t);return}
+  if(e.target.closest('a[href^="#"]'))setOpen(false);
+});
+const mq=document.querySelector('.mq');
+if(mq&&'IntersectionObserver'in window)new IntersectionObserver(es=>{fab._game=es[0].isIntersecting;if(fab._game)sec='game';if(!bot.classList.contains('open'))fab.classList.toggle('away',fab._game)},{threshold:.1}).observe(mq);
+let nudged=false;try{nudged=sessionStorage.getItem('botTip')==='1'}catch(_){}
+if(!nudged)setTimeout(()=>{if(!bot.classList.contains('open')&&!fab._game){if(TIPS[sec])tip.textContent=TIPS[sec];tip.classList.add('show');setTimeout(()=>tip.classList.remove('show'),5000);try{sessionStorage.setItem('botTip','1')}catch(_){}}},9000);
+function gstat(){try{const b=JSON.parse(localStorage.getItem('asaya_starsync_badges_v2')||'[]'),best=+localStorage.getItem('asaya_starsync_best')||0,L={spark:'✦ SPARK',prism:'✦ PRISM',supernova:'✦ SUPERNOVA',eternal:'✦ ETERNAL'};let top='';for(const k in L)if(b.includes(k))top=L[k];return{top,best}}catch(_){return{top:'',best:0}}}
+const g0=B.game.a[0];B.game.a=[()=>{const g=gstat();return g0+(g.top?` I can see you\'ve reached **${g.top}** (best score **${g.best}**), nice!`:'')+(M.won?' And you SYNCED it. Legend. 🏆':'')}];
+addEventListener('starsync',()=>{M.won=1;save();
+  if(bot.classList.contains('open'))say({h:'✦ **SYNCED!** You beat the hidden game, which very few visitors do. 🏆 Want to tell Haytham about it?',c:['msg','fun','brief']});
+  else setTimeout(()=>{if(bot.classList.contains('open'))return;tip.textContent='✦ You synced! Say hi to Haytham?';tip.classList.add('show');setTimeout(()=>tip.classList.remove('show'),6000)},7600)});
+function armIdle(){clearTimeout(idleT);if(M.ins.idle)return;idleT=setTimeout(()=>{if(bot.classList.contains('open')&&!F.on){M.ins.idle=1;save();say({h:'Still here! ✦ Want a fun fact, a quick tour of the projects, or shall we shape a project brief?',c:['fun','projects','brief']})}},50000)}
+const SECL={work:'what he does',projects:'his projects',contact:'the contact form',game:'the ribbon game'},SECC={work:['services','skills','price'],projects:['projects','p_purr','p_match'],contact:['brief','msg','avail'],game:['game','fun','p_purr']},TIPS={projects:'Curious about a project? Ask me 👋',contact:'Want help writing your message? 👋',work:'Questions about his services? 👋'};
+let sec='';
+if('IntersectionObserver'in window){const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)sec=e.target.id}),{rootMargin:'-45% 0px -45% 0px'});['work','projects','contact'].forEach(id=>{const el=$(id);el&&so.observe(el)})}
+window.__bot={answer,learn,B,KB,M,F,ask};
+})();
 </script>
 </body>
 </html>
