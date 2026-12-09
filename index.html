@@ -8,7 +8,7 @@
     /    _____\
 =========================
 Haytham Asaya
-V 12.22 — SYNC / LOCAL INTELLIGENCE
+V 12.23
 =========================
 -->
 <html lang="en">
@@ -553,7 +553,6 @@ nav{border-color:var(--line)}
 #project-media{display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--bg);min-height:80px}
 #project-media>img,#project-media>video{display:block;width:100%;height:auto;max-height:58dvh;object-fit:contain;object-position:center;aspect-ratio:auto;transform:none;border-radius:0}
 #project-media-error{color:var(--mute);font-size:13px;margin:10px 0}
-#project-outbound{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-size:13px;text-decoration:none}
 #cap-lens[data-project-view] .sync-console{padding-top:0}
 #cap-lens[data-project-view] #cap-lens-preview{margin:0 0 16px}
 @media(min-width:900px){#cap-lens[data-project-view] #cap-lens-content{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)} }
@@ -562,7 +561,7 @@ nav{border-color:var(--line)}
 </style>
 </head>
 <body>
-<dialog id="cap-lens" aria-labelledby="cap-lens-title"><div class="cap-lens-shell"><div class="cap-lens-head"><div><div class="cap-lens-kicker">CAPABILITY / SYNC</div><h2 id="cap-lens-title"></h2></div><button type="button" id="cap-lens-close" autofocus aria-label="Close details panel">×</button></div><div id="cap-lens-content"><div id="project-art" hidden><div id="project-media"></div><p id="project-media-error" hidden>Artwork is unavailable. You can still explore the project below.</p><a id="project-outbound" class="sync-outline" target="_blank" rel="noopener" hidden>Visit related site ↗</a></div><div id="cap-lens-conversation"><div id="cap-lens-preview" hidden><details><summary>About this capability</summary><p id="cap-lens-preview-text"></p></details><p class="cap-lens-note">Your conversation is still active. Continue it below whenever you're ready.</p></div><div id="cap-lens-host"></div></div></div></div></dialog>
+<dialog id="cap-lens" aria-labelledby="cap-lens-title"><div class="cap-lens-shell"><div class="cap-lens-head"><div><div class="cap-lens-kicker">CAPABILITY / SYNC</div><h2 id="cap-lens-title"></h2></div><button type="button" id="cap-lens-close" autofocus aria-label="Close details panel">×</button></div><div id="cap-lens-content"><div id="project-art" hidden><div id="project-media"></div><p id="project-media-error" hidden>Artwork is unavailable. You can still explore the project below.</p></div><div id="cap-lens-conversation"><div id="cap-lens-preview" hidden><details><summary>About this capability</summary><p id="cap-lens-preview-text"></p></details><p class="cap-lens-note">Your conversation is still active. Continue it below whenever you're ready.</p></div><div id="cap-lens-host"></div></div></div></div></dialog>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
 <nav><div class="w"><a href="#" class="logo" aria-label="Haytham Asaya, back to top"><img src="png.png" alt="Haytham Asaya logo" width="30" height="30" decoding="async"></a><div class="lk"><a href="#work">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a><button id="t" aria-label="Toggle light and dark mode">◐</button></div></div></nav>
 
@@ -605,17 +604,17 @@ nav{border-color:var(--line)}
   <p class="cap-caption" style="margin-bottom:20px">A small visual selection of my work, not the full scope of my experience. Explore capabilities above to see what the toolset can deliver.</p><div id="sync-context" class="sync-context" hidden><span>✦</span><div id="sync-context-text"></div><button type="button" id="sync-all" class="sync-text">Show all</button></div>
   <div id="sync-map" class="sync-map" hidden><div class="sync-map-top"><div><div class="tag">KNOWLEDGE MAP</div><h3>Everything is connected.</h3><p>Choose a discipline to reveal the work behind it.</p></div><button class="sync-text" type="button" id="sync-map-close">Close ×</button></div><div class="sync-graph"><div class="sync-graph-core"><img src="png.png" alt="Haytham Asaya logo" width="62" height="62" decoding="async"></div><div class="sync-graph-nodes" id="sync-nodes"></div></div></div>
   <div class="grid">
-    <a class="pj r" data-project="p_purr" href="https://purrplesky.netlify.app/" target="_blank" rel="noopener" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="Psky.png" data-art-src="Psky.png" alt="Purrple Sky game" loading="lazy" decoding="async"></div><div><h3>Purrple Sky</h3></div></a>
-    <a class="pj r" data-project="p_sgh" href="https://swedengreenhouse.se/" target="_blank" rel="noopener" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><video data-src="SGH-comp.mp4" muted loop playsinline preload="none"></video></div><div><h3>SGH Animation</h3></div></a>
-    <a class="pj r" data-project="p_res" href="https://residensark.se/" target="_blank" rel="noopener" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="resark.jpg" data-art-src="resark.jpg" alt="Residens Arkitekt website" loading="lazy" decoding="async"></div><div><h3>Residens Arkitekt</h3></div></a>
-    <a class="pj r" data-project="p_match" href="https://www.matchi.se/" target="_blank" rel="noopener" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="MATCHIN.gif" data-art-src="MATCHIN.gif" alt="Matchin app" loading="lazy" decoding="async"></div><div><h3>Matchin — Social Planner</h3></div></a>
-    <a class="pj r" data-project="p_egg" href="https://swedenrock.com/" target="_blank" rel="noopener" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="theegg.jpg" data-art-src="theegg.jpg" alt="The Egg experience" loading="lazy" decoding="async"></div><div><h3>The Egg</h3></div></a>
+    <a class="pj r" data-project="p_purr" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="Psky.png" data-art-src="Psky.png" alt="Purrple Sky game" loading="lazy" decoding="async"></div><div><h3>Purrple Sky</h3></div></a>
+    <a class="pj r" data-project="p_sgh" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><video data-src="SGH-comp.mp4" muted loop playsinline preload="none"></video></div><div><h3>SGH Animation</h3></div></a>
+    <a class="pj r" data-project="p_res" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="resark.jpg" data-art-src="resark.jpg" alt="Residens Arkitekt website" loading="lazy" decoding="async"></div><div><h3>Residens Arkitekt</h3></div></a>
+    <a class="pj r" data-project="p_match" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="MATCHIN.gif" data-art-src="MATCHIN.gif" alt="Matchin app" loading="lazy" decoding="async"></div><div><h3>Matchin — Social Planner</h3></div></a>
+    <a class="pj r" data-project="p_egg" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="theegg.jpg" data-art-src="theegg.jpg" alt="The Egg experience" loading="lazy" decoding="async"></div><div><h3>The Egg</h3></div></a>
     <a class="pj r" data-project="p_mars" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="MarsBot.gif" data-art-src="MarsBot.gif" alt="Mars Bot chatbot" loading="lazy" decoding="async"></div><div><h3>Mars Bot</h3></div></a>
-    <a class="pj r" data-project="p_mag" href="https://swedengreenhouse.se/" target="_blank" rel="noopener" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="skapastilen.jpg" data-art-src="skapastilen.jpg" alt="Skapa Stilen magazine" loading="lazy" decoding="async"></div><div><h3>Skapa Stilen — Magazine</h3></div></a>
-    <a class="pj r" data-project="p_rise" href="https://www.abf.se/blekinge/kontakt-abf-blekinge/ronneby/" target="_blank" rel="noopener" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="beast.jpg" data-art-src="beast.jpg" alt="Rise of The Beast poster" loading="lazy" decoding="async"></div><div><h3>Rise of The Beast</h3></div></a>
-    <a class="pj r" data-project="p_bis" href="https://www.dnb.com/sv-se/" target="_blank" rel="noopener" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="Bisnode---Roll-up-&amp;-Banner.jpg" data-art-src="Bisnode---Roll-up-&amp;-Banner.jpg" alt="Bisnode event visuals" loading="lazy" decoding="async"></div><div><h3>Bisnode Business Contacts</h3></div></a>
-    <a class="pj r" data-project="p_covid" href="https://www.konstfack.se/en/" target="_blank" rel="noopener" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="covid.gif" data-art-src="covid.gif" alt="COVID-19 campaign" loading="lazy" decoding="async"></div><div><h3>COVID-19 Campaign</h3></div></a>
-    <a class="pj r" data-project="p_pop" href="https://www.konstfack.se/en/" target="_blank" rel="noopener" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="pop-elephant.gif" data-art-src="pop-elephant.gif" alt="Pop Elephant animation" loading="lazy" decoding="async"></div><div><h3>Pop Elephant</h3></div></a>
+    <a class="pj r" data-project="p_mag" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="skapastilen.jpg" data-art-src="skapastilen.jpg" alt="Skapa Stilen magazine" loading="lazy" decoding="async"></div><div><h3>Skapa Stilen — Magazine</h3></div></a>
+    <a class="pj r" data-project="p_rise" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="beast.jpg" data-art-src="beast.jpg" alt="Rise of The Beast poster" loading="lazy" decoding="async"></div><div><h3>Rise of The Beast</h3></div></a>
+    <a class="pj r" data-project="p_bis" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="Bisnode---Roll-up-&amp;-Banner.jpg" data-art-src="Bisnode---Roll-up-&amp;-Banner.jpg" alt="Bisnode event visuals" loading="lazy" decoding="async"></div><div><h3>Bisnode Business Contacts</h3></div></a>
+    <a class="pj r" data-project="p_covid" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="covid.gif" data-art-src="covid.gif" alt="COVID-19 campaign" loading="lazy" decoding="async"></div><div><h3>COVID-19 Campaign</h3></div></a>
+    <a class="pj r" data-project="p_pop" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="pop-elephant.gif" data-art-src="pop-elephant.gif" alt="Pop Elephant animation" loading="lazy" decoding="async"></div><div><h3>Pop Elephant</h3></div></a>
   </div>
 </div></section>
 
@@ -1853,7 +1852,7 @@ window.__bot={ask,openCapability,openProject,projects:PROJ,B,reset:()=>{clearDra
  function instantScroll(y){window.scrollTo({top:y,left:0,behavior:'instant'});}
  function restoreConsole(returnToCard=true){if(!lensSpace)return;const trigger=lensAnchor;const top=lensTop;lensSpace.replaceWith(consoleEl);clearProjectArt();lensSpace=null;lensAnchor=null;if(trigger){trigger.setAttribute('aria-expanded','false');if(returnToCard){trigger.focus({preventScroll:true});instantScroll(window.scrollY+trigger.closest('.cap-card,.pj').getBoundingClientRect().top-top);}}}
  function closeLens(returnToCard=true){if(lens.open)lens.close();restoreConsole(returnToCard);}
- function clearProjectArt(){const media=$('project-media');media.querySelector('video')?.pause();media.replaceChildren();$('project-art').hidden=true;$('project-media-error').hidden=true;$('project-outbound').hidden=true;$('project-outbound').removeAttribute('href');lens.removeAttribute('data-project-view');}
+ function clearProjectArt(){const media=$('project-media');media.querySelector('video')?.pause();media.replaceChildren();$('project-art').hidden=true;$('project-media-error').hidden=true;lens.removeAttribute('data-project-view');}
  function setupProjectArt(card){
   clearProjectArt();lens.setAttribute('data-project-view','');$('project-art').hidden=false;
   const thumb=card.querySelector('.m img,.m video'), media=$('project-media'), item=document.createElement(thumb.tagName.toLowerCase());
@@ -1863,7 +1862,6 @@ window.__bot={ask,openCapability,openProject,projects:PROJ,B,reset:()=>{clearDra
   item.addEventListener('error',()=>{if(item.tagName==='IMG'&&location.protocol==='file:'&&!item.dataset.retried&&!item.src.startsWith('https://'))return;$('project-media-error').hidden=false;},{once:false});
   media.append(item);if(src)item.src=location.protocol==='file:'?new URL(src,'https://asaya.netlify.app/').href:src;else $('project-media-error').hidden=false;
   if(item.tagName==='VIDEO'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)item.play().catch(()=>{});
-  const link=$('project-outbound'),href=card.getAttribute('href');if(href&&/^https?:\/\//i.test(href)){link.href=href;link.hidden=false;}
  }
  function openLens(button){if(lens.open)return;const card=button.closest('.cap-card,.pj'),isProject=card.matches('.pj');const view=isProject?bot.openProject(card.dataset.project):bot.openCapability(button.dataset.capIds.split(','));if(!view)return;
   if(typeof lens.showModal!=='function'){if(!view.busy)render(view.response);navigate('sync-console');return;}
