@@ -8,7 +8,7 @@
     /    _____\
 =========================
 Haytham Asaya
-V 12.24
+V 12.25
 =========================
 -->
 <html lang="en">
@@ -550,8 +550,8 @@ nav{border-color:var(--line)}
 #cap-lens[data-project-view] .cap-lens-head{position:sticky;top:0;z-index:5;background:var(--card);padding-top:8px;margin-top:-8px}
 #cap-lens[data-project-view] #cap-lens-content{display:grid;gap:22px;margin-top:18px;align-items:start}
 #project-art,#cap-lens-conversation{min-width:0}
-#project-media{display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--bg);min-height:80px}
-#project-media>img,#project-media>video{display:block;width:100%;height:auto;max-height:58dvh;object-fit:contain;object-position:center;aspect-ratio:auto;transform:none;border-radius:0}
+#project-media{display:grid;place-items:center;min-width:0;background:transparent}
+#project-media>img,#project-media>video{display:block;width:auto;max-width:100%;min-width:0;height:auto;max-height:58dvh;object-fit:contain;object-position:center;aspect-ratio:auto;transform:none;border-radius:14px;outline:1px solid var(--line);outline-offset:-1px}
 #project-media-error{color:var(--mute);font-size:13px;margin:10px 0}
 #cap-lens[data-project-view] .sync-console{padding-top:0}
 #cap-lens[data-project-view] #cap-lens-preview{margin:0 0 16px}
