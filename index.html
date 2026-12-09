@@ -8,7 +8,7 @@
     /    _____\
 =========================
 Haytham Asaya
-V 12.23
+V 12.24
 =========================
 -->
 <html lang="en">
@@ -1272,7 +1272,7 @@ function tour(next=false){if(!state.tour||!next){state.tour={index:0};return res
 const taskFields=[['goal','What should it accomplish?'],['context','Who will use it, and where or in what context?'],['limits','Any budget, timeline or technical constraints?']];
 function planText(t){return 'Project: '+t.target+'\n'+taskFields.map(([k])=>k[0].toUpperCase()+k.slice(1)+': '+(t[k]||'Not decided')).join('\n')}
 function planPrompt(){const t=state.task,slot=taskFields.find(([k])=>!t[k]);if(slot){state.pending={kind:'plan',slot:slot[0]};return result(slot[1],['Skip','Show plan','Pause planning'],[],'plan')}state.pending={kind:'confirmDraft'};return result(planText(t)+'\n\nWould you like me to turn this into a message for Haytham?',['Yes','No','Show related work'],[],'plan')}
-function startPlan(target){state.message=null;state.draft=null;state.skipped={};state.task={target:target||'Your project',paused:false};state.pending={kind:'confirmPlan'};return result('Let’s work out '+(target||'your project')+'. I can help define an outcome, audience, constraints and next step. Want to start?',['Yes','No'],[{type:'mode',value:'project'}],'plan')}
+function startPlan(target){state.clarify=null;state.escalation=null;state.offer=null;state.tour=null;state.message=null;state.draft=null;state.skipped={};state.task={target:target||'Your project',paused:false};state.pending={kind:'confirmPlan'};return result('Let’s work out '+(target||'your project')+'. I can help define an outcome, audience, constraints and next step. Want to start?',['Yes','No'],[{type:'mode',value:'project'}],'plan')}
 function composeDraft(){const t=state.task;return {name:state.facts.name||'',email:state.facts.email||'',subject:state.message?.subject||(t?'Project inquiry: '+t.target:'Message for Haytham'),message:state.message?.body||(t?planText(t):'')}}
 function finishDraft(){state.pending=null;
   if(['contact','project'].includes(state.questionFlow?.kind))state.questionFlow=null;
@@ -1322,7 +1322,8 @@ function clarificationOptions(p){
  return ranked.filter(x=>x.score>=ranked[0].score-5).slice(0,3).map(x=>x.id);
 }
 function beginClarification(p,ids=null){
- if(state.pending||state.questionFlow||state.escalation)return offerHaytham(p.raw);
+ if(state.pending||state.questionFlow)return result('I’m not sure I understood that. '+helpReply().text,helpReply().chips);
+ if(state.escalation)return offerHaytham(p.raw);
  const options=ids||clarificationOptions(p);
  state.clarify={raw:p.raw,options,nudged:false};
  const names=options.map(x=>clarificationNames[x]);
@@ -1390,8 +1391,8 @@ function questionSlotReply(c){
   if(c.type==='skip')state.skipped[state.pending.slot]=true;else Object.assign(state.facts,c.values);
   return contactPrompt();
 }
-function escalationChoice(p){
-  if(!state.escalation)return null;
+function escalationChoice(p){return state.escalation?confirmationChoice(p):null;}
+function confirmationChoice(p){
   const t=norm(p.raw).replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
   if(/^(?:(?:no|n|nah|nope)(?: (?:thanks|thank you|not now|maybe later))?|not now|maybe later|cancel|never mind|nevermind|no thank you|(?:please )?(?:do not|don t|dont) (?:ask|contact|send)(?: .*)?)$/.test(t))return 'no';
   if(p.neg&&t!=='why not')return null;
@@ -1458,6 +1459,7 @@ function helpReply(){
     const hint={goal:'Describe the result you want, for example selling products, saving time or helping users.',context:'Tell me who will use it and in what environment, for example local customers using a mobile website.',limits:'Share a budget, deadline or technical restriction if you have one.'}[slot];
     return result('We’re planning '+task.target+'. '+hint+'\n\n'+taskFields.find(x=>x[0]===slot)[1]+' You can also skip this step.',['Skip','Show plan','Pause planning'],[]);
   }
+  if(pending?.kind==='hire')return result('Share the role and essential skills or technologies. I can compare them with documented experience.',['Skills','Prepare message','Download CV']);
   if(pending?.kind==='confirmPlan')return result('We can turn your idea into a short project plan, one question at a time. Reply yes to start, or no to pause.',['Yes','No']);
   if(pending?.kind==='confirmDraft')return result('Your project plan is ready. Reply yes to prepare a contact draft for Haytham, or no to keep the plan here. Nothing is sent automatically.',['Yes','No','Show plan']);
   if(pending?.kind==='contact'){
@@ -1749,6 +1751,7 @@ add('theme',explicitAction&&(set.has('dark')||set.has('light'))?111:0,()=>{const
 add('map',explicitAction&&match(/\b(knowledge map|connections|constellation)\b/)&&named.length<2||t==='knowledge map'?107:0,()=>result('Here are the connections between disciplines and projects.',[],[{type:'map'}]));
 add('game',explicitAction&&match(/\b(star sync|starsync|hidden game|play game|play the game)\b/)?108:0,()=>result('Tap when the stars line up in the ribbons.',[],[{type:'navigate',value:'star-sync'}]));
 add('navigate',explicitAction&&has('open')&&match(/\b(contact|services|work|projects)\b/)?104:0,()=>result('Here you go.',[],[{type:'navigate',value:set.has('contact')?'contact':set.has('services')||set.has('work')?'work':'projects'}]));
+add('stated project goal',!pending&&!state.questionFlow&&!state.escalation&&!!planValues(raw).goal?115:0,()=>{startPlan('Your project');const r=planCapture(p);r.actions=[{type:'mode',value:'project'}];return r});
 add('plan start',!p.neg&&!pending&&((has('make')&&match(/\b(want|need|let us|like|help|plan|going to)\b/))||match(/\b(plan a project|i have a project|start a project)\b/))?106:0,()=>{const m=raw.match(/\b(?:build|create|make|develop|design|construct|launch|start)\s+(.+)/i);return startPlan(m?m[1].replace(/[.!?]+$/,''):'Your project')});
 add('plan inspection',task&&(match(/\b(show|review|summarize|see|check)\b/)&&has('project')||match(/\b(risk|risks|missing|feasible|feasibility|recommend|next step|cost|budget)\b/)&&p.q)?108:0,()=>{const missing=taskFields.filter(([k])=>!task[k]).map(([k])=>k);return result(planText(task)+'\n\n'+(missing.length?'Still to decide: '+missing.join(', ')+'.':'Next: validate a small prototype against the intended outcome. I can’t establish feasibility or pricing without more evidence.'),['Resume planning','Prepare message'],[],'plan')});
 add('plan correction',task&&match(/\b(change|update|correct|actually)\b/)&&match(/\b(budget|goal|audience|context|timeline)\b/)?113:0,()=>{const m=raw.match(/\b(budget|goal|audience|context|timeline)\s*(?:to|is|:|=)?\s*(.+)/i);if(m){const k=/budget|timeline/i.test(m[1])?'limits':/audience|context/i.test(m[1])?'context':'goal';task[k]=m[1]+': '+m[2];if(state.draft){state.draft=composeDraft();applyDraft()}}return result('Updated.\n'+planText(task),['Show plan','Prepare message'],[],'plan')});
@@ -1784,7 +1787,7 @@ const compound=allowCompound&&!clock?compoundRequest(p):null;
 add('compound information',compound?154:0,()=>compoundReply(compound));
 add('surprise',match(/^(surprise me|show me something unexpected)$/)?105:0,()=>result('I’ve selected experimental work, including games, animation and interactive storytelling.',['Play Star Sync','Projects'],[{type:'mode',value:'surprise'}],'projects'));
 add('show all',explicitAction&&match(/\b(all|every)\b/)&&has('work')?112:0,()=>result('All featured projects are visible again.',['View projects'],[{type:'rank',ids:[],label:'Selected projects'}],'projects'));
-add('hire mode',match(/^(recruiter mode|recruiter view|i am hiring|i am a recruiter)$/)?110:0,()=>result('Recruitment view is active. Share the role requirements and I’ll check them against the documented skills.',['Skills','Download CV'],[{type:'mode',value:'hire'}],'skills'));
+add('hire mode',!state.questionFlow&&match(/^(recruiter mode|recruiter view|i am hiring|i am a recruiter|check role requirements)$/)?110:0,hireStart);
 add('contact request',!state.questionFlow&&!p.neg&&match(/\b(book|schedule|arrange|set up)\b/)&&match(/\b(call|meeting|interview)\b/)?116:0,()=>{const r=acceptContact({},'meeting');r.text='I can prepare a meeting request, but cannot book a calendar appointment. '+r.text;return r});
 add('career count',match(/\b(how many|number of)\b/)&&match(/\b(projects|roles|jobs|companies|languages)\b/)?110:0,()=>result(set.has('projects')?'There are '+PROJ.length+' featured projects on this page.':set.has('languages')?'Three documented languages: Swedish, English and Arabic.':set.has('companies')&&match(/\b(co-founded|cofound|co-found|founded)\b/)?'He co-founded two businesses: Skylt Reklam and Zeta Redovisning.':'The portfolio lists '+JOBS.length+' career roles, including two co-founded businesses.',['Career','Projects']));
 add('career duration',match(/\b(how long|how many years|when)\b/)&&JOBS.some(j=>j.k.some(k=>t.includes(k)))?109:0,()=>{const j=JOBS.find(j=>j.k.some(k=>t.includes(k)));return result(j.role+' at '+j.co+' ('+j.from+'–'+(j.to||'present')+'). Approximately '+((j.to||new Date().getFullYear())-j.from)+(((j.to||new Date().getFullYear())-j.from)===1?' year':' years')+' based on the listed dates.',['Career'],[],'career')});
@@ -1794,7 +1797,78 @@ add('contact message body',bodyValue?150:0,()=>{Object.assign(state.facts,bodyVa
 add('question contact guidance',state.questionFlow&&pending?.kind==='contact'&&!p.q?70:0,()=>result(pending.slot==='body'?'What would you like Haytham to know?':(pending.slot==='name'?'What name should I put on the message?':'What email address can Haytham reply to?')+' You can also skip this step or cancel.',pending.slot==='body'?['Cancel']:['Skip','Cancel']));
 add('fallback',1,()=>beginClarification(p));
 choices.sort((a,b)=>b.score-a.score);return {chosen:choices[0],alternatives:choices.slice(0,4).map(({id,score})=>({id,score}))};}
-function ask(raw,suggestion=false){const learned=state.questionFlow?.kind==='contact'&&state.pending?.slot==='body'?null:correction(raw);if(learned){state.clarify=null;state.escalation=null;state.last=learned;state.turns.push({raw,route:'explicit learning'});return learned;}let p=parse(state.clarify&&!state.pending?raw.replace(/^(?:i mean|i meant|what i mean is|i was asking about)\s+/i,''):raw);const mixed=raw.match(/^([^,;!]+)[,;!]\s*(.+)$/s);if(mixed&&state.pending?.slot!=='body'&&socialFeedback(parse(mixed[1]))){const rest=parse(mixed[2]);if(rest.q||rest.has('say')||rest.has('open')||rest.has('help')||rest.has('draft')||rest.has('fill')||rest.has('make')||rest.has('review')||rest.has('resume')||rest.has('stop')||rest.has('reset'))p=rest;}p.suggestion=suggestion;const decision=decide(p);const clarification=clarificationDecision(p,decision.chosen);if(clarification)decision.chosen=clarification;else if(!state.clarify&&!state.pending&&!state.questionFlow&&!state.escalation&&!p.suggestion&&decision.chosen.id==='knowledge'){const f=retrieve(p).filter(x=>clarificationTopics.has(x.b.id));if(f.length>1&&f[0].score-f[1].score<=2&&f[0].coverage<.8){decision.chosen={id:'ambiguous knowledge',run:()=>beginClarification(p,clarificationOptions(p))}}}if(!['question handoff','question handoff decline','handoff clarification','social feedback','general help','facts','memory query','device clock','compound information'].includes(decision.chosen.id))state.escalation=null;let r=reflect(decision.chosen.run(),['question handoff','contact message body'].includes(decision.chosen.id)?{...p,neg:false}:p);r.chips=(r.chips||[]).filter(k=>!['Resume planning','Show plan','Show related work','Pause planning'].includes(k)||!!state.task);state.last=r;if(r.topic){state.topic=r.topic;if(!['name','memory','social','mood','greet'].includes(r.topic))state.focus=r.topic;}state.turns.push({raw,route:decision.chosen.id});if(state.turns.length>30)state.turns.shift();return r;}
+
+// A workflow owns the next reply. Semantic classification is a secondary route,
+// not a competitor for a value that the assistant itself requested.
+const planKinds=new Set(['confirmPlan','plan','confirmDraft']);
+const planLabels={goal:'goal',objective:'goal',purpose:'goal',outcome:'goal',audience:'context',context:'context',users:'context',customers:'context',budget:'limits',timeline:'limits',deadline:'limits',constraints:'limits',constraint:'limits',limits:'limits'};
+function planValues(raw){
+ const re=/(?:^|[;,\n]\s*|\s+and\s+)(?:(?:my|our|the|target|project)\s+)?(goal|objective|purpose|outcome|audience|context|users|customers|budget|timeline|deadline|constraints?|limits)\s*(?:is|are|:|=)\s*/gi;
+ const ms=[...raw.matchAll(re)], values={};
+ for(let i=0;i<ms.length;i++){const m=ms[i],k=planLabels[m[1].toLowerCase()],v=raw.slice(m.index+m[0].length,ms[i+1]?.index??raw.length).trim().replace(/[;,]+$/,'').trim();if(v)values[k]=values[k]?(values[k]+'; '+m[1]+': '+v):k==='limits'&&/budget|timeline|deadline/i.test(m[1])?m[1]+': '+v:v;}
+ return values;
+}
+function planQuestion(){const k=state.pending?.kind;if(k==='confirmPlan')return 'Would you like to start planning?';if(k==='confirmDraft')return 'Would you like me to prepare a contact draft for Haytham?';return taskFields.find(x=>x[0]===state.pending?.slot)?.[1]||'What would you like to plan?';}
+function planChoices(){return state.pending?.kind==='plan'?['Skip','Show plan','Pause planning']:['Yes','No','Show plan'];}
+function planCapture(p){
+ const t=state.task,k=state.pending.kind,slot=k==='confirmPlan'?'goal':state.pending.slot,raw=p.raw.trim(),yes=confirmationChoice(p),key=topicKey(raw);
+ if(k==='confirmDraft'){
+  if(yes==='yes')return handoff();
+  if(yes==='no'){state.pending=null;return result('Okay. Your plan stays here.',['Show plan','Prepare message','Resume planning'],[],'plan');}
+  const values=planValues(raw);if(Object.keys(values).length){Object.assign(t,values);return planPrompt();}
+  return result('Your plan is ready. '+planQuestion(),planChoices(),[],'plan');
+ }
+ if(k==='confirmPlan'&&yes==='yes')return planPrompt();
+ if(k==='confirmPlan'&&yes==='no'){state.pending=null;t.paused=true;return result('No problem. We can pick it up later.',['Resume planning','Explore'],[],'plan');}
+ if(k==='plan'&&yes&&!(yes==='no'&&slot==='limits'))return result(planQuestion(),planChoices(),[],'plan');
+ const skip=/^(?:skip(?: (?:it|this|for now))?|not sure(?: yet)?|unsure|i (?:do not|don.t) know(?: yet)?|no idea(?: yet)?|tbd|to be decided|rather not(?: say)?|not decided(?: yet)?|undecided)$/.test(key);
+ const values=planValues(raw);
+ if(Object.keys(values).length)Object.assign(t,values);
+ else t[slot]=skip?'Not specified':yes==='no'&&slot==='limits'?'No constraints specified':raw;
+ const r=planPrompt();
+ if(slot==='goal'&&t.goal&&t.goal!=='Not specified')r.text='Got it — '+t.goal+'. '+r.text;
+ return r;
+}
+// Recruitment mode is also an actual dialogue, not an invitation with no listener.
+function hireStart(){state.pending={kind:'hire'};state.clarify=null;state.escalation=null;state.offer=null;state.tour=null;if(state.task)state.task.paused=true;return result('Tell me the role and requirements. I can compare named tools and capabilities with Haytham’s documented experience.',['Prepare message','Skills','Download CV'],[{type:'mode',value:'hire'}],'skills');}
+function hireCapture(p){const r=skillCheck(p),items=capRank(p.raw).slice(0,3);let text=r.text;if(!/Documented:|Not documented:/.test(text))text=items.length?'Potential capability overlap: '+items.map(x=>x.c.name).join(', ')+'. Tell me any required technologies or qualifications so I can check the documented record.':'I’ve noted your requirements. Which technologies, skills or qualifications are essential? I can compare those with Haytham’s documented background.';return result(text+'\n\nShare more requirements, or choose Prepare message to start an inquiry.',['Prepare message','Skills','Download CV'],[],'skills');}
+function enterMode(mode){const r=enterModeReply(mode);state.last=r;if(r.topic){state.topic=r.topic;state.focus=r.topic;}state.turns.push({raw:mode==='project'?'I have a project':"I'm hiring",route:'mode entry'});if(state.turns.length>30)state.turns.shift();return r;}
+function enterModeReply(mode){
+ if(state.questionFlow||state.escalation)return helpReply();
+ if(mode==='hire')return hireStart();
+ if(state.task&&state.pending?.kind==='plan')return result(planQuestion(),planChoices(),[],'plan');
+ if(state.task&&state.task.paused&&!state.draft){state.task.paused=false;state.pending=null;return planPrompt();}
+ if(state.task&&state.pending?.kind==='confirmDraft')return planPrompt();
+ startPlan('Your project');return {...planPrompt(),actions:[{type:'mode',value:'project'}]};
+}
+function workflowDecision(p,d){
+ const pending=state.pending;if(!pending||state.questionFlow||state.escalation)return null;
+ const k=pending.kind,key=topicKey(p.raw),yes=confirmationChoice(p),isQuestion=p.q&&!/^(?:do not|never)\b/.test(key);
+ if(!planKinds.has(k)&&k!=='hire')return null;
+ // Explicit controls are recognized as complete commands. A word such as
+ // "design", "help", "work", or "stop" in a brief is not a navigation command.
+ const controls=/^(?:please )?(?:cancel(?: (?:it|planning|the project|the plan))?|stop(?: planning)?|pause(?: planning)?|never mind|nevermind|resume planning|continue planning|show (?:my |the )?plan|show related work|show related projects|prepare (?:a |the )?message|fill (?:the )?form|contact haytham|ask haytham|let us get in touch|review (?:my |the )?draft|reset (?:conversation|chat|everything|memory)|switch to (?:light|dark) mode|(?:show|view|open) (?:the )?(?:projects|contact form)|tell (?:me )?(?:a )?joke|another one)$/;
+ if(controls.test(key)||p.suggestion&&!(yes||key==='skip')){
+  if(k==='hire'&&key==='check role requirements')return {id:'hire prompt',run:hireStart};
+  if(['cancel','stop','pause','never mind','nevermind'].includes(key)||/^(?:cancel|stop|pause) (?:it|planning|the project|the plan)$/.test(key))return {id:'workflow pause',run:()=>{state.pending=null;if(state.task)state.task.paused=true;return result('Paused. Nothing has been sent.',state.task?['Resume planning','Explore']:['Explore','Capabilities']);}};
+  if(d.id!=='pending answer'&&d.id!=='fallback')return null;
+ }
+ if(yes&&k!=='hire')return {id:'plan slot',run:()=>planCapture(p)};
+ if(k!=='hire'&&Object.keys(planValues(p.raw)).length)return {id:'plan slot',run:()=>planCapture(p)};
+ if(/^do not (?:send|submit|contact|ask haytham|reset|clear my)\b/.test(key))return {id:'workflow hold',run:()=>result('Understood. Nothing will be sent. '+(k==='hire'?'Which requirements should I check?':planQuestion()),k==='hire'?['Prepare message','Skills']:planChoices())};
+ if(d.id==='general help'&&/\b(?:my|our)\s+(?:site|website|work)\b/.test(key)&&!p.q)return {id:k==='hire'?'hire requirements':'plan slot',run:()=>k==='hire'?hireCapture(p):planCapture(p)};
+ if(['device clock','arithmetic','compound information','general help','social feedback','social','greet','mood','memory query','last response'].includes(d.id))return null;
+ // Clear personal contact facts are separate from project information.
+ if(d.id==='facts'&&/^(?:my name is|call me|name\s*[:=]|my email is|email\s*[:=]|[^\s@]+@[^\s@]+\.[^\s@]+$)/i.test(p.raw.trim()))return null;
+ if(d.id==='plan correction'&&/^(?:change|update|correct|actually)\b/.test(key))return null;
+ if(d.id==='plan inspection'&&isQuestion||isQuestion&&d.id!=='fallback'&&d.id!=='pending answer')return null;
+ // A question mark alone does not turn a proposed goal into a new topic.
+ if(isQuestion&&/^(?:what|why|how|where|when|who|which|is|are|does|do|did|can|could|would|should|will)\b/.test(key)&&!Object.keys(planValues(p.raw)).length){return {id:'workflow clarification',run:()=>result('I’m not sure about that question. '+(k==='hire'?'Which role requirements should I check?':planQuestion()),k==='hire'?['Prepare message','Skills']:planChoices())};}
+ if(k==='hire')return {id:'hire requirements',run:()=>hireCapture(p)};
+ return {id:'plan slot',run:()=>planCapture(p)};
+}
+
+function ask(raw,suggestion=false){const learned=state.questionFlow?.kind==='contact'&&state.pending?.slot==='body'?null:correction(raw);if(learned){state.clarify=null;state.escalation=null;state.last=learned;state.turns.push({raw,route:'explicit learning'});return learned;}let p=parse(state.clarify&&!state.pending?raw.replace(/^(?:i mean|i meant|what i mean is|i was asking about)\s+/i,''):raw);const mixed=raw.match(/^([^,;!]+)[,;!]\s*(.+)$/s);if(mixed&&state.pending?.slot!=='body'&&socialFeedback(parse(mixed[1]))){const rest=parse(mixed[2]);if(rest.q||rest.has('say')||rest.has('open')||rest.has('help')||rest.has('draft')||rest.has('fill')||rest.has('make')||rest.has('review')||rest.has('resume')||rest.has('stop')||rest.has('reset'))p=rest;}p.suggestion=suggestion;const decision=decide(p);const workflow=workflowDecision(p,decision.chosen);if(workflow)decision.chosen=workflow;const clarification=clarificationDecision(p,decision.chosen);if(clarification)decision.chosen=clarification;else if(!state.clarify&&!state.pending&&!state.questionFlow&&!state.escalation&&!p.suggestion&&decision.chosen.id==='knowledge'){const f=retrieve(p).filter(x=>clarificationTopics.has(x.b.id));if(f.length>1&&f[0].score-f[1].score<=2&&f[0].coverage<.8){decision.chosen={id:'ambiguous knowledge',run:()=>beginClarification(p,clarificationOptions(p))}}}if(!['question handoff','question handoff decline','handoff clarification','social feedback','general help','facts','memory query','device clock','compound information','joke','greet','social','mood','mood reply','profile attribute','identity','knowledge','conversational subject','arithmetic','last response','skill check','explicit topic'].includes(decision.chosen.id))state.escalation=null;let r=reflect(decision.chosen.run(),['question handoff','contact message body'].includes(decision.chosen.id)?{...p,neg:false}:p);r.chips=(r.chips||[]).filter(k=>!['Resume planning','Show plan','Show related work','Pause planning'].includes(k)||!!state.task);state.last=r;if(r.topic){state.topic=r.topic;if(!['name','memory','social','mood','greet'].includes(r.topic))state.focus=r.topic;}state.turns.push({raw,route:decision.chosen.id});if(state.turns.length>30)state.turns.shift();return r;}
 addEventListener('sync:sent',()=>{owned.clear();document.getElementById('sync-draft-banner').hidden=true;state.draft=null;state.message=null;state.pending=null;state.questionFlow=null;state.escalation=null;state.clarify=null;state.task=null;});
 
 const PROJECT_DETAIL={"p_purr": ["Fast-paced clicker game showcasing responsive CSS, intuitive UI and dynamic JavaScript.", "The game is a compact example of responsive interaction design: a clear interface and immediate feedback are central to a fast-paced clicker.", "Responsive CSS, intuitive UI and dynamic JavaScript are documented. The portfolio does not specify the game architecture.", "No player or performance metrics are documented."], "p_sgh": ["Swedengreenhouse's build process, animated to feel as simple as assembling Lego.", "The visual challenge is translating a physical assembly process into a sequence that feels easy to follow. This is motion design used as product communication.", "The documented technique is animation of the build process. The production software and workflow are not specified.", "The goal was to make assembly feel simple; no measured impact is documented."], "p_res": ["Visual identity, logo and end-to-end UI/UX for an architecture studio.", "The identity and interface work connect visual branding with a coherent digital experience for an architecture studio.", "Visual identity, logo design and end-to-end UI/UX are documented. The implementation stack is not specified.", "No measured business or usability results are documented."], "p_match": ["Responsive web app; refined UX flows lifted onboarding and engagement by 40%.", "This example connects responsive product design with onboarding and ongoing engagement, rather than treating interface design as decoration.", "The documented work is a responsive web app and refined UX flows. The implementation stack is not specified.", "The portfolio reports a 40% lift in onboarding and engagement; the measurement methodology is not included."], "p_egg": ["Narrative-driven web experience merging animation, UX storytelling and responsive design.", "The work illustrates how motion, narrative and interface design can guide a visitor through a story.", "Animation, UX storytelling and responsive design are documented. The implementation stack is not specified.", "No measured results are documented."], "p_mars": ["NLP-powered chatbot prototype with high usability scores in user testing.", "The project illustrates conversational UX: an interface in which language is part of the interaction, not merely a visual element.", "The documented approach is an NLP-powered chatbot prototype. The model, dataset and architecture are not specified.", "The portfolio reports high usability scores in user testing, without a numerical score or testing methodology."], "p_mag": ["Product magazine showing how customers get the most out of their greenhouses.", "The magazine combines editorial design with practical product education, helping readers understand how they can use their greenhouses.", "Product magazine and editorial design are documented; the production tools are not specified.", "No measured readership or sales results are documented."], "p_rise": ["Event poster that guides visitors to the venue while building excitement.", "The poster combines two communication goals: creating excitement and helping visitors find the venue.", "The documented format is an event poster. The production tools are not specified.", "No attendance or campaign metrics are documented."], "p_bis": ["Cohesive event identity across web banner and print roll-up.", "The same event identity extends across digital and physical formats, demonstrating consistency across different touchpoints.", "A web banner and print roll-up are documented. The production tools are not specified.", "No measured event results are documented."], "p_covid": ["Posters, digital ads and social content with clean, on-brand visuals.", "The project illustrates consistent visual communication across posters, digital advertising and social content.", "The documented formats are posters, digital ads and social content. The production tools are not specified.", "No campaign reach or outcome metrics are documented."], "p_pop": ["Pop-art animation exploring bold colour, movement and form from multiple angles.", "The animation explores visual expression through colour, changing viewpoints, movement and form.", "Pop-art animation is documented. The production tools and techniques are not specified.", "No measured results are documented."]};
@@ -1823,7 +1897,7 @@ function openCapability(ids){const items=ids.map(id=>CAP.find(c=>c.id===id)).fil
  const previous=state.capFocus;const r=capResponse('',false,items);
  if(busy){state.capFocus=previous;return {busy:true,text:r.text};}
  state.clarify=null;state.last=r;state.topic=r.topic;state.focus=r.topic;state.turns.push({raw:items.map(c=>c.name).join(' / '),route:'capability card'});if(state.turns.length>30)state.turns.shift();return {busy:false,response:r};}
-window.__bot={ask,openCapability,openProject,projects:PROJ,B,reset:()=>{clearDraft();state=fresh()},applyDraft,state:()=>state,inspect:raw=>{const p=parse(raw);return {tokens:p.ws,neural:neural(raw),alternatives:decide(p).alternatives}},pause:()=>{if(state.questionFlow)cancelQuestionFlow();if(state.task)state.task.paused=true;state.pending=null;state.escalation=null;state.clarify=null}};
+window.__bot={ask,enterMode,openCapability,openProject,projects:PROJ,B,reset:()=>{clearDraft();state=fresh()},applyDraft,state:()=>state,inspect:raw=>{const p=parse(raw);return {tokens:p.ws,neural:neural(raw),alternatives:decide(p).alternatives}},pause:()=>{if(state.questionFlow)cancelQuestionFlow();if(state.task)state.task.paused=true;state.pending=null;state.escalation=null;state.clarify=null}};
 
 })();
 </script>
@@ -1873,7 +1947,7 @@ window.__bot={ask,openCapability,openProject,projects:PROJ,B,reset:()=>{clearDra
  let downOutside=false;lens.addEventListener('pointerdown',e=>{downOutside=e.target===lens;});lens.addEventListener('click',e=>{if(downOutside&&e.target===lens)closeLens();downOutside=false;});
  cards.forEach(card=>{const img=card.querySelector('img');if(img&&!img.dataset.artSrc)img.dataset.artSrc=img.getAttribute('src')||'';card.addEventListener('click',e=>{e.preventDefault();openLens(card)});card.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();openLens(card)}});});
  document.querySelectorAll('[data-cap-query]').forEach(b=>{b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Explore with SYNC: '+b.closest('.cap-card').querySelector('h3').textContent);b.onclick=()=>openLens(b);});
- document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{bot.pause();setMode(b.dataset.mode);render({text:profiles[mode].note,chips:mode==='hire'?['Check role requirements','Prepare message']:mode==='project'?['Plan a project']:mode==='surprise'?['Play Star Sync']:['Capabilities','Everything']})});
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const next=b.dataset.mode;setMode(next);if(next==='project'||next==='hire'){render(bot.enterMode(next));return;}if(bot.state().pending||bot.state().escalation||bot.state().questionFlow){render(bot.state().last||{text:profiles[mode].note,chips:[]});return;}bot.pause();render({text:profiles[mode].note,chips:mode==='surprise'?['Play Star Sync']:['Capabilities','Everything']})});
  $('sync-send').onclick=()=>{const v=input.value;input.value='';submit(v)};input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('sync-send').click()}});
  $('sync-view-work').onclick=()=>navigate('projects');
  $('sync-back').onclick=()=>navigate('sync-console');$('sync-reset').onclick=()=>{bot.reset();reset(true);input.focus({preventScroll:true})};$('sync-all').onclick=()=>{rankProjects([],'Selected projects','');preview()};$('sync-map-toggle').onclick=()=>showMap($('sync-map').hidden);$('sync-map-close').onclick=()=>showMap(false);
