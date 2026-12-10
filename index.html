@@ -8,7 +8,7 @@
     /    _____\
 =========================
 Haytham Asaya
-V 16.5
+V 17.3
 =========================
 -->
 <html lang="en">
@@ -1264,6 +1264,72 @@ const Arithmetic = (() => {
  * The parser never silently corrects arbitrary words. The evaluator is the only
  * owner of conversation mutations. No operation can submit a contact form.
  */
+// Quantized shared representation; no runtime training examples or network access.
+function createComprehension(model){
+  const {D,H,labels,params,temperature,confidence,margin}=model;
+  const weights=Object.fromEntries(Object.entries(params).map(([k,v])=>{const b=atob(v.data);if(v.bits===4){const cols=v.shape[1],out=new Float32Array(v.shape[0]*cols);for(let i=0;i<out.length;i++)out[i]=(((b.charCodeAt(i>>1)>>(4*(i&1)))&15)-7)*v.scales[Math.floor(i/cols)];return [k,out];}return [k,Float32Array.from(b,c=>{const n=c.charCodeAt(0);return (n>127?n-256:n)*v.scale})];}));
+  const contractions={"i'd":"i would","we'd":"we would","he'd":"he would","i'm":"i am","we're":"we are","he's":"he is","what's":"what is","don't":"do not","can't":"can not","let's":"let us","there's":"there is",u:'you',ur:'your',thx:'thanks',tysm:'thank you so much'};
+  function norm(s){return String(s).toLowerCase().replace(/\u2019/g,"'").replace(/\b[a-z]+(?:'[a-z]+)?\b/g,x=>contractions[x]||x).match(/[a-z0-9]+/g)?.join(' ')||'';}
+  function hash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return h;}
+  function encode(s){const ts=norm(s).split(' ').filter(Boolean),x=new Float32Array(D);const add=(s,w)=>{const h=hash(s);x[h%D]+=h&0x80000000?w:-w;};for(let i=0;i<ts.length;i++){const t=ts[i];add('w:'+t,1.8);if(i+1<ts.length)add('b:'+t+' '+ts[i+1],.8);if(i<2)add('p:'+i+':'+t,.65);const z='^'+t+'$';for(const n of [3,4])for(let j=0;j<=z.length-n;j++)add('c:'+z.slice(j,j+n),.4);}const d=Math.max(1,Math.sqrt(x.reduce((a,b)=>a+b*b,0)));return x.map(v=>v/d);}
+  function linear(x,w,b,rows){return Array.from({length:rows},(_,i)=>{let v=b[i];for(let j=0;j<x.length;j++)v+=w[i*x.length+j]*x[j];return v;});}
+  function softmax(x,t=1){const m=Math.max(...x);let e=x.map(v=>Math.exp((v-m)/t));const s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s);}
+  function parse(raw){const text=norm(raw);if(!text||text.length>1200)return {accepted:false,reason:'length'};const x=encode(text),h=linear(x,weights['hidden.weight'],weights['hidden.bias'],H).map(Math.tanh);const p=softmax(linear(h,weights['intent.weight'],weights['intent.bias'],labels.length),temperature);const a=softmax(linear(h,weights['act.weight'],weights['act.bias'],4));const order=p.map((v,i)=>({goal:labels[i],score:v,index:i})).sort((a,b)=>b.score-a.score);const best=order[0],gap=best.score-order[1].score,act=a.indexOf(Math.max(...a));return {goal:best.goal,act:['interaction','inquiry','social','other'][act],confidence:best.score,margin:gap,accepted:best.score>=confidence&&gap>=margin&&model.groups[best.index]===act&&best.goal!=='other',alternatives:order.slice(0,3).map(({goal,score})=>({goal,score}))};}
+  return {parse};
+}
+
+// Interpret a communicative proposition independently of portfolio facts.
+// A predicate dictionary maps lexical forms to relations; not to stored responses.
+function parseParticipants(text){
+  const t=String(text).toLowerCase().replace(/\u2019/g,"'");
+  const word=t.match(/[a-z]+(?:'[a-z]+)?/g)||[];
+  const owner=/\b(?:haytham|asaya|him|he|his|owner)\b|\b(?:person|man|guy) behind\b/.test(t);
+  const visitor=/\b(?:i|we|me|us|my|our)\b/.test(t);
+  const site=/\b(?:site|website|webpage|web page|page|portfolio|here)\b/.test(t);
+  const negation=/\b(?:not|never|no longer|stop|avoid|without|cancel|instead|rather than)\b/.test(t);
+  const inquiry=/^(?:(?:please|so|and) )*(?:why|what|who|where|when|which|how)\b/.test(t)||/\b(?:want|need|would like|wish|hope) (?:to )?(?:know|learn|understand|see|find out|hear about)\b/.test(t);
+  const desire=/\b(?:want|wants|need|needs|wish|hope|would like|would love|would welcome|would prefer|keen|interested|looking to)\b/.test(t);
+  const modal=/^(?:(?:please|so|and) )*(?:can|could|would|will|may|might|should)\b/.test(t);
+  return {word,owner,visitor,site,negation,inquiry,desire,modal};
+}
+function engagementFrame(text){
+  const f=parseParticipants(text);if(!f.owner||!f.visitor||f.negation||f.inquiry)return null;
+  const p='(?:haytham(?: asaya)?|asaya|him|he|the owner)';
+  const v='(?:i|we|me|us)';
+  // A finite grammatical construction: desire(subject, event(actor,predicate,arguments)).
+  // The event can also be the complement of a modal question.
+  const d=text.match(new RegExp('^(?:i|we) (?:want|need|would like|would love|hope|wish) (?:('+p+') to |to )(.+)$'));
+  const m=text.match(new RegExp('^(?:can|could|would|will|may|might|should) ('+p+'|'+v+') (.+)$'));
+  const inf=d||m;
+  if(inf){
+    const actor=inf[1]&&new RegExp('^'+p+'$').test(inf[1])?'owner':'visitor';
+    const event=inf[2].replace(/^(?:be able to|be willing to|consider) /,'');
+    const first=event.match(/^([a-z]+)(?: ([\s\S]*))?$/);if(!first)return null;
+    const predicate=first[1].replace(/ing$/,'');const argument=first[2]||'';
+    const ownerArg=new RegExp('\\b'+p+'\\b').test(argument);
+    const visitorArg=/\b(?:me|us|my|our)\b/.test(argument);
+    const other=actor==='owner'?visitorArg:ownerArg;
+    const organization=/\b(?:team|company|staff|organization|business|department|role|position|job|employee|payroll)\b/.test(argument);
+    const employment=new Set(['hire','recruit','employ','interview','join']);
+    const partnership=new Set(['work','collaborate','collaborat','partner','team','help','support','assist','contribute','contribut','participate','participat']);
+    if(other&&employment.has(predicate)&&(predicate!=='join'||organization))return {goal:'hire',actor,recipient:actor==='owner'?'visitor':'owner',predicate,source:'desire/modal + employment predicate + participant'};
+    if(other&&partnership.has(predicate)){
+      // 'Help me <perform a task>' is a capability inquiry, not necessarily a job or partnership.
+      // The nested event must be interpreted on its own. Only a bare human-support relation
+      // establishes the broad engagement frame in this bounded grammar.
+      if(['help','support','assist'].includes(predicate)&&!new RegExp('^(?:'+(actor==='owner'?'me|us':p)+')$').test(argument))return null;
+      // For work, a human must be the immediate complement or employer.
+      // This excludes "work with Figma on our site".
+      const reciprocal=actor==='owner'?/^(?:with|for|alongside) (?:me|us|my (?:team|company|business)|our (?:team|company|business))\b/.test(argument):new RegExp('^(?:with|alongside|for) '+p+'\\b').test(argument);
+      if(predicate!=='work'||reciprocal)return {goal:'collaborate',actor,recipient:actor==='owner'?'visitor':'owner',predicate,source:'desire/modal + reciprocal participant'};
+    }
+  }
+  // Possessive nominal complement (need/use/welcome someone's assistance).
+  if(/^(?:i|we) (?:could use|need|want|would welcome|would appreciate) (?:his|haytham's|the owner's) (?:help|support|assistance|input|expertise)\b/.test(text))return {goal:'collaborate',actor:'visitor',recipient:'owner',predicate:'support',source:'need + possessive human + support relation'};
+  return null;
+}
+
+const Comprehension=createComprehension({"labels":["collaborate","hire","project","callback","contact","skills","credentials","profile","site","thanks","other"],"groups":[0,0,0,0,0,1,1,1,1,2,3],"D":384,"H":16,"params":{"hidden.weight":{"scales":[0.2995449900627136,0.26348862051963806,0.22743229568004608,0.35224270820617676,0.2995449900627136,0.2523943781852722,0.2801300287246704,0.23575298488140106,0.23852655291557312,0.32450705766677856,0.22188517451286316,0.23020586371421814,0.32728061079978943,0.21079090237617493,0.24407367408275604,0.2607150673866272],"data":"dZeHh2eWaZaVZYK3VGe4Z0iGhndWdWVXhXaHdpWHeXt5R2aqeGZFiGeGtYM4UYZmt6R5le5ZgmdVxleZqlR0iUWGdme6ZVl2dVimdnWUhWR5dKdWp7V2inZ2eWmmZnlXNnmDeWSUZzZnWNtGh3h4OaqYdWp7R4dWa4Vpc2mJUHeXRkeHZGhJiYeIqLZmhVZ1hnqId5RlWItnOXRWVneneXaZeGZZTHiZRndaWZp1qWtoOLNWl3irZbhnaJhXl7yHlniViHeJc5NJeUVZmHhmqaaYiXZGVHR2aohIhYlEZmdomXlkqKhXVlZYF2iYa4V3RlhIdoeofaaGa5ZaZ5d4Zocxp4drdniGfEmIljVFlJV2iIZohlaYiJl2W2YzdrNqmVZHhrqoVopIaGbJmVV3VbqTqHdphFlYZ2uWiXllqZaUeGNoO+e3dbZ2hJiXeJeIdJZXhlZpV4tViJdJlnZHdIZHaXg2Y3ZoiZiHmWSbaVaLWYZVVmQnh1pVZpd1ZWersloyo0XJdJR3g1pIo3d3doOmholmNLF3eVlaVlgoO3pXuCeEqHjoSyV3JmmHjDsniYN4ZHY1mFqTVzdUmMSHV+ZlaVW4taZIVMk4ibiBmkNYlXiIuGeUlUd2WKaceUaKg3QrY2l3R5h5lmglqLZWmZaZdGkWnJNlpHhag3hYc3iYglZcaGS4R7o2dlkmpLmreFxGkySmh3m3WoRmioaYaHe5lUOXVlmWacSUSHRMVqqLiMhXh6o4iYUmcjZtJ2WGZHg3ZmhWiGaWZndnhYd3Zlhmd4iZmHd4hymXmHe3iGZ3V2SHqEamhXiKmWqIeVh4l2V0WFlFVGmYhkl3l3dZaOeYZVZ2qIhnRWZneZh4mlhYpneLeGiHdUVnZqZZh0uSZZhIZDhlWHelaGhHhViEp2hpeXV2fVS3mZeHWYdqh1ZIdKh3aEVol1mYhniYiElniWeVRaqnlnOJdWeninmINTaopneom3d2l5d3VWd3dmmVhnWJh3l6VnRHiJWLdop0uIgqRVeWdKeok3WYVoaXd4VoZYenymWGeHiIqmhmeDhziHV5aFe4dsl4eWl3dDhFlolkiYt2dWpmNZVoqER1iOeImHd5hldJRIZ5lmRoZotnt1WLd4tplWS5hWZmeFt8c5hYeEZkqnO4aamWfKxWWkx3dol4Z1Y1yWeZipRYZ7g4aKdqODVVlUd3U7SYpmiGdpqGaFdYdnZ3hVundVeVl1XHZnV1qoZ0h5ZpiGhleFZyaGd2hSqphWJXgbaIRpmV1TdHlZSZhcpVd6hnymd5qLZ4iElWS6SJOXdaNpW5l6lpl4hlhHXJbDSINYlGfHlKinJnZ0aJimSCiHikpqaXeNlTaJaEx6VIhIkWVptmWGClRodjZ2d2eHh4dmqLa3anWoSnZoR6hWg3hlU6dJKmeENGJXZGmYVWk1h7dHSHaUOHdIZreLaoKnlWWUhnhZvJemlmeCOol2mYu4FXfIjJRrloZXV4QWmzi7aCJmRoZrZoaXl0epZZSYp1eTduKGVnRkd0eYgniFRobGlXmVgoappnSXh4U4mGeFeGWGnFlHRHZ1d0lnaWg1VnR2mJXafZRkl1NRWXPKeImlqXVYdpZndEc3YoqIaWrRZ0eHlbt5VseXeIZ3SIVWlXWZhFloZgrWh3iFmHRoqjZ0a5VkNklodWmnKGfXWqaKuVXFp1jHN2l6WGbLjYhceWhni4WHhYhHOEZnqIpYJbWIN5i5lodFhXmWhog3hop2l1pVeIJmN6h2N4WoU8SIloeqh3pmh5SZe2i7pVZxRZeTlYV4ikhWeGeHWYeVl4l4Y1lnk1aUR8lqpWmqgmVppGSVbGqGPFU1pZSlKXV4eMqHc3SXd3aUemmGlJOai2zGaad2VYdouXiGiXiDiXd5lVh3dVg5RZdypWZrqJdXo4aCV4tQa5dLmkqmaXgmepZmVUZn5YtVqUZleUd5Z2yaWXdlhXaWJWW2VXtFxHOFVWZotYdHkYSagFVXlnpUZJZmiZeKNpm4apmJmZgoV0iUR2iGWiVmZXcmlzpmmYhVKodFZZgoe3ZEeVlpl6dKJYeQpplzilWkZnmDamqXmGdjh6h2rHiVhGd1RWZ7dDZkqpiChnirZKWbaXdSWKpqllN3ZpepZ1yWVXtXiKqVeVdVhlS4U6pkh2knk4U2qFN4l3Z2g4mDmFlMuquXhIfFS3mXWIVXlqs2l3dIV5SGNpiLqHk4tHl0WIh3pmRJmnaIe2h4eJmIdnNkWpqIiJm2lYiJWoV4R6WV2ZlsVnloo3d3Qng2WLVap2hFW4iWtXh2mFdoeIpme5ikiGemdZiIlnd4iHiGSGh0NlZ5ipZncHl1d4tnWXd1mmSGR3qMOXZlV6aWl3aoladmeIVZhZSWSUV0eWaEdXd5hzmIeXeFiXaqqHeFdWmcV0hXqFaIeHl2hld0anRWp3ZbqYm3RHdJiJWEOoV3d1dXZmWYeHc5UndpeHeVmIR2hkZoh2SZmIiHmJt4hWlIZTd6hWZ6pWaZZIh1qLlWeJSWlYWEeEmnVXeHhpepd1pndI2GaZinlIhZRZZlVpmFi3mYVmapZ3d0aXiaYYN4hFdWU3iat1qakzZ2haBWaJajqWWIZ3W3S4WYdHfGSIeohmRpgwp5dMiaOFjDdllVZFhLhll6R4aDyGmYh2Vik1iLM7mGlUdoOYV1pZVheYh2Z6JayGelZIdHZKd1d5Z1l2hbhiJrJ5KeaGiKeFVnqkZpelZniIiSdphWh0inc2tnhyaZpWeXpFlHdmqamsmIR4XGV5PJV3d2VGmJY2iJiFZGZrGqhVeWc0WjKZd2lHNmZ3ImQ2U6e1dliJdYVjSXpXhWiGpkllWaiVZLl1VWVYUpa3pptmaDhVZWmKhVaWR3R0d1VlmVeHR6dombN3V7WqqUqMiFiWiadahmdWh3i5hEhZZlpneTZ4WIeoRogWllpnm2WHZXqne3WIeMdVd0iKdJ53dHeliBdoqlaVZ3clpWV4emaXtmhFhlNlKHiYamiqm3mIpjeJqUqWUWV5arZFiYSkt8l8cpvWeXSZlFR3VmhlKHhEhjZ1aXaGhHhWVWc5N5h5VndVQ6eHVXamV3eIZ5mDdkd1RmaYdmWGhXdXVKZoh3p3k4lYimh3dYeWdWWFhWZGZlaldVhYdpWHd4aYl2N7eFl1l6Rod3Z4iaeoZ2hkdnVoiFeHV6SGdrhVh7gluWV2hImYfYhmdqt3h4d3Z4eXpVh2mFi3ZZdXqHVYlYeJlYd3lnVlZ3lqCHKYV3eYuFaIZkSHWXmYZnVGaIx3dXd5pZVYVqi8V4iYVGhJaIilB5emh3WmeHl1moiZZ4Z3VYaYhDhXVZYpRVV1l3WohZfppnh3RGY4V0aIpoRUhKJ4qEdWqId1qVamhqdmZoiHmUaWWXmVJXpnZ5W5ZlmnlxOnejhyhpV7iopWe4aWhme4R4imhqiKlsVGiMU4dVaVqZOVdYm4g2qWaIeUp4eXtjqIhzaElkVoWIWIi4Q3eFdpeYd3l6ZkO2t3hoV6dHdsdaZZV4pYWZd5NlVlVnaXlnZ6pWl2ZJmFW1naV1V3l4iXFmm2qElUewWKhllVNYaXFUg2dZl4YqtHZZdkaVWoWWSFpSqUNslXZ0aHxHV2hXmGZ4mWg4IkdkibRWaUOallVSZoWnl2GKV1d9VnWpuWqSxoiUuHmXZql5pkd5WZhlN6snkphjt5WqiZd3doVJo4u4asppaEi3XISKVUdmx2pF6KdGm2s0V4eJhmiVkUiJVHZodnpMl0ZlWkiYx4doR2i5pXl4aoimtHNQSHh3d5N3iZ1Zpoc7vDrGaqlEV4iJRElUVpeSpkY3SGonl4onaqVpmHV4dYeZWJR1dlaVVmmCN0d6uGR1U5hpdndGa1UxipdndpqsOJaDidlmljaYJWlrWUcFWXlJVldaJpdmGJd5JnqDe1mmmYmJiIiXhIiYaEg2yGanaHhaZmVEclpFw0x3ikZ5k2mZRYlVOLdpZ3ZIVjVJeIdjInmJhjaCg6c1m2aXmDhyhmiWiMiHGXhVqFiZeWQ0eIjGiFmbdrSMxLO7Z3i5d2lJduV2VKhUZZJleV","shape":[16,384],"bits":4},"hidden.bias":{"scale":0.0032401324715465307,"data":"Y/TnNlgmAoFe2+U2GGLp5g==","shape":[16]},"intent.weight":{"scales":[0.2553122639656067,0.23151196539402008,0.2704578936100006,0.1968933343887329,0.24882127344608307,0.2704578936100006,0.23367561399936676,0.27478522062301636,0.24016661942005157,0.2055480182170868,0.24882127344608307],"data":"lJ3YZ4grJOBzkRXsuMdn7ZqTK1d3NzUDtStqsDabghkjqYFY1xKDC0hRfGC0RabVwVS3XANlqiPeOoB3m1ermDt0xTmDzkZoTKSypTmVwmAq2k0VCrJtiA==","shape":[11,16],"bits":4},"intent.bias":{"scale":0.005775261204689741,"data":"gcTlIdwfMiw+MwA=","shape":[11]},"act.weight":{"scales":[0.24735127389431,0.24735127389431,0.19476477801799774,0.23371772468090057],"data":"g3lZqao5QEqrAsNWgWistjuGkuVHhbRwOspNNQqybpg=","shape":[4,16],"bits":4},"act.bias":{"scale":0.007878661155700684,"data":"SSuugQ==","shape":[4]}},"temperature":0.8,"confidence":0.57,"margin":0.2});
 function createSyncKernel(DB, environment = {}) {
   const now=environment.now||(()=>new Date()),tick=()=>typeof performance!=='undefined'?performance.now():Date.now();
   const doc=environment.document||(typeof document!=='undefined'?document:null);
@@ -1288,7 +1354,7 @@ function createSyncKernel(DB, environment = {}) {
     // Raw values remain available to slot capture; never normalize names/emails for storage.
     t=t.replace(/https?:\/\/[^\s]+|[^\s@]+@[^\s@]+|"[^"]*"|\b[a-zA-Z0-9]+\b/g,m=>DB.CHAT14[m.toLowerCase()]||m);
     t=plain(t).replace(/\b(i'm|im)\b/g,'i am').replace(/\bwe're\b/g,'we are')
-      .replace(/\b(you're|youre)\b/g,'you are').replace(/\b(what's|whats)\b/g,'what is').replace(/\b(who's|whos)\b/g,'who is').replace(/\b(let's|lets)\b/g,'let us')
+      .replace(/\b(you're|youre)\b/g,'you are').replace(/\b(what's|whats)\b/g,'what is').replace(/\b(who's|whos)\b/g,'who is').replace(/\bhow's\b/g,'how is').replace(/\bhow're\b/g,'how are').replace(/\b(let's|lets)\b/g,'let us')
       .replace(/\b(don't|dont)\b/g,'do not').replace(/\b(can't|cant)\b/g,'can not').replace(/\b(won't|wont)\b/g,'will not')
       .replace(/\b(isn't|isnt)\b/g,'is not').replace(/\b(aren't|arent)\b/g,'are not').replace(/\b(doesn't|doesnt)\b/g,'does not').replace(/\b(hasn't|hasnt)\b/g,'has not')
       .replace(/\b(i'd|id) like\b/g,'i would like').replace(/\b(he's|hes)\b/g,'he is').replace(/\b(it's)\b/g,'it is')
@@ -1301,12 +1367,25 @@ function createSyncKernel(DB, environment = {}) {
   const skip=t=>/^(?:skip(?: this(?: step)?)?|not sure(?: yet)?|i do not know(?: yet)?|undecided|no idea|no budget yet|flexible)$/.test(t);
   const question=t=>/^(?:(?:and|so|okay|ok) )*(?:what|who|whose|where|when|why|how|which|is|are|do|does|did|can|could|would|should|has|have)\b/.test(t);
   const negated=t=>/\b(?:not|never)\b/.test(t);
+  // Adjuncts qualify a recognized present-state/capability frame; they are not
+  // content words to discard globally. A remaining unrecognized argument prevents a match.
+  const presentAdjunct=/\b(?:at the moment|at present|right now|just now|this (?:morning|afternoon|evening)|these days|so far today|so far|today|tonight|currently|now|lately|recently)\b/g;
+  function presentCore(text){return text.replace(presentAdjunct,' ').replace(/\s+/g,' ').replace(/^[, ]+|[, ]+$/g,'').trim();}
   function social(t){
     const simple=t.replace(/^(?:and |so )/,'');
     if(/^(?:hi|hello|hey|howdy|hej|hiya|greetings|yo|hallo|good morning|good evening|good afternoon)(?: (?:sync|there|haytham))?$/.test(simple))return 'greet';
-    if(/^(?:(?:how are you|how is it going|how are things|how have you been)(?: doing)?(?: right now)?|how about you|what about you|what are you doing(?: right now)?|what is up|sup|wassup)$/.test(simple))return 'mood';
-    if(/^(?:i (?:am|feel) |am |feeling |doing )?(?:good|fine|great|well|tired|okay|ok|sad|stressed|happy|not (?:good|bad|too bad)|could be better|pretty (?:good|well))(?: (?:thanks|thank you|and you|today))*$/.test(simple))return /tired|sad|stressed|not good|better/.test(simple)?'feeling-low':'feeling';
-    if(/^(?:thank you(?: so much| very much)?|thanks(?: a lot| so much)?|cheers|tack|you are welcome|no problem|i appreciate it)$/.test(simple))return 'thanks';
+    const present=presentCore(simple).replace(/\b(?:actually|really|generally|personally|honestly|overall|exactly|just|still)\b/g,' ').replace(/\s+/g,' ').replace(/^[, ]+|[, ]+$/g,'');
+    // Interrogative + subject + state predicate; optional present-time adjuncts
+    // may occur around the predicate, but an extra object or complement may not.
+    if(/^(?:how (?:are you(?: doing| feeling| getting on)?|is (?:it|everything)(?: going)?|are things(?: going)?|have you been(?: doing| feeling)?|is your day(?: going)?|has your day been|about you)|what (?:about you|are you doing|is up)|sup|wassup)$/.test(present))return 'mood';
+    if(/^(?:i (?:am|feel) |am |feeling |doing )?(?:good|fine|great|well|tired|okay|ok|sad|stressed|happy|not (?:good|bad|too bad)|could be better|pretty (?:good|well))(?: (?:thanks|thank you|and you|today))*$/.test(present))return /tired|sad|stressed|not good|better/.test(present)?'feeling-low':'feeling';
+    // Gratitude is a speech act: an optional reason modifies it, rather than changing the intent.
+    const gratitude=simple.match(/^(?:(?:many )?thanks|thank you)(?: (?:so much|very much|a lot|again|a bunch))?(?: for (.+))?$/);
+    const appreciation=simple.match(/^i (?:really |truly )?appreciate (.+)$/);
+    const reason=gratitude?.[1]||appreciation?.[1]||'';
+    // Do not swallow independent questions, commands or statements following the courtesy.
+    const separate=/[?!;,.]|\b(?:can|could|would|will|should|do|does|did) (?:you|i|he|we|they|haytham)\b|\b(?:and|but|also|then) (?:what|who|where|when|why|how|which|is|are|has|have|i|we|you|he|they|please|show|tell|send|prepare|write|open|calculate|explain)\b/.test(reason);
+    if((gratitude||appreciation)&&!separate||/^(?:cheers|tack|you are welcome|no problem)$/.test(simple))return 'thanks';
     if(/^(?:(?:that is|it is|this is|so+|really|very|your (?:site|website) (?:looks|is)) )*(?:amazing|fantastic|cool|awesome|wonderful|brilliant|nice|great|excellent|beautiful|impressive|incredible|wow|love it|i love it)(?: (?:work|job|site))?$/.test(simple)||/^[\u{1F525}\u{1F44D}\u{1F44F}\u{2764}\u{FE0F} ]+$/u.test(simple))return 'praise';
     if(/^(?:not impressed|not helpful|that is wrong|this is wrong|you are wrong|bad|terrible|useless|broken|i hate it)$/.test(simple))return 'criticism';
     if(/^(?:bye|goodbye|see you|see you later|talk to you later|got to go|be right back|good night)$/.test(simple))return 'bye';
@@ -1315,7 +1394,8 @@ function createSyncKernel(DB, environment = {}) {
   const emailRe=/[\w.!#$%&'*+/=?^`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}/;
   function factsFrom(raw){
     const f={},em=raw.match(emailRe);if(em)f.email=em[0];
-    const m=raw.match(/(?:\bmy name is|\bcall me|\bname\s*[:=]|\bchange my name to|\bactually(?:,)? (?:my name is|it'?s))\s+([^,;!\n]+?)(?=\s+and\s+(?:my |i |email)|[,;!\n]|$)/i);
+    const m=raw.match(/(?:\bmy name is|\bname\s*[:=]|\bchange my name to|\bactually(?:,)? (?:my name is|it'?s))\s+([^,;!\n]+?)(?=\s+and\s+(?:my |i |email)|[,;!\n]|$)/i)
+      ||(!communicationFrame(normalize(raw))&&raw.match(/^(?:please )?(?:you can )?call me\s+([^,;!\n]+?)(?=\s+and\s+(?:my |i |email)|[,;!\n]|$)/i));
     if(m){const name=m[1].trim().replace(/[.?]+$/,'');if(name.length<80&&!/@/.test(name))f.name=name;}
     const loc=raw.match(/(?:\b(?:i am|i'm|am) (?:now |currently )?(?:in|based in)|\bi live in|\bmy location is)\s+([^,;!?\n]+)/i);if(loc)f.location=loc[1].trim();
     const role=raw.match(/(?:\bi work as|\bmy (?:role|job) is|\bi am a|\bi'm a)\s+([^,;!?\n]+)/i);if(role)f.role=role[1].trim();
@@ -1347,24 +1427,258 @@ function createSyncKernel(DB, environment = {}) {
     const noun=t.replace(/^(?:this|that|these|those) /,'');
     return aliases.get(t)||(!/^(?:i|me|my|we|us|our|you|your|he|him|his|it|its|this|that)$/.test(noun)&&aliases.get(noun))||null;
   }
+  const aliasBuckets=new Map();let aliasOrder=0;
+  for(const [alias,id] of aliases){const words=tokens(alias);if(alias.length<=1||!words.length)continue;const first=words[0],entry={alias,id,words,order:aliasOrder++};if(!aliasBuckets.has(first))aliasBuckets.set(first,[]);aliasBuckets.get(first).push(entry);}
+  const capTags=new Map(caps.map(c=>[c.id,new Set(tokens(c.tags))]));
+  const projectTags=new Map(projects.map(p=>[p.id,new Set(tokens(p.tags+' '+p.n))]));
   function mentions(text){
-    const all=[];for(const [a,id] of aliases){if(a.length>1&&phrase(text,a))all.push({id,alias:a});}
-    return all.sort((a,b)=>b.alias.length-a.alias.length).filter((x,i,a)=>!a.slice(0,i).some(y=>y.id===x.id||y.alias.includes(x.alias+' ')));
+    const words=tokens(text),all=[],seen=new Set();
+    for(let i=0;i<words.length;i++)for(const e of aliasBuckets.get(words[i])||[]){if(!seen.has(e)&&e.words.every((w,j)=>words[i+j]===w)){seen.add(e);all.push(e);}}
+    return all.sort((a,b)=>b.alias.length-a.alias.length||a.order-b.order).filter((x,i,a)=>!a.slice(0,i).some(y=>y.id===x.id||y.alias.includes(x.alias+' '))).map(({id,alias})=>({id,alias}));
   }
   function capMatches(text){
-    const w=content(text),tools=mentions(text).filter(x=>x.id.startsWith('tool:')).map(x=>x.id);
-    return caps.map(c=>{const tags=new Set(tokens(c.tags));const hit=unique(w.filter(x=>tags.has(x)));const used=values('cap:'+c.id,'uses').filter(x=>tools.includes(x));return {c,hits:hit,tools:used,score:hit.length+used.length*3};}).filter(x=>x.score).sort((a,b)=>b.score-a.score);
+    const w=content(text),tools=new Set(mentions(text).filter(x=>x.id.startsWith('tool:')).map(x=>x.id));
+    return caps.map(c=>{const tags=capTags.get(c.id);const hit=unique(w.filter(x=>tags.has(x)));const used=values('cap:'+c.id,'uses').filter(x=>tools.has(x));return {c,hits:hit,tools:used,score:hit.length+used.length*3};}).filter(x=>x.score).sort((a,b)=>b.score-a.score);
   }
   function projectMatches(text){
     const q=content(text).filter(x=>!['best','project','projects','example','examples','relevant','right','closest','work','portfolio','fit'].includes(x));
-    return projects.map(p=>({p,score:q.filter(w=>tokens(p.tags+' '+p.n).includes(w)).length})).filter(x=>x.score).sort((a,b)=>b.score-a.score);
+    return projects.map(p=>({p,score:q.filter(w=>projectTags.get(p.id).has(w)).length})).filter(x=>x.score).sort((a,b)=>b.score-a.score);
   }
   const topicMap=new Map();
   for(const b of DB.D)for(const label of [b.id,b.label,...b.keys])if(!topicMap.has(key(label)))topicMap.set(key(label),b.id);
   // Topic labels are known UI vocabulary, not instructions generated by a classifier.
   Object.entries({explore:'tour',everything:'tour',all:'tour','all of it':'tour','selected work':'projects','current role':'now','career history':'career',toolkit:'skills',capabilities:'skills','first job':'first-job','github':'github'}).forEach(([a,b])=>topicMap.set(a,b));
   function splitRequests(t){return t.split(/\s+(?:and|also|and also)\s+(?=(?:what|who|where|when|why|how|is|are|does|do|can|could|calculate)\b)|;\s*(?=(?:what|who|where|when|why|how|calculate)\b)/).map(x=>x.trim()).filter(Boolean);}
+  // Language operators shared by contact requests. No contact facts live here.
+  const communicationLex=Object.freeze({call:'phone',ring:'phone',phone:'phone',dial:'phone',telephone:'phone',email:'email',mail:'email',message:'message',text:'message',write:'message',contact:'any',reach:'any',connect:'any',introduce:'any',talk:'meeting',speak:'meeting',meet:'meeting',book:'meeting',schedule:'meeting',arrange:'meeting'});
+  function communicationFrame(text, embedded=false){
+    const t=text.replace(/^(?:and |so |please |do not )+/,'').replace(/^(?:can|could|would) you (?:tell me|explain) (?:how|where) /,'how ').replace(/^is it possible (?:for me )?to /,'can i ').replace(/^(?:can|could|may) i (?:have|get|find|see) /,'give me ');
+    // A request to an intermediary contains a second, nested communication event.
+    // Resolve the inner actor/recipient with the same parser; do not infer a real action.
+    if(!embedded){
+      let request=t.replace(/^(?:would you mind |(?:can|could|would|will) you (?:please )?|(?:i|we) (?:want|need|would like) you to |(?:how|where) can i )/,'')
+        .replace(/^(?:please |do not |not )+/,'');
+      const delegated=request.match(/^(?:get|ask|tell|have|arrange for|asking|getting|telling|having) (haytham(?: asaya)?|him|the owner) (?:not )?(?:to |if he (?:can|could|would) )?(?:not )?(.+)$/);
+      const desired=t.match(/^(?:i|we) (?:want|need|would like) (haytham(?: asaya)?|him|the owner) (?:not )?to (.+)$/);
+      const nested=delegated||desired;
+      if(nested){
+        const child=communicationFrame('he '+nested[2].replace(/^(?:please |not |to )+/,''),true);
+        if(child&&child.actor==='owner'&&child.recipient==='visitor')return {...child,via:'assistant',requester:'visitor',mode:/^(?:how|where)\b/.test(t)?'details':'request',raw:text};
+      }
+    }
+    const method=t.match(/\b(?:phone number|telephone number|mobile number|contact number|phone|telephone|mobile|email address|e-mail address|email|e-mail|linkedin|contact details|contact information|contact form)\b/)?.[0];
+    const channel=method?(/phone|mobile|number/.test(method)?'phone':/mail/.test(method)?'email':method==='linkedin'?'linkedin':method==='contact form'?'form':'any'):null;
+    // Possession is different from performing a communication action.
+    const property=t.match(/^(?:(?:what|which|where) (?:is|are|can i find|do i find|can i get|do i get) |(?:can|could) you (?:give|show|tell) me |(?:give|show|tell) me )?(?:(his|your|haytham(?: asaya)?'s|the owner's) )?(?:(?:the|a|an) )?(phone number|telephone number|mobile number|contact number|phone|telephone|mobile|email address|e-mail address|email|e-mail|linkedin(?: profile)?|contact details|contact information|contact form)(?: (?:of|for|to) (haytham(?: asaya)?|him|the owner|you))?$/);
+    if(property){const recipient=property[1]==='your'||property[3]==='you'?'assistant':'owner';return op('communicate',{actor:'visitor',recipient,channel:channel||'any',mode:'details',raw:text});}
+    // Open/embedded and polar questions share the same verb and argument slots.
+    const m=t.match(/^(?:(?:how|where|when) )?(?:(?:can|could|may|would|will|should|do|does) )?(?:(i|we|you|he|haytham(?: asaya)?|the owner) )?(?:(?:want|need|would like) to |(?:am|are) trying to )?([a-z]+)(?: (.*))?$/);
+    if(!m)return null;
+    const a=m[1];let verb=m[2],tail=m[3]||'';
+    // A call can be realized as a verb or a light-verb/noun construction.
+    const light=verb==='give'&&tail.match(/^(me|us) (?:a |an )?(call|ring)(.*)$/);
+    if(light){verb=light[2];tail=light[1]+light[3];}
+    const sent=verb==='send'&&tail.match(/^(me|us|him|haytham(?: asaya)?) (?:a |an |the )?(email|e-mail|message|text|note)(.*)$/);
+    if(sent){verb=/mail/.test(sent[2])?'email':'message';tail=sent[1]+sent[3];}
+    let action=Object.prototype.hasOwnProperty.call(communicationLex,verb)?communicationLex[verb]:null;
+    if(verb==='get'&&/^in touch(?: |$)/.test(tail))action='any';
+    if(verb==='put'&&/^me in touch(?: |$)/.test(tail))action='any';
+    if(!action)return null;
+    let actor=a?entity(a):'visitor';
+    // "Call me Alex" is naming; "call me back/tomorrow/on ..." is communication.
+    if(!a&&action==='phone'&&/^me(?:$| (?:back|again|please|now|later|tomorrow|today|tonight|on|at|after|before|in|next|this|when)\b)/.test(tail))actor='assistant';
+    // Strip only grammatical linkers, then require a genuine person argument.
+    const arg=tail.replace(/^(?:directly |personally |quickly )+/,'').replace(/^(?:me )?in touch (?:with )?/,'').replace(/^(?:me|us) (?:with|to) /,'').replace(/^(?:to|with) /,'');
+    const person=arg.match(/^(haytham(?: asaya)?|him|the owner|me|us|you)(?=\s|$)/)?.[1];
+    const meeting=action==='meeting'&&/^(?:a |an |the )?(?:call|meeting|appointment|chat)(?:$| (?:with|to|for) (?:haytham(?: asaya)?|him|the owner)(?: |$))/.test(arg);
+    // A project involving phones, APIs or email marketing is not a request to contact Haytham.
+    if(!person&&!meeting&&!(verb==='get'&&/^in touch$/.test(tail)))return null;
+    const recipient=person?entity(person):'owner';
+    if(!((actor==='visitor'||actor==='assistant')&&['owner','assistant'].includes(recipient)||['owner','assistant'].includes(actor)&&recipient==='visitor'))return null;
+    if(verb==='write'&&!/^to\s/.test(tail))return null;
+    const rest=person?arg.slice(person.length).trim():arg;
+    // "Call me a designer" predicates an identity; it is not a phone event.
+    if(verb==='call'&&/^(?:a|an)\b/.test(rest)&&!/^a (?:little|bit) later\b/.test(rest))return null;
+    const explicitChannel=/\b(?:on|by|via|over|through|using|with) (?:the |a |his )?(?:phone|telephone|mobile|email|e-mail|linkedin|contact form)\b/.test(rest)?channel:null;
+    // Retain the requested medium, actor and recipient without authorizing any action.
+    const mode=/^(?:how|where)\b/.test(t)?'details':'request';
+    return op('communicate',{actor,recipient,channel:explicitChannel||action,mode,raw:text});
+  }
+  // Reuse the existing record vocabulary as an index of properties, not a list of new answers.
+  const descriptiveIds=new Set(['who','now','career','cofounder','results','skills','learn','ai','edu','certs','langs','loc','story','cv','services','projects','game','hobbies','fun','style','deadline','why','age','birthday','birth-year','experience','first-job']);
+  // Read-only topic requests keep the question operator separate from its subject.
+  // Property names come from the existing record index. No new portfolio facts.
+  function questionBody(text){
+    let t=text.replace(/^(?:and |so |please )+/,'');
+    t=t.replace(/^(?:(?:can|could|would|will) you (?:please )?)?(?:tell me|explain(?: to me)?|describe|show me|list) (?:about )?/,'');
+    return t.replace(/(?:,? please)$/,'').trim();
+  }
+  function reasonFrame(t){
+    const bare=/^(?:why|why is that|why so|how come)$/.test(t);
+    if(bare){
+      if(state.pending&&['plan','contact','offer','confirmDraft','confirm-name','choose','reference','hire'].includes(state.pending.kind))return op('explain-step');
+      return state.explanation?op('explain-answer'):op('reasons',{subject:'owner',relation:'value',record:'why'});
+    }
+    if(!/^why\b/.test(t))return null;
+    const rest=t.slice(4).trim(),subject=entity(rest);
+    // Elliptical why + entity is a request for rationale, not a yes/no claim.
+    if(subject)return subject==='owner'?op('reasons',{subject,relation:'value',record:'why'}):op('reason-target',{subject,raw:t});
+    const choice=rest.match(/^(.*?)\b(hire|choose|pick|consider|recruit|work with|collaborate with) (.+)$/);
+    const prefix=choice?.[1].trim()||'',modals=prefix.match(/\b(?:should|would|could|might)\b/g)||[];
+    const actor=prefix.replace(/\b(?:should|would|could|might)\b/,'').trim();
+    const selection=choice&&(!prefix||modals.length===1&&actor.split(/\s+/).length<=5&&!/\b(?:not|never|did|does|has|had)\b/.test(actor))?[null,choice[2],choice[3]]:null;
+    if(selection){
+      const target=entity(selection[2]);
+      if(target)return target==='owner'?op('reasons',{subject:target,relation:'value',record:'why',action:selection[1],actor:actor||'visitor'}):op('reason-target',{subject:target,raw:t});
+      // A comparison or constraint is not discarded merely because the owner is known.
+      if(mentions(selection[2]).some(x=>x.id==='owner'))return op('reason-gap',{subject:'owner',raw:t,comparison:/\b(?:over|instead of|rather than|better than)\b/.test(selection[2])});
+    }
+    return null;
+  }
+  function propertyId(text){
+    const k=key(text).replace(/^(?:his|haytham s|the owner s) /,'');
+    if(k==='birthday'||k==='date of birth')return 'birthday';
+    if(k==='birth year')return 'birth-year';
+    const direct=topicMap.get(k);if(descriptiveIds.has(direct))return direct;
+    const stem=w=>w.replace(/(?:ational|ationally)$/,'ation').replace(/(?:ations)$/,'ation').replace(/(?:ies)$/,'y').replace(/(?:s)$/,'');
+    const ws=tokens(k).filter(w=>!recoveryIgnored.has(w));
+    if(!ws.length||ws.length>3||/\b(?:favorite|favourite|prefer|grade|score|ranking|rank|opinion|salary|reason|size|weight|height|number|address)\b/.test(k))return null;
+    const matches=unique(ws.flatMap(w=>{const target=stem(w);return [...topicMap].filter(([a,id])=>descriptiveIds.has(id)&&tokens(a).length===1&&stem(a)===target).map(([,id])=>id);}));
+    return matches.length===1?matches[0]:null;
+  }
+  // The assistant's persona is its interaction style, not a fictional human biography.
+  function personaFrame(text){
+    const t=questionBody(text),hasOwner=/\b(?:haytham|he|his|him|asaya)\b/.test(t);
+    if(hasOwner||!question(t)&&!question(text))return null;
+    const self=/^(?:(?:what|which|how|why|where|when) )?(?:(?:is|are|do|does|did|have|has|can|could|would|will) )?(?:you|your|sync)\b/.test(t);
+    if(!self)return null;
+    const terms=tokens(t);
+    const traits=['personality','feeling','feelings','emotion','emotions','conscious','consciousness','sentient','alive','prefer','preference','preferences','favorite','favourite','favorites','favourites','dream','dreams','enjoy','happy','sad','tired','bored','lonely','friend','friends'];
+    if(!terms.some(w=>traits.includes(w)))return null;
+    if(/\b(?:project|website|portfolio|work|design|task|job|message|draft|form|calculate)\b/.test(t))return null;
+    return op('persona',{trait:terms.find(w=>traits.includes(w))});
+  }
+  function propertyFrame(text){
+    const t=questionBody(text),reason=reasonFrame(t);if(reason)return reason;
+    // Polarity and causality must be evaluated, never stripped as filler words.
+    if(/^(?:why|is|are|can|could|did|does|do|has|have)\b/.test(t)||/\b(?:never|without|instead)\b/.test(t))return null;
+    const person="(?:haytham(?: asaya)?|asaya|the owner|he|him|his)";
+    let property=t.replace(/^(?:what|which) (?:is|are|was|were) /,''),part=null,predicate='';
+    let m=property.match(new RegExp('^(?:his|haytham(?: asaya)?\\\'s|asaya\\\'s|the owner\\\'s) (.+)$'))||property.match(new RegExp('^(.+) (?:of|about|for) '+person+'$'));
+    if(m)part=m[1];
+    if(!part){m=t.match(new RegExp('^(?:what|which) (.+?) (?:has|have|does|did) '+person+'(?: (.+))?$'));if(m){part=m[1];predicate=m[2]||'';}}
+    if(!part){m=t.match(new RegExp('^(?:what )?makes '+person+' (.+)$'));if(m){
+      part=m[1];const evaluation=part.match(/^(?:a |an )?(?:good|suitable|strong) (.+)$/);
+      if(evaluation&&(evaluation[1]==='hire'||values('owner','type').includes(evaluation[1])))return op('reasons',{subject:'owner',relation:'value',record:'why',criterion:part});
+    }}
+    if(!part){m=t.match(new RegExp('^'+person+' (.+)$'));if(m)part=m[1];}
+    if(!part)return null;
+    const sections=part.split(/\s+(?:but not|and not|except|excluding)\s+/);
+    if(/\bnot\b/.test(sections.join(' ')))return null;
+    const split=x=>x.replace(/^(?:the|a|an) /,'').split(/\s+and\s+|\s*&\s*|,\s*/).filter(Boolean);
+    const phrases=split(sections[0]),excluded=sections.slice(1).flatMap(split);
+    if(phrases.length+excluded.length>4)return op('limit');
+    const ids=phrases.map(propertyId),omit=excluded.map(propertyId);
+    // Only explicit additive property lists may be answered partially. Exclusion and
+    // non-generic predicates must still be resolved as a whole to preserve meaning.
+    const generic=['','have','got','list','show'];
+    if([...ids,...omit].some(id=>!descriptiveIds.has(id))){
+      const known=unique(ids.filter(id=>descriptiveIds.has(id)));
+      if(!excluded.length&&phrases.length>1&&known.length&&generic.includes(predicate))return op('partial-properties',{records:known,missing:phrases.filter((_,i)=>!descriptiveIds.has(ids[i])),raw:text});
+      return null;
+    }
+    // Verbs qualify the requested field. Do not ignore a mismatched predicate.
+    if(!generic.includes(predicate)&&!(ids.every(id=>['certs','edu'].includes(id))&&/^(?:earned|obtained|completed|hold|holds)$/.test(predicate)))return null;
+    return op('properties',{subject:'owner',relations:phrases,records:unique(ids).filter(id=>!omit.includes(id)),excluded});
+  }
+  function explanationReply(n){
+    const keep=r=>{r.preserve=true;return r;};
+    if(n.op==='explain-step'){
+      const p=state.pending;
+      if(p?.kind==='plan'){
+        const reasons={goal:'The goal tells us what success should look like, so the plan is not just a list of tools.',context:'The audience and setting help us choose an appropriate experience.',limits:'Budget, timing and technical constraints help define a realistic scope. You can leave them undecided.'};
+        return keep(reply(reasons[p.slot]+' '+planSlots.find(x=>x[0]===p.slot)[1],['Skip','Show plan','Pause planning']));
+      }
+      if(p?.kind==='contact')return keep(reply(({body:'The message tells Haytham what you would like to discuss.',name:'Your name identifies who the inquiry is from. You can skip it here and complete it in the form.',email:'A reply email gives Haytham a way to respond. You can skip it here and enter it in the form.'})[p.slot]+' Nothing is sent until you review the form and submit it yourself.',p.slot==='body'?['Help','Cancel']:['Skip','Cancel']));
+      if(p?.kind==='choose')return keep(reply('I have not resolved the requested detail confidently. The choices help distinguish the interpretations without guessing. Your original question is still retained.',p.options||['Help','Ask Haytham']));
+      if(p?.kind==='reference')return keep(reply('The word "it" needs a clear object in this conversation. Naming the website, store or project lets me connect the right capabilities.', ['Cancel']));
+      if(p?.kind==='hire')return keep(reply('The role requirements let me compare documented tools and experience rather than assume a fit. What qualifications or responsibilities matter most?', ['Skills','Prepare message']));
+      if(p?.kind==='confirm-name')return keep(reply('I am checking whether that was your name rather than a description, so I do not store the wrong identity.',['Yes','No']));
+      return keep(reply(state.escalation?.kind==='question'?'The available information does not establish the requested detail. Asking Haytham lets you check it directly rather than have me guess.':'I am offering a contact draft as a next step, not sending a message. You can review it first or decline.',['Yes','No']));
+    }
+    const saved=state.explanation;if(!saved)return readFact('why');
+    const f=saved.operation;
+    proof.push(...saved.evidence);
+    if(f.op==='verify'){
+      const found=saved.evidence.length>0;
+      return keep(reply((found?'I checked the documented relationships behind that answer. ':'I checked the documented information, but found no supporting record. ')+(found?'The evidence covers only the relationships actually listed, not every possible ability. ':'Absence of a record is not proof that someone lacks the skill. ')+ 'The specific claim was about '+(f.object||'that relationship')+'.',['Capabilities','Ask Haytham']));
+    }
+    if(f.op==='calculate'){
+      const signs={add:'+',subtract:'-',multiply:'times',divide:'/',power:'^'};
+      const notation=x=>x.op==='number'?Arithmetic.format(x.value):x.op==='percent'?'('+notation(x.args[0])+')/100':['negate','positive'].includes(x.op)?(x.op==='negate'?'-':'+')+'('+notation(x.args[0])+')':'('+notation(x.args[0])+' '+signs[x.op]+' '+notation(x.args[1])+')';
+      let expression='the parsed expression';try{expression=notation(f.expression);}catch(_){}
+      return keep(reply('I evaluated '+expression+' using the arithmetic parser, which applies parentheses and operator precedence. The result is '+Arithmetic.format(Arithmetic.evaluate(f.expression))+'.'));
+    }
+    if(f.op==='weather')return keep(reply('Current conditions and forecasts require live data. This version has no live weather feed, so I cannot verify them.'));
+    const sources=unique(saved.evidence.map(x=>x.source).filter(Boolean));
+    if(sources.length){
+      const topics=sources.map(s=>s.startsWith('KB:')?records[s.slice(3)]?.label:s.startsWith('CAP:')?caps.find(c=>c.id===s.slice(4))?.name:s.startsWith('PROJECT_DETAIL:')?projects.find(p=>p.id===s.slice(15).split(',')[0])?.n:null).filter(Boolean);
+      return keep(reply('That answer is based on '+(topics.length?unique(topics).join(', ').toLowerCase():'the documented relationships in this portfolio')+'. It is a summary of available evidence, not an independently verified guarantee.', ['Inspect SYNC','Capabilities']));
+    }
+    return keep(reply('Are you asking about the last answer or about a particular part of Haytham\'s background? Tell me which claim you would like explained.',['Inspect SYNC','Who is Haytham?']));
+  }
+  function reasonGap(n){
+    const matches=mentions(n.raw||'');let known='';
+    const tool=matches.find(x=>x.id.startsWith('tool:')&&values('owner','tool').includes(x.id));
+    const job=jobs.find(j=>phrase(n.raw||'',j.co)||(j.k||[]).some(k=>phrase(n.raw||'',k)));
+    if(tool){evidence('owner','tool',tool.id);known=labels.get(tool.id)+' is documented in Haytham\'s toolset. ';}
+    else if(job){proof.push({source:'JOBS:'+job.co});known='The career record lists '+job.role+' at '+job.co+' ('+job.from+'-'+(job.to||'present')+'). ';}
+    const message=known+(n.comparison?'I do not have evidence to compare Haytham with the other person or option you mentioned.':(known?'That documents a fact, not the reason behind it. ':'')+'The portfolio does not give the explanation requested in "'+n.raw+'".');
+    if(state.questionFlow)return reply(message+' Your draft is still active; you can add that question to it.',['Help','Cancel'],[],'evidence-limit');
+    const r=offerContact('question',n.raw);r.text=message+' Would you like to ask Haytham directly?';return r;
+  }
+  // A known domain anchor is useful for targeted clarification, not proof of an assertion.
+  function knownAnchor(raw){
+    const t=normalize(raw),hits=mentions(t).filter(x=>!['owner','assistant','visitor','site'].includes(x.id));
+    if(hits.length===1)return {subject:hits[0].id,label:labels.get(hits[0].id)};
+    const meaningful=content(t).filter(w=>w.length>2);
+    const candidates=unique(meaningful.map(w=>topicMap.get(key(w))).filter(id=>descriptiveIds.has(id)&&!['who','fun','why','learn','style','now','services'].includes(id)));
+    if(!hits.length&&candidates.length===1)return {label:records[candidates[0]]?.label,record:candidates[0]};
+    if(mentions(t).some(x=>x.id==='owner')||/\b(?:he|him|his)\b/.test(t))return {subject:'owner',label:labels.get('owner')};
+    return null;
+  }
   const controlWords=/^(?:cancel|stop|never mind|pause(?: planning)?|resume(?: planning)?|continue planning|skip(?: this(?: step)?)?|show (?:my |the )?plan|review (?:my |the )?draft|open (?:my |the )?draft|forget me|reset(?: website| everything| chat)?|clear memory)$/;
+  function scopeFrame(t){
+    const w=t.replace(/^(?:(?:and|so|okay|ok|also) )+/,'').replace(/^(?:please |could you tell me |can you tell me |tell me )+/,'').split(' ');
+    const wh=w.shift();if(!['what','which','how'].includes(wh))return null;
+    // These words qualify the unknown object, rather than forming the object itself.
+    while(['else','other','more','additional','different','things','thing','tasks','task','services','abilities','capabilities','kind','kinds','type','types','of','stuff','exactly'].includes(w[0]))w.shift();
+    const auxiliaries=['can','could','would','will','do','does','are','is'];
+    // Embedded questions allow declarative subject–auxiliary order.
+    if(!auxiliaries.includes(w[0])&&auxiliaries.includes(w[1]))[w[0],w[1]]=[w[1],w[0]];
+    const helper=w.shift();if(!auxiliaries.includes(helper))return null;
+    let subject=w.shift();if(subject==='the'&&w[0]==='owner'){w.shift();subject='owner';}
+    if(subject==='haytham'&&w[0]==='asaya')w.shift();
+    let target=['you','sync'].includes(subject)?'assistant':['haytham','he','him','owner','asaya'].includes(subject)?'owner':null;
+    if(target==='assistant'){const rest=presentCore(w.join(' '));w.splice(0,w.length,...(rest?rest.split(' '):[]));}
+    let negative=false;while(['not','never','actually','really','also','else','still','possibly','usually','typically'].includes(w[0])){if(['not','never'].includes(w[0]))negative=true;w.shift();}
+    let verb=w.shift();
+    if(['i','we'].includes(subject)&&['use','ask'].includes(verb)&&['you','sync','him','haytham'].includes(w[0])){target=['you','sync'].includes(w.shift())?'assistant':'owner';if(w[0]==='to'){w.shift();verb=w.shift()||'use';}}
+    if(verb==='able'&&w[0]==='to'){w.shift();verb=w.shift()||'able';}
+    if(!target||!['help','halp','assist','support','do','offer','provide','handle','accomplish','capable','able','use','answer','solve','perform'].includes(verb))return null;
+    // Reject filled object slots: "help me with Shopify" is a specific question.
+    if(w.some(x=>!['me','us','with','for','to','of','about','here','else','also','too','exactly','today','right','now','please'].includes(x)))return null;
+    if(target==='owner'&&negative)return null; // No blanket claims about undocumented human limitations.
+    return op('scope',{subject:target,relation:negative?'limits':'abilities'});
+  }
+  function roleAssessment(t){
+    // A fit assessment requires a human candidate, an evaluation predicate and a role.
+    // The construction is informational: ask for requirements, not for a contact draft.
+    if(negated(t)||/\b(?:used to|last year|in the past)\b/.test(t)||!question(t)&&! /\b(?:if|whether|want|need|would like|looking|wonder)\b/.test(t))return false;
+    const person='(?:haytham(?: asaya)?|he|him|the owner)';
+    const candidate='(?:'+person+' (?:is|would be|could be|might be|fits?|matches?|qualifies?|suits?)|(?:is|would|could|can|does) '+person+'(?: be| fit| match| qualify| suit)?)';
+    return new RegExp('\\b'+candidate+'(?: (?:a|an|the|our|my|this|that|good|suitable|strong|potential|right|well|for|in|to|with|as|qualified|fit|match|candidate|person)){0,8} (?:role|position|job|team|opening)\\b').test(t)&&/\b(?:fit|fits|match|matches|qualif\w*|suit\w*|candidate|right person)\b/.test(t);
+  }
   function compile(raw,options={}){
     const original=String(raw).trim();if(!original)return op('empty');if(original.length>4000)return op('limit');
     const t=normalize(original),isQ=question(t)&&!/^do not\b/.test(t),ctx=options.noContext?{}:state;
@@ -1375,12 +1689,20 @@ function createSyncKernel(DB, environment = {}) {
     if(/^(?:inspect sync|inspect|show (?:your )?(?:reasoning|trace)|how (?:does sync|do you) work(?: under the hood)?)$/.test(t))return op('inspect');
     const correction=state.task&&!state.questionFlow&&t.match(/^(?:actually[, ]+)?(?:change|set|update|correct) (?:my |our |the )?(goal|audience|budget|timeline|constraints) (?:to|is|:) (.+)$/);
     if(correction)return op('update-task',{field:correction[1],value:original.slice(original.toLowerCase().lastIndexOf(correction[2]))||correction[2]});
+    const scope=scopeFrame(questionBody(t));if(scope)return scope;
+    const embeddedProperty=questionBody(t).match(/^(?:what|which) (his|your|my|haytham's) (name|job|role|employer|company|age|location|skills|languages) (?:is|are)$/);
+    if(embeddedProperty){const subject=entity(embeddedProperty[1]);if(subject)return op('query',{subject,relation:embeddedProperty[2]});}
     const sf=social(t);
+    const persona=!sf&&personaFrame(t);if(persona&&!(ctx.pending?.kind==='contact'&&ctx.pending.slot==='body'&&!/^how are you\b/.test(t)))return persona;
+    const communication=communicationFrame(t);if(communication)communication.raw=original;
     const help=/^(?:help|halp|help me|can you help(?: me)?|assist me|need help|i need help|give me a hand|what can (?:i ask you|you do|you help me with)|what can you halp me with|how (?:do i get started here|can i use this site))$/.test(t);
     if(help)return op('help');
     // A pending question owns its reply. Fully formed questions may interrupt,
     // but literal contact messages remain literal unless explicitly interrupted.
     if(ctx.pending){const p=ctx.pending;
+      if(/^(?:why|why is that|how come)$/.test(t)&&['plan','contact','offer','confirmDraft','confirm-name','choose','reference','hire'].includes(p.kind))return op('explain-step');
+      if(communication&&p.kind!=='contact')return negated(t)?{...communication,mode:'decline'}:communication;
+      if(communication&&p.kind==='contact'&&p.slot!=='body')return negated(t)?{...communication,mode:'decline'}:communication;
       if(p.kind==='contact'&&p.slot==='name'&&/^[A-Z][a-z]{1,24}$/.test(original)&&!social(plain(original)))return op('capture',{workflow:'contact',slot:'name',raw:original,facts:{}});
       if(p.kind==='confirm-name'){
         if(yes(t)||no(t))return op('confirm-name',{accept:yes(t)});
@@ -1399,7 +1721,7 @@ function createSyncKernel(DB, environment = {}) {
       if(p.kind==='offer'&&(yes(t)||no(t)))return op('accept-offer',{accept:yes(t)});
       if(p.kind==='confirmDraft'&&(yes(t)||no(t)))return op('confirm-draft',{accept:yes(t)});
       if(p.kind==='hire'&&!isQ&&!sf&&!/^(?:prepare|write|compose|fill|review|open|tell|show|play|get in touch)\b/.test(t))return op('assess-requirements',{raw:original});
-      if(p.kind==='plan'&&!isQ&&!sf&&!/^(?:prepare|write|compose|fill|review|open|tell|show|play|get in touch)\b/.test(t))return op('capture',{workflow:'plan',slot:p.slot,raw:original,facts:factsFrom(original)});
+      if(p.kind==='plan'&&!isQ&&!sf&&!communication&&!/^(?:prepare|write|compose|fill|review|open|tell|show|play|get in touch)\b/.test(t))return op('capture',{workflow:'plan',slot:p.slot,raw:original,facts:factsFrom(original)});
       if(p.kind==='reference'&&!isQ&&!sf)return op('resolve-reference',{raw:original});
       if(p.kind==='choose'&&!isQ&&!sf)return op('choose',{raw:original});
     }
@@ -1410,6 +1732,10 @@ function createSyncKernel(DB, environment = {}) {
     if(/^(?:what|how much|calculate|compute)\b/.test(t)&&/\d/.test(t)&&/(?:[+*/^%]|\bplus\b|\bminus\b|\btimes\b|\bdivided by\b)/.test(t))return op('math-error',{reason:'I cannot isolate the whole expression. Please write the numbers and operators without the extra wording.'});
     const conversion=conversionFrame(t);if(conversion)return conversion;
     const clock=clockFrame(t);if(clock)return clock;
+    const focusedProperty=questionBody(t).match(/^(?:what|which) (?:is|are|was|were) (?:his|haytham's) (.+?) (?:at|in|from|during) (.+)$/);
+    if(focusedProperty&&!propertyId(focusedProperty[1]))return op('unknown',{raw:original,subject:'owner',preservePredicate:true});
+    const property=propertyFrame(t);if(property)return property;
+    if(communication)return negated(t)?{...communication,mode:'decline'}:communication;
     // Explicit personal statements store only attributed information.
     const f=factsFrom(original);
     if(Object.keys(f).length&&!isQ)return op('remember',{facts:f});
@@ -1424,13 +1750,15 @@ function createSyncKernel(DB, environment = {}) {
     if(/^(?:what (?:did you (?:just )?say|do you mean)|repeat(?: that)?|say that again)$/.test(t))return op('repeat');
     if(/^(?:another(?: one)?|again|one more|next(?: topic)?|keep going|go on|continue|more|tell me more|elaborate|what else)$/.test(t))return op('continue',{raw:t});
     // Imperatives must be authorized by grammar, never by a retrieval score.
-    if(/\b(?:send|submit)\b.*\b(?:message|form|email|draft)\b/.test(t)||t==='send it')return op('manual-send');
-    const recipientContact=/\b(?:haytham|him)\b/.test(t)&&/\b(?:put|connect|introduce|message|email|reach)\b/.test(t)&&(/\b(?:in touch|to|with)\b/.test(t)||/^(?:message|email|reach)\b/.test(t));
-    const contact=recipientContact||/\b(?:get in touch|contact haytham|contact him|reach (?:haytham|him)|talk (?:directly )?to (?:haytham|him)|speak (?:with|to) (?:haytham|him)|book (?:a )?(?:call|meeting)|schedule (?:a )?(?:call|meeting))\b/.test(t);
+    const actionText=t.replace(/^(?:please |let us |(?:can|could|would|will) (?:you|i|we) |(?:i|we) (?:want|need|would like) to |help me |do not |not )+/,'');
+    if(/^(?:send|submit)\b.*\b(?:message|form|email|draft)\b/.test(actionText)||actionText==='send it')return negated(t)?op('decline-action'):op('manual-send');
     const messageFragment=/^(?:a |an |the )?(?:message|note|email) (?:to|for) (?:haytham|him)(?: please)?$/.test(t);
-    const draft=messageFragment||/\b(?:prepare|write|draft|compose|fill|populate|autofill|complete)\b/.test(t)&&/\b(?:message|note|email|form|draft|it)\b/.test(t);
-    if(contact||draft){if(negated(t))return op('decline-action');if(/^how (?:do|can|should) i\b/.test(t))return op('contact-help');return draft?op('start-contact'):op('offer-contact',{purpose:/meeting|call/.test(t)?'meeting':'contact'});}
+    const draft=messageFragment||/^(?:prepare|write|draft|compose|fill|populate|autofill|complete)\b/.test(actionText)&&/\b(?:message|note|email|form|draft|it)\b/.test(actionText);
+    if(draft)return negated(t)?op('decline-action'):op('start-contact');
+    // Generic contact UI labels have no linguistic actor, so retain their explicit action.
+    if(/^(?:contact|contact haytham|contact him|contact details|arrange a call|let us get in touch|lets get in touch|get in touch|prepare a call request)$/.test(t))return op('offer-contact',{purpose:/call/.test(t)?'meeting':'contact'});
     if(/\b(?:we are hiring|i am hiring|looking to hire|recruiting|hiring (?:a|an|for)|job (?:opening|description)|open (?:role|position))\b/.test(t)&&!negated(t))return op('start-hiring',{raw:original});
+    if(roleAssessment(t))return op('role-fit',{raw:original});
     if(/\b(?:hourly rate|day rate|salary|fees|pricing|price|quote|rates|per hour|how much (?:does|would|will|do)|what (?:does|would) he charge)\b/.test(t)&&!/(?:conversion|click|bounce|interest|exchange) rate/.test(t))return op('offer-contact',{purpose:'quote'});
     if(/^(?:rate|his rate|what is his rate)$/.test(t))return op('clarify-rate');
     if(/\b(?:available|availability|start date|open to opportunities)\b/.test(t)&&/\b(?:he|haytham|his)\b/.test(t))return op('offer-contact',{purpose:'availability'});
@@ -1493,6 +1821,7 @@ function createSyncKernel(DB, environment = {}) {
     // Embedded questions retain their speech act: "tell me what ENTITY is for".
     const embedded=t.match(/^(what|who|where|why|which) (.+?) (is|are)(?: (.*))?$/);
     if(embedded&&entity(embedded[2]))t=embedded[1]+' '+embedded[3]+' '+embedded[2]+(embedded[4]?' '+embedded[4]:'');
+    if(/^(?:what|which|who|where)\b/.test(t)&&/\b(?:not|never|without|except|excluding)\b/.test(t))return op('unknown',{raw:text,subject:knownAnchor(text)?.subject});
     const own=/\b(?:he|him|his|haytham|asaya|owner)\b/.test(t),self=/\b(?:you|your|sync)\b/.test(t);
     // Inverted property queries share one graph lookup, independent of subject words.
     const property=t.match(/^(?:who|what|where) (?:is|are) (?:the )?(owner|name|purpose|type|role|job|employer|company|age|location|skills|languages) (?:of|behind|for) (.+)$/);
@@ -1532,6 +1861,7 @@ function createSyncKernel(DB, environment = {}) {
     let tail=rest.slice(used),neg=false;if(tail[0]==='not'){neg=true;tail.shift();}
     // Open questions request a property; only polar questions verify a proposition.
     // Resolve the entity once, then apply the same relation to any known entity.
+    if(wh==='why')return op('reason-gap',{subject,raw:text});
     if(wh&&['is','are'].includes(helper)){
       const predicate=tail.join(' ').replace(/^(?:all|really|basically) /,'');
       const relation={'':'type',about:'overview',for:'purpose'}[predicate];
@@ -1576,17 +1906,18 @@ function createSyncKernel(DB, environment = {}) {
   }
   function proveRelation(f){
     if(f.mode==='query'||!f.object?.trim())return unknownReply(f.raw||'',f.subject);
-    const s=f.subject,r=f.relation,targets=f.object.split(/\s+(?:and|or)\s+/).map(x=>x.replace(/^(?:a|an|the|not) /,'').trim()),join=/\bor\b/.test(f.object)?'or':'and';
-    const checks=targets.map(target=>{
+    const s=f.subject,r=f.relation,terms=f.object.split(/\s+(?:and|or|but)\s+/),targets=terms.map(x=>x.replace(/^(?:not )?(?:a |an |the )?/,'').trim()),join=/\bor\b/.test(f.object)?'or':'and';
+    const checks=targets.map((target,i)=>{
       let truth=null,description='',es=[];const id=entity(target);
       if(r==='type'){es=evidence(s,'type',target);if(es.length){truth=true;description=labels.get(s)+' is '+(['software'].includes(target)?'':/^[aeiou]/i.test(target)?'an ':'a ')+target;}else if(['owner','assistant'].includes(s)&&((s==='owner'&&['bot','software','assistant'].includes(target))||(s==='assistant'&&['person','human','haytham'].includes(target)))){truth=false;description=s==='assistant'?'SYNC is software, not Haytham':'Haytham is the person; SYNC is the assistant';}}
-      else if(['know','use'].includes(r)&&s==='owner'){const tool=id?.startsWith('tool:')?id:aliases.get(key(target));es=tool?evidence('owner','tool',tool):[];if(es.length){truth=true;description=labels.get(tool)+' is documented in his toolset';if(targets.length===1)state.referent=tool;}}
+      else if(['know','use'].includes(r)&&s==='owner'){const tool=id?.startsWith('tool:')?id:aliases.get(key(target));es=tool?evidence('owner','tool',tool):[];if(es.length){truth=true;description=labels.get(tool)+' is documented in his toolset';if(targets.length===1)state.referent=tool;}else{const related=capMatches(target).filter(x=>x.hits.length||x.tools.length).slice(0,1);if(related.length){const c=related[0].c;evidence('owner','capability','cap:'+c.id);description='Related documented area: '+c.name+' ('+c.tools.join(', ')+')';}}}
       else if(r==='speak'&&s==='owner'){es=evidence('owner','language',target);if(es.length){truth=true;description='Haytham speaks '+es[0].object;}}
       else if(r==='work'&&s==='owner'){const employer=entity(target.replace(/^(?:at|for|with) /,''));if(employer){es=evidence('owner',f.mode==='historical'?'employment':'employer',employer);if(es.length){truth=true;description='Haytham '+(f.mode==='historical'?'has worked':'works')+' at '+labels.get(employer);}}}
       else if(r==='owner'||r==='own'){const item=r==='own'?id:s,owner=r==='own'?s:id||target;es=item?evidence(item,'owner'):[];if(es.length){truth=es.some(e=>e.object===owner);description=labels.get(item)+' belongs to '+labels.get(es[0].object);}}
       else if(['contain','include','have','part'].includes(r)){const start=r==='part'?id:s,end=r==='part'?s:id;
         if(start&&end){const queue=[{id:start,path:[]}],seen=new Set();while(queue.length){const q=queue.shift();if(q.id===end){truth=true;es=q.path;proof.push(...es);description=labels.get(start)+' includes '+labels.get(end);break;}if(seen.has(q.id))continue;seen.add(q.id);for(const e of edges(q.id,'contains'))queue.push({id:e.object,path:q.path.concat(e)});}}
       }
+      if(/^not\s/.test(terms[i])){if(truth!==null)truth=!truth;}
       return {target,truth,description};
     });
     let truth=join==='and'?(checks.some(x=>x.truth===false)?false:checks.every(x=>x.truth===true)?true:null):(checks.some(x=>x.truth===true)?true:checks.every(x=>x.truth===false)?false:null);
@@ -1640,7 +1971,7 @@ function createSyncKernel(DB, environment = {}) {
     const r=readFact(parts[state.tour]);r.chips.unshift('Next');return r;
   }
   const planSlots=[['goal','What should the project accomplish?'],['context','Who will use it, and in what context?'],['limits','Any budget, timeline or technical constraints? You can say not sure yet.']];
-  const planText=t=>t?'Project: '+t.target+'\n'+planSlots.map(([k])=>pretty(k)+': '+(t[k]||'Not decided')).join('\n'):'';
+  const planText=t=>t?'Project: '+t.target+'\n'+(t.initial?'Initial description: '+t.initial+'\n':'')+planSlots.map(([k])=>pretty(k)+': '+(t[k]||'Not decided')).join('\n'):'';
   function promptPlan(){
     if(!state.task)return reply('What kind of project are you considering?',['I have a project']);
     const missing=planSlots.find(([k])=>!state.task[k]);
@@ -1655,10 +1986,43 @@ function createSyncKernel(DB, environment = {}) {
   }
   function offerContact(purpose='contact',questionText=null){
     if(state.questionFlow)return promptContact();
-    state.pending={kind:'offer',previous:state.pending};state.escalation={kind:questionText?'question':'contact',purpose,question:questionText};
+    state.clarify=null;state.pending={kind:'offer',previous:state.pending?.kind==='offer'?state.pending.previous:state.pending};state.escalation={kind:questionText?'question':'contact',purpose,question:questionText};
     const text=questionText?'I couldn\u2019t resolve that confidently. Would you like to ask Haytham instead?':
       ({quote:'Pricing depends on scope, requirements and timing. Would you like me to prepare a quote inquiry?',availability:'The portfolio says Haytham is open to opportunities; current availability needs confirmation. Would you like to prepare an inquiry?',meeting:'Would you like to prepare a meeting request for Haytham?',hiring:'Would you like to prepare a hiring inquiry for Haytham?',collaboration:'Would you like to prepare a collaboration inquiry for Haytham?'}[purpose]||'You can reach Haytham through the contact form, email or LinkedIn. Would you like me to help prepare a message?');
     return reply(text,['Yes','No thanks'],[],'contact');
+  }
+  function communicate(n){
+    const {actor,recipient,channel,mode}=n;
+    if(mode==='decline'){
+      if(state.pending?.kind==='offer'&&state.escalation?.communication){state.pending=state.pending.previous||null;state.escalation=null;}
+      return reply('Understood. I will not prepare that contact request. Nothing has been sent.',state.pending?['Help','Cancel']:neutral,[],'contact');
+    }
+    const canDraftForOwner=recipient==='visitor'&&['owner','assistant'].includes(actor);
+    if(recipient==='assistant')return reply('I am SYNC, the browser assistant. I cannot make calls or send emails. You can chat with me here, or I can help you reach Haytham.',['Contact Haytham','Capabilities'],[],'identity');
+    evidence('site','contains','contact');proof.push({source:'KB:contact',channel,recipient,actor});
+    const callback=canDraftForOwner&&channel==='phone';
+    const medium=channel==='email'?'email you':channel==='message'?'send you a message':channel==='phone'?'call you':'contact you';
+    const alternatives='You can reach Haytham at '+DB.EMAIL+', through the contact form, or on LinkedIn.';
+    const text=canDraftForOwner?'I can help prepare a '+(callback?'callback request':'request for Haytham to '+medium)+'. I cannot place calls, contact him automatically, or promise when he will respond.':
+      channel==='phone'?'No public phone number is listed for Haytham in this portfolio. '+alternatives:
+      channel==='email'?'Haytham\u2019s listed email address is '+DB.EMAIL+'.':channel==='linkedin'?'Haytham\u2019s LinkedIn profile is '+DB.LI+'.':
+      channel==='form'?'The contact form is on this page. You can review and send a message yourself.':alternatives;
+    if(state.questionFlow)return reply(text+' Your existing draft is still active; I have not changed or sent it.',['Help','Cancel'],[],'contact');
+    if(mode==='details')return reply(text+(channel==='phone'?' Use the contact form or email to request a call.':''),['Prepare message','Open contact form'],[],'contact');
+    const purpose=callback?'callback':channel==='phone'||channel==='meeting'?'meeting':'contact';
+    Object.assign(state.facts,factsFrom(n.raw));
+    const r=offerContact(purpose);state.escalation.communication=true;
+    if(canDraftForOwner){
+      // Keep the user's request verbatim, including optional timing/contact details.
+      // Availability, a booking and delivery are never implied.
+      state.escalation.body=(state.engagement?engagementText()+'\n\n':'')+(callback?'I would like to request a callback. Please email me to arrange a time.':'I would like you to '+medium.replace(/\byou\b/g,'me')+'.')+'\n\nMy request: '+n.raw;
+      r.text=text+' Shall I prepare a draft for you to review and send?';
+    }else if(purpose==='meeting'){
+      state.escalation.body='I would like to arrange a '+(channel==='phone'?'phone call':'call or meeting')+' with you. Could you let me know when you are available?';
+      r.text=text+' Would you like me to help prepare a call request?';
+    }else r.text=text+' Would you like me to help prepare a message?';
+    if(actor==='assistant'&&recipient==='owner'&&!/^(?:can|could|would) you (?:put|connect|introduce)\b/.test(normalize(n.raw)))r.text='I cannot place calls or send messages myself. '+r.text;
+    return r;
   }
   function beginContact(body='',purpose='contact'){
     if(state.questionFlow)return promptContact();
@@ -1667,7 +2031,7 @@ function createSyncKernel(DB, environment = {}) {
     if(state.task)state.task.paused=true;state.pending=null;state.escalation=null;state.clarify=null;
     for(const k of ['name','email']){const el=field(k);if(el?.value?.trim()&&!state.facts[k]&&(k!=='email'||emailRe.test(el.value)))state.facts[k]=el.value.trim();}
     const existing=field('message');const manual=existing?.value&&existing.value!==owned.get('message')?existing.value:'';
-    state.message={subject:({question:'Question for Haytham',quote:'Quote inquiry',meeting:'Meeting request',hiring:'Hiring inquiry',project:'Project inquiry',collaboration:'Collaboration inquiry'}[purpose]||'Message for Haytham'),body:body||manual||''};
+    state.message={subject:({question:'Question for Haytham',quote:'Quote inquiry',meeting:'Meeting request',callback:'Callback request',hiring:'Hiring inquiry',project:'Project inquiry',collaboration:'Collaboration inquiry'}[purpose]||'Message for Haytham'),body:body||manual||''};
     state.draft=null;return promptContact();
   }
   function promptContact(){
@@ -1675,7 +2039,7 @@ function createSyncKernel(DB, environment = {}) {
     if(!state.message.body){state.pending={kind:'contact',slot:'body'};return reply(state.questionFlow?.purpose==='hiring'?'What role, requirements and timing would you like Haytham to know about?':'What would you like Haytham to know?',['Cancel'],[],'draft');}
     for(const slot of ['name','email'])if(!state.facts[slot]&&!state.questionFlow?.skipped?.[slot]){state.pending={kind:'contact',slot};return reply(slot==='name'?'What name should I put on the message?':'What email address can Haytham reply to?',['Skip','Cancel'],[],'draft');}
     state.draft={name:state.facts.name||'',email:state.facts.email||'',subject:state.message.subject,message:state.message.body};
-    state.pending=null;state.questionFlow=null;state.escalation=null;
+    state.pending=null;state.questionFlow=null;state.escalation=null;state.engagement=null;
     return reply('Your draft is ready. I\'ll take you to the contact form to review it. Nothing has been sent.',['Review draft','Back to projects'],[{type:'draft'}],'draft');
   }
   function capture(n){
@@ -1731,20 +2095,87 @@ function createSyncKernel(DB, environment = {}) {
     if(state.pending?.kind==='plan')return reply('We are planning '+state.task.target+'. '+planSlots.find(x=>x[0]===state.pending.slot)[1],['Skip','Show plan','Pause planning']);
     return reply('I can explore Haytham\'s capabilities and work, explain the tools behind a business goal, calculate, plan a project, prepare a contact draft, or control this page. You can also inspect the parsed operations and evidence.',['Capabilities','Plan a project','Prepare message','Inspect SYNC'],[],'help');
   }
-  function unknownReply(raw,subject=null){
-    if(state.pending&&state.pending.kind!=='choose')return reply('I could not resolve that part. '+(state.pending.kind==='contact'?'Your draft is still here. You can continue it, ask for help, or cancel.':state.pending.kind==='plan'?'Your project is still active. '+planSlots.find(x=>x[0]===state.pending.slot)?.[1]:'Could you rephrase that, or decline the pending offer?'),['Help','Cancel']);
-    if(state.clarify){const original=state.clarify.raw;state.clarify=null;state.pending=null;return offerContact('question',original+(raw!==original?'\nClarification: '+raw:''));}
-    if(subject&&labels.has(subject)){
-      const label=labels.get(subject),options=['What is '+label+'?','What is '+label+' for?','Ask Haytham'];
-      state.clarify={raw};state.pending={kind:'choose',options,subject};
-      return reply('I recognize you are asking about '+label+', but I have not resolved the detail you mean. Would you like an overview, its purpose, or to ask Haytham?',options,[],'clarification');
+  // One recovery policy for all unresolved interpretations. Evidence is indexed
+  // from the existing record vocabulary; relevance is not proof of a predicate.
+  const recoveryIgnored=new Set([...stop,'tell','show','say','know','like','could','would','will','should','may','might','really','very','much','else','also','still','just','please','today','now','currently','present','more','work','working','doing','thing','things','stuff','something','any','anything','some','someone','person','guy','there','here','good','best','great','kind','type','types','how','where','when','why','what','who','which','because','reason','about','fit','role','job','project','projects','website','site','page','portfolio','offer','help','use','make','build','create','do','did','get','have','got','want','need','ask','send','he','she','they','him','her','his','their','mine','yours','s','of','not','never','no','yes','and','or','but','than','then']);
+  const recoveryRecords=DB.D.filter(b=>descriptiveIds.has(b.id)&&!['who','why','fun','services','learn','style','now','projects','cv'].includes(b.id)||['career','style','now','projects','cv'].includes(b.id));
+  const recoverIndex=new Map();
+  for(const record of recoveryRecords){
+    const names=unique([record.label,...record.keys]).map(key).filter(x=>x&&tokens(x).some(w=>!recoveryIgnored.has(w)));
+    for(const alias of names){const ws=tokens(alias);if(!recoverIndex.has(ws[0]))recoverIndex.set(ws[0],[]);recoverIndex.get(ws[0]).push({id:record.id,ws});}
+  }
+  const recoveryBodyIndex=new Map();
+  for(const record of recoveryRecords){
+    for(const word of unique(tokens((record.answers?.[0]||'')+' '+(record.more||'')))){
+      if(word.length<4||recoveryIgnored.has(word)||/^\d/.test(word))continue;
+      if(!recoveryBodyIndex.has(word))recoveryBodyIndex.set(word,[]);recoveryBodyIndex.get(word).push(record.id);
     }
-    state.clarify={raw};state.pending={kind:'choose',options:['Capabilities','Plan a project','Prepare message']};
-    return reply('I could not identify a clear subject or action. Is this about Haytham\'s capabilities, a project you are working on, or a message you want to send?',['Capabilities','Plan a project','Ask Haytham'],[],'clarification');
+  }
+  function recoverEvidence(raw,subject=null){
+    const t=normalize(raw),ws=tokens(t),found=new Map(),lines=[],topics=[],seen=new Set();
+    const add=(id,text,source)=>{if(!text||seen.has(id)||lines.length>=3)return;seen.add(id);lines.push(clean(text));if(source)proof.push({source,recovery:true});};
+    const entities=mentions(t).filter(x=>!['owner','assistant','visitor','site','projects','capabilities'].includes(x.id));
+    if(subject&&!entities.some(x=>x.id===subject)&&labels.has(subject)&&!['owner','assistant','visitor','site','projects','capabilities'].includes(subject))entities.push({id:subject});
+    for(const x of entities){
+      if(x.id.startsWith('tool:')&&values('owner','tool').includes(x.id)){
+        const name=labels.get(x.id),related=caps.filter(c=>values('cap:'+c.id,'uses').includes(x.id)).map(c=>c.name);
+        evidence('owner','tool',x.id);add(x.id,name+' is documented in Haytham’s toolset.'+(related.length?' It is listed under '+related.join(' and ')+'.':''));topics.push('Skills');
+      }else if(x.id.startsWith('p_')&&DB.PROJECT_DETAIL[x.id]){add(x.id,DB.PROJECT_DETAIL[x.id][0],'PROJECT_DETAIL:'+x.id);topics.push(projects.find(p=>p.id===x.id)?.n);}
+      else if(x.id.startsWith('cap:')){const c=caps.find(c=>'cap:'+c.id===x.id);if(c){add(x.id,c.name+': '+c.build+'.','CAP:'+c.id);topics.push('Capabilities');}}
+      else if(x.id==='contact'){add(x.id,'Haytham can be reached through the contact form, at '+DB.EMAIL+' or on LinkedIn.','KB:contact');topics.push('Prepare message');}
+    }
+    for(let i=0;i<ws.length;i++)for(const a of recoverIndex.get(ws[i])||[]){
+      if(a.ws.every((w,j)=>w===ws[i+j])){const count=a.ws.filter(w=>!recoveryIgnored.has(w)).length;const score=count*3+(a.ws.length>1?2:0);found.set(a.id,Math.max(found.get(a.id)||0,score));}
+    }
+    // Named employers are stronger evidence than generic job or project words.
+    for(const j of jobs)if(phrase(t,j.co)||(j.k||[]).some(k=>tokens(k).length>1&&phrase(t,k))){add('job:'+j.co,'The career record lists '+j.role+' at '+j.co+' ('+j.from+'–'+(j.to||'present')+').','JOBS:'+j.co);topics.push('Career');}
+    if(!found.size&&!lines.length){for(const w of unique(ws)){
+      const ids=recoveryBodyIndex.get(w)||[];if(ids.length!==1)continue;
+      const id=ids[0];found.set(id,(found.get(id)||0)+2);
+    }}
+    const ranked=[...found].sort((a,b)=>b[1]-a[1]);
+    for(const [id,score] of ranked){
+      if(lines.length>=2||score<ranked[0][1]-2)break;
+      if(id==='skills'&&entities.some(x=>x.id.startsWith('tool:')))continue;
+      const record=records[id];if(!record?.answers?.[0])continue;
+      if(id==='ai'){add(id,'Haytham is exploring applied AI and intelligent interfaces. Mars Bot is a documented NLP prototype.','KB:ai');}
+      else if(id==='now'||id==='age'||id==='cv'){const r=readFact(id);add(id,r.text);}
+      else add(id,record.answers[0],'KB:'+id);
+      topics.push(record.label);
+    }
+    return {lines,topics:unique(topics.filter(Boolean)).slice(0,3)};
+  }
+  function recoveryAssistant(raw){
+    const t=questionBody(normalize(raw));
+    // A question about the assistant itself is not a missing fact about Haytham.
+    return /^(?:(?:and|so|well|please) )*(?:(?:how|what|why|where|when|who) (?:are|is|do|does|can|could|will|would|did|have|has)|(?:are|is|do|does|can|could|will|would|did|have|has)) (?:you|sync)\b/.test(t)&&!mentions(t).some(x=>x.id==='owner')&&!/\b(?:he|him|his|haytham)\b/.test(t);
+  }
+  function recoveryOffer(raws){
+    const text=raws.join('\n');
+    const r=offerContact('question',text);r.text='That detail is not in the information I have. Would you like me to prepare a question for Haytham to review and answer?';return r;
+  }
+  function unknownReply(raw,subject=null){
+    const t=normalize(raw),recovery=recoverEvidence(raw,subject),pending=state.pending;
+    if(recovery.lines.length){
+      const r=reply(recovery.lines.join('\n\n')+(question(t)?'\n\nThat is what I can establish from the portfolio; I don’t want to guess at details it doesn’t document.':''),recovery.topics.concat(['Prepare message']),[],'evidence');r.preserve=!!pending;return r;
+    }
+    if(recoveryAssistant(raw)){
+      const r=reply('I’m SYNC, your guide to Haytham’s work. I can chat here, explore his documented experience, help with calculations and project planning, and prepare a message. I can’t browse the web or act outside this page. What would you like to do?',neutral,[],'help');r.preserve=!!pending;return r;
+    }
+    if(state.questionFlow){const r=reply('I don’t have that detail. If it is for Haytham, you can include it in the message we’re preparing. Your draft is unchanged.',['Help','Cancel'],[],'draft');r.preserve=true;return r;}
+    // An explicit choice belongs to the current choice set, not a new conversation.
+    if(pending?.kind==='choose'&&/^(?:yes|no|okay|ok|sure|overview|purpose)$/.test(t))return reply('Which of these would you like to explore?',pending.options||neutral,[],'clarification');
+    if(question(t)&&content(t).some(w=>!recoveryIgnored.has(w))||subject==='owner'&&question(t))return recoveryOffer([raw]);
+    const r=reply('I’m here to help. Tell me what you’re curious about or what you’d like to achieve, and we can take it from there.',neutral,[],'help');r.preserve=!!pending;return r;
   }
   function execute(n){
     switch(n.op){
       case 'empty':case 'help':return helpReply();
+      case 'scope':{
+        if(n.subject==='owner')return capabilityReply(caps.map(x=>x.id),null,true);
+        if(n.relation==='limits')return reply('I work with the documented portfolio and local calculations. I cannot browse live information, place calls, send messages automatically or verify undocumented claims. I can help prepare a question for Haytham if needed.',['Capabilities','Prepare message'],[],'help');
+        return reply('I can help you explore Haytham’s skills, career and projects, connect your goals to his capabilities, calculate numbers, plan a project or hiring inquiry, navigate the page, and prepare a message for you to review. What would you like to explore next?',['Capabilities','Plan a project','Prepare message','Inspect SYNC'],[],'help');
+      }
       case 'limit':return reply('Please keep this to a shorter request. I limit length and nesting to keep the page responsive.');
       case 'calculate':try{const value=Arithmetic.evaluate(n.expression);proof.push({source:'Arithmetic evaluator',value});return reply(Arithmetic.format(value),[],[],'math');}catch(e){return reply(e.message,[],[],'math');}
       case 'math-error':return reply('I recognized a calculation, but '+n.reason[0].toLowerCase()+n.reason.slice(1),[],[],'math');
@@ -1759,8 +2190,19 @@ function createSyncKernel(DB, environment = {}) {
         if(n.parts.includes('time'))v.push(format({hour:'2-digit',minute:'2-digit',hourCycle:'h23'}));
         if(n.parts.includes('date'))v.push(format({dateStyle:'full'}));else{if(n.parts.some(x=>x==='day'||x==='weekday'))v.push(format({weekday:'long'}));if(n.parts.includes('month'))v.push(format({month:'long'}));if(n.parts.includes('year'))v.push(format({year:'numeric'}));}
         proof.push({source:'Device clock + Intl.DateTimeFormat',zone});return reply((v.join(' - ')||zone)+'. Time zone: '+zone+'. Based on your device\'s clock.',[],[],'clock');}
+      case 'reasons':return readFact(n.record);
+      case 'properties':{if(!n.records.length)return reply('Those fields have been excluded. Which other part of the portfolio would you like to explore?',['Capabilities','Career']);const parts=n.records.map(readFact);return reply(parts.map(x=>x.text).join('\n\n'),unique(parts.flatMap(x=>x.chips)).slice(0,4),[],n.records.length===1?n.records[0]:'properties');}
+      case 'explain-step':case 'explain-answer':return explanationReply(n);
+      case 'reason-gap':return reasonGap(n);
+      case 'reason-target':{
+        if(['site','assistant','contact','cv','game'].includes(n.subject))return execute(op('query',{subject:n.subject,relation:'purpose'}));
+        const question='Are you asking what '+labels.get(n.subject)+' can be used for, or why it was chosen? Those are different questions.';
+        state.clarify={raw:n.raw};state.pending={kind:'choose',subject:n.subject,options:['What is '+labels.get(n.subject)+' for?','Ask Haytham']};
+        return reply(question,state.pending.options,[],'clarification');
+      }
       case 'fact':return readFact(n.id);
       case 'identity':return identityReply();
+      case 'persona':return reply('I’m SYNC: a friendly, curious guide to Haytham’s world. I have a conversational personality, but no personal feelings, preferences or experiences of my own. I’m here to make exploring his work and getting things done a little more enjoyable.',neutral,[],'identity');
       case 'software-age':return reply('I am software, so I do not have a human age. Haytham\'s age is a separate portfolio fact.',['How old is Haytham?']);
       case 'query':{
         const s=n.subject,r=n.relation;state.referent=s;
@@ -1789,27 +2231,42 @@ function createSyncKernel(DB, environment = {}) {
       case 'capability-proof':{
         const isTeaching=n.relation==='teach'||n.relation==='train'&&/\b(?:me|us|staff|team|people|employees|dog)\b/.test(n.object);
         const matches=capMatches(n.object).slice(0,2);const relevant=matches.map(x=>x.c.id);
-        if(!relevant.length||isTeaching){state.escalation={kind:'question',question:n.raw};return reply('I understand you are asking whether Haytham can '+n.relation+' '+n.object+'. The portfolio does not establish that specific experience. Would you like to ask Haytham directly?',['Ask Haytham','Capabilities'],[],'evidence-limit');}
+        if(!relevant.length||isTeaching){
+          const text='I understand you are asking whether Haytham can '+n.relation+' '+n.object+'. The portfolio does not establish that specific experience.';
+          if(state.questionFlow)return reply(text+' Your contact draft is still active.',['Help','Cancel'],[],'evidence-limit');
+          const r=offerContact('question',n.raw);r.text=text+' Would you like to ask Haytham directly?';r.chips=['Ask Haytham','No thanks'];return r;
+        }
+        if(/^(?:like|love|hate|prefer|enjoy|dislike|feel|think|believe|want|wish)$/.test(n.relation)){
+          const tools=mentions(n.object).filter(x=>x.id.startsWith('tool:')&&evidence('owner','tool',x.id).length).map(x=>labels.get(x.id));
+          const text=(tools.length?tools.join(', ')+' is documented in his toolset. ':'')+'The portfolio does not establish his personal preference or reason for '+n.object+'.';
+          if(state.questionFlow)return reply(text+' Your contact draft is still active.',['Help','Cancel']);
+          const r=offerContact('question',n.raw);r.text=text+' Would you like to ask him directly?';r.chips=['Ask Haytham','No thanks'];return r;
+        }
         const r=capabilityReply(relevant);if(n.mode==='historical'||['train','fine-tune','retrain'].includes(n.relation)){
-          r.text=(relevant.includes('ai')?'Mars Bot is documented as an NLP prototype; SYNC is a local reasoning experiment. These do not establish the scope of Haytham\'s model-training experience.':'His documented tools are relevant, but that is not proof he completed the specific work you asked about.')+'\n\n'+r.text+'\n\nWould you like to ask Haytham about that specific experience?';state.escalation={kind:'question',question:n.raw};r.chips=['Ask Haytham','Plan a project'];
+          r.text=(relevant.includes('ai')?'Mars Bot is documented as an NLP prototype; SYNC is a local reasoning experiment. These do not establish the scope of Haytham\'s model-training experience.':'His documented tools are relevant, but that is not proof he completed the specific work you asked about.')+'\n\n'+r.text+'\n\nWould you like to ask Haytham about that specific experience?';state.escalation={kind:'question',question:n.raw};if(!state.questionFlow){state.pending={kind:'offer',previous:state.pending?.kind==='offer'?state.pending.previous:state.pending};state.clarify=null;}r.chips=['Ask Haytham','Plan a project'];
         }
         if(n.negated)r.text='I cannot infer a lack of capability from missing evidence.\n\n'+r.text;
         return r;}
       case 'project':{const r=projectReply(n.id,n.part);if(n.select)r.actions=[{type:'rank',ids:[n.id],label:projects.find(x=>x.id===n.id).n}];return r;}
       case 'compare':return reply(n.ids.map(id=>projects.find(p=>p.id===id).n+'\n'+DB.PROJECT_DETAIL[id][0]).join('\n\n')+'\n\nThese descriptions support a comparison of focus, not a measured ranking of quality.',['Projects','Capabilities'],[],'comparison');
       case 'select-projects':{const matches=projectMatches(n.query).slice(0,4);if(!matches.length)return reply('I do not have a documented project match for that subject. What skill or type of work are you looking for?',['Projects','Capabilities']);matches.forEach(x=>proof.push({source:'PROJ:'+x.p.id}));return reply('Relevant visual examples: '+matches.map(x=>x.p.n).join(', ')+'. The project selection is a sample, not the full scope of Haytham\'s capabilities.',matches.map(x=>x.p.n),[{type:'rank',ids:matches.map(x=>x.p.id),label:'Relevant work'}],'projects');}
+      case 'engagement':return startEngagement(n);
+      case 'engagement-answer':return engagementAnswer(n);
+      case 'semantic-project':{const r=startPlan('Your project');if(state.task)state.task.initial=n.raw;return r;}
+      case 'semantic-overview':{const r=execute(op('properties',{records:n.records}));r.text='Here is the information documented in the portfolio. It may not establish every specific detail of your question.\n\n'+r.text;return r;}
       case 'start-plan':return startPlan(n.target);
       case 'start-hiring':return startHiring(n.raw);
       case 'assess-requirements':return assessRequirements(n.raw);
       case 'update-task':{const k={goal:'goal',audience:'context',budget:'limits',timeline:'limits',constraints:'limits'}[n.field];state.task[k]=(k==='limits'?pretty(n.field)+': ':'')+n.value;return reply('Updated '+n.field+'.\n'+planText(state.task),['Show plan','Prepare message'],[],'plan');}
       case 'capture':return capture(n);
       case 'offer-contact':return offerContact(n.purpose);
-      case 'start-contact':return beginContact(state.task&&!state.task.paused?planText(state.task):state.hiring||'',state.hiring?'hiring':'contact');
+      case 'communicate':return communicate(n);
+      case 'start-contact':return beginContact(state.engagement?engagementText():state.task&&!state.task.paused?planText(state.task):state.hiring||'',state.engagement?(state.engagement.kind==='hire'?'hiring':'collaboration'):state.hiring?'hiring':'contact');
       case 'contact-help':return reply('Enter your name, reply email and message in the contact form. Review them, tick consent yourself, and press Send message. I can help prepare the draft.',['Prepare message']);
       case 'accept-offer':{
         const e=state.escalation;
         if(!n.accept){state.pending=state.pending?.previous||null;state.escalation=null;return reply('No problem. Nothing has been sent.',neutral);}
-        const questionText=e?.question||state.clarify?.raw;return beginContact(questionText||'',questionText?'question':e?.purpose||'contact');}
+        const questionText=e?.question||state.clarify?.raw;return beginContact(questionText||e?.body||'',questionText?'question':e?.purpose||'contact');}
       case 'confirm-draft':if(n.accept)return beginContact(planText(state.task),'project');state.pending=null;if(state.task)state.task.paused=true;return reply('The plan is retained. Nothing has been sent.',['Show plan','Resume planning']);
       case 'manual-send':return reply('I do not submit forms or tick consent automatically. Review the draft, then use Send message yourself.',['Review draft'],state.draft?[{type:'draft'}]:[{type:'navigate',value:'contact'}]);
       case 'review-draft':if(state.draft)return reply('Here is your draft. Your manual form edits stay intact. Nothing has been sent.',[],[{type:'draft'}],'draft');if(state.questionFlow)return promptContact();return beginContact(state.task?planText(state.task):'');
@@ -1836,15 +2293,54 @@ function createSyncKernel(DB, environment = {}) {
         const c=state.pending?.subject&&relation?op('query',{subject:state.pending.subject,relation}):compile(choice,{noContext:true});if(c.op==='unknown'){return unknownReply(n.raw);}if(c.op==='accept-offer')return execute(c);state.pending=null;state.clarify=null;return execute(c);}
       case 'unknown':return unknownReply(n.raw,n.subject);
       case 'action':return reply(({navigate:'Here you go.',theme:'Theme updated.',map:'Explore the connections between capabilities and selected work.'})[n.action.type]||'Done.',[],[n.action]);
-      case 'inspect':return reply('SYNC V16.1 compiles supported language into structured operations, evaluates them against existing facts or local calculators, and validates page actions. It uses no LLM or neural classifier in this build. The execution trace below shows the last request; it is a program trace, not a claim of human thought.',['Capabilities','Plan a project'],[],'inspect');
+      case 'inspect':return reply('SYNC uses a compact locally trained goal classifier, grammatical interpretation and indexed evidence recovery alongside the bounded symbolic kernel. It is not a pretrained or generative language model. The execution trace below shows the last request; it is a program trace, not a claim of human thought.',['Capabilities','Plan a project'],[],'inspect');
       case 'learn':{
-        const compiled=compile(n.meaning,{noContext:true,alias:true});if(!['fact','identity','capabilities','joke','query','clock'].includes(compiled.op))return reply('I can remember a short informational topic alias for this visit, but not an alias that authorizes actions or contact details.');
+        const compiled=compile(n.meaning,{noContext:true,alias:true});if(!['fact','properties','reasons','identity','capabilities','joke','query','clock'].includes(compiled.op))return reply('I can remember a short informational topic alias for this visit, but not an alias that authorizes actions or contact details.');
         if(Object.keys(state.aliases).length>=20)return reply('The temporary alias limit is 20. Reset clears them.');state.aliases[key(n.alias)]=n.meaning;return reply('For this visit, I will treat "'+n.alias+'" as "'+n.meaning+'".');}
+      case 'role-fit':{
+        const r=startHiring(n.raw);
+        if(!state.questionFlow&&!mentions(n.raw).some(x=>x.id.startsWith('tool:'))&&!Object.keys(DB.UNK).some(x=>phrase(n.raw,x)))r.text='I can help assess Haytham’s fit using his documented experience. What role are you hiring for, and which skills or responsibilities are essential?';
+        return r;
+      }
+      case 'partial-properties':{
+        const r=execute(op('properties',{records:n.records}));
+        r.text+='\n\nI have information for the topics above. I do not have a documented answer for '+n.missing.join(', ')+'.';
+        if(!state.questionFlow&&!state.pending){state.escalation={kind:'question',question:n.missing.join('; ')+' (about Haytham)'};state.pending={kind:'offer',previous:null};r.text+=' Would you like to ask Haytham about that part?';r.chips=['Ask Haytham','No thanks'];}
+        return r;
+      }
+      case 'composition':{
+        const texts=[],missing=[],actions=[];let chips=[],topic=null,substantive=false;
+        const oldPending=state.pending,oldEscalation=state.escalation;
+        for(const item of n.items){
+          const child=item.node;
+          if(child.op==='decline-action'&&n.style==='independent'){texts.push('Understood. No action was taken for that part.');continue;}
+          if(child.op==='unknown'||child.op==='choose'&&!state.pending?.options?.some(x=>key(x)===key(item.raw))&&!/^(?:the )?(?:first|second|third|1|2|3)(?: one| option)?$/.test(normalize(item.raw))||n.style==='independent'&&!canRead(child)){missing.push(item.raw);continue;}
+          const r=execute(child);if(child.op==='social'&&child.kind==='greet'&&n.items.length>1)texts.push('Hi'+(state.facts.name?', '+state.facts.name:'')+'!');else if(r.text)texts.push(r.text);
+          if(child.op!=='social'){substantive=true;topic=r.topic||topic;chips=r.chips||[];actions.push(...(r.actions||[]));}else if(!substantive)chips=r.chips||[];
+        }
+        if(missing.length){
+          const unresolved=[];
+          for(const raw of missing){
+            const recovered=recoverEvidence(raw);
+            if(recovered.lines.length){texts.push(...recovered.lines);texts.push('That does not establish the specific detail in “'+raw+'”.');chips=unique(chips.concat(recovered.topics));}
+            else if(recoveryAssistant(raw)){texts.push('I can help with portfolio questions, calculations, planning and contact drafts here. I cannot perform tasks outside this page.');}
+            else unresolved.push(raw);
+          }
+          if(unresolved.length){
+            texts.push('I don’t have an answer for this part: “'+unresolved.join('; ')+'”.');
+            if(!state.questionFlow&&(!state.pending||state.pending===oldPending&&state.escalation===oldEscalation&&state.pending.kind==='offer')&&unresolved.every(x=>question(normalize(x)))){
+              recoveryOffer(unresolved);texts.push('Would you like me to prepare that question for Haytham?');chips=['Ask Haytham','No thanks'];
+            }else if(!chips.length)chips=neutral;
+          }
+        }
+        const r=reply(texts.join('\n\n'),chips,actions,topic||'social');if(!substantive)r.preserve=true;return r;
+      }
       case 'sequence':{
-        const pure=new Set(['calculate','math-error','clock','fact','query','verify','capability-proof','capabilities','project','count','city-jobs','job-duration','conversion','conversion-missing','identity','software-age','weather','social','unknown']);
+        const pure=new Set(['reasons','properties','explain-answer','calculate','math-error','clock','fact','query','verify','capability-proof','capabilities','project','count','city-jobs','job-duration','conversion','conversion-missing','identity','software-age','weather','social','persona','unknown','communicate']);
         const parts=[],unknown=[];let chips=[];
-        for(const item of n.items){if(!pure.has(item.node.op)||['contact','price','avail'].includes(item.node.id)){unknown.push(item.raw);continue;}if(item.node.op==='unknown'){unknown.push(item.raw);continue;}const r=execute(item.node);parts.push(r.text);chips=chips.concat(r.chips||[]);}
-        if(unknown.length){state.escalation={kind:'question',question:unknown.join('\n')};state.pending={kind:'offer',previous:state.pending};parts.push('I could not resolve this part confidently: "'+unknown.join('; ')+'". Would you like to ask Haytham instead?');chips=['Ask Haytham','No thanks'];}
+        for(const item of n.items){if(!pure.has(item.node.op)||['contact','price','avail'].includes(item.node.id)||item.node.op==='communicate'&&item.node.mode!=='details'){unknown.push(item.raw);continue;}if(item.node.op==='unknown'){unknown.push(item.raw);continue;}const r=execute(item.node);parts.push(r.text);chips=chips.concat(r.chips||[]);}
+        if(unknown.length){const unresolved=[];for(const raw of unknown){const recovered=recoverEvidence(raw);if(recovered.lines.length){parts.push(...recovered.lines,'That does not establish the specific detail in “'+raw+'”.');chips.push(...recovered.topics);}else if(recoveryAssistant(raw))parts.push('I can help with portfolio questions, calculations, planning and contact drafts here.');else unresolved.push(raw);}
+          if(unresolved.length){parts.push('I don’t have an answer for this part: “'+unresolved.join('; ')+'”.');if(!state.questionFlow&&(!state.pending||state.pending.kind==='offer')){recoveryOffer(unresolved);parts.push('Would you like me to prepare that question for Haytham?');chips=['Ask Haytham','No thanks'];}}}
         return reply(parts.join('\n\n'),unique(chips).slice(0,4),[],'compound');}
       case 'control':return control(n.command);
       default:return reply('That operation is not supported. No website action was taken.');
@@ -1866,7 +2362,7 @@ function createSyncKernel(DB, environment = {}) {
     }
     if(command.startsWith('pause')){if(state.task){state.task.paused=true;state.pending=null;return reply('Planning is paused. Your requirements are retained.',['Resume planning','Show plan']);}return reply('No project plan is active.',neutral);}
     if(state.questionFlow){const p=state.questionFlow.previous;state.message=p.message;state.draft=p.draft;state.pending=p.pending;if(state.task)state.task.paused=p.paused;state.questionFlow=null;state.escalation=null;return reply('Contact preparation cancelled. Nothing was sent.',state.task?['Resume planning','Show plan']:neutral);}
-    if(state.pending?.kind==='offer')state.pending=state.pending.previous||null;else state.pending=null;
+    if(state.pending?.kind==='engagement'){state.pending=state.engagement?.previous||null;state.engagement=null;return reply('Professional inquiry cancelled. Nothing has been sent.',neutral);}if(state.pending?.kind==='offer')state.pending=state.pending.previous||null;else state.pending=null;
     state.escalation=null;state.clarify=null;if(state.task)state.task.paused=true;
     return reply('Stopped. Nothing has been sent.',neutral);
   }
@@ -1880,21 +2376,162 @@ function createSyncKernel(DB, environment = {}) {
       ['map','reset'].includes(a.type)||a.type==='draft'&&!!state.draft));
     r.chips=unique(r.chips||[]).slice(0,5);return r;
   }
+  const privateOps=new Set(['capture','remember','confirm-introduction','resolve-reference','engagement-answer','engagement','semantic-project','assess-requirements','start-hiring','role-fit','communicate']);
+  const privateNode=n=>privateOps.has(n.op)||!!n.items?.some(x=>x.node&&privateNode(x.node));
   function traceSafe(node){
+    if(node.op==='composition'||node.op==='sequence')return {op:node.op,items:node.items.map(x=>traceSafe(x.node)),style:node.style};
     // Inspect is opt-in. Avoid copying contact/body/personally supplied values into traces.
-    if(['capture','remember','confirm-introduction','resolve-reference'].includes(node.op))return {op:node.op,workflow:node.workflow,slot:node.slot,fields:Object.keys(node.facts||{}),values:'not included in diagnostic trace'};
+    if(['capture','remember','confirm-introduction','resolve-reference','engagement-answer','engagement','semantic-project'].includes(node.op))return {op:node.op,workflow:node.workflow,slot:node.slot,fields:Object.keys(node.facts||{}),semantic:node.semantic,values:'not included in diagnostic trace'};
     const x={...node};delete x.raw;return x;
   }
+
+  const semanticBlocked=new Set(['persona','scope','help','role-fit','partial-properties','calculate','math-error','clock','weather','identity','social','reasons','reason-gap','reason-target','verify','verify-all','communicate','control','action','manual-send','start-contact','review-draft','accept-offer','confirm-draft','remember','recall','confirm-introduction','learn','inspect','sequence','joke','project','select-projects','compare','count','city-jobs','job-duration','conversion','conversion-missing','contact-help','acknowledge','continue','repeat','explain-answer','explain-step','decline-action','clarify-rate','update-task','capture','resolve-reference','assess-requirements','start-hiring','start-plan','offer-contact']);
+  function interpretAtomic(raw,options={}){
+    const original=String(raw).trim(),t=normalize(original),pending=state.pending;let base=compile(original,options);
+    if(base.op==='choose'&&!options.suggestion&&!pending?.options?.some(x=>key(x)===key(t))&&!/^(?:the )?(?:first|second|third|1|2|3|overview|purpose|yes|no)(?: one| option)?$/.test(t))base=compile(original,{...options,noContext:true});
+    if(!original||original.length>1200||state.questionFlow||pending&&['plan','hire','confirmDraft','confirm-name','reference'].includes(pending.kind))return base;
+    if(base.op==='scope'||base.op==='help'||base.preservePredicate)return base;
+    const frame=parseParticipants(t);
+    // Existing verified actions, calculations, explicit facts and literal inputs keep their semantics.
+    if(pending?.kind==='engagement'){
+      const comm=communicationFrame(t)||t.split(/[,;]\s*/).map(communicationFramePart=>communicationFrame(communicationFramePart)).find(Boolean);
+      if(comm&&!frame.negation)return {...comm,raw:original};
+      if(['control','social','manual-send','action','inspect','review-draft','start-contact','calculate','math-error','clock','weather','identity','reasons','reason-gap','verify','verify-all','project','query','fact','properties'].includes(base.op)&&!['choose','unknown'].includes(base.op)&&!(base.op==='fact'&&pending.slot==='kind'))return base;
+      if(!question(t)||yes(t)||no(t))return op('engagement-answer',{raw:original,slot:pending.slot});
+    }
+    // Explicit choice references must be resolved by their active choice set.
+    if(base.op==='choose'&&(/^(?:the )?(?:first|second|third|1|2|3)(?: one| option)?$/.test(t)||pending?.options?.some(x=>key(x)===key(t))))return base;
+    if(options.suggestion||base.op==='query'&&['owner','name','job','role','employer','company','age','location','skills','languages'].includes(base.relation)||frame.negation||frame.inquiry&&/^why\b/.test(t))return base;
+    // Direct role proof is stronger than a statistical hypothesis, but never overrides verified skills or user controls.
+    const structural=engagementFrame(t);
+    if(structural&&['unknown','choose','capability-proof','capabilities','fact','query','verify'].includes(base.op))return op('engagement',{kind:structural.goal,raw:original,semantic:structural});
+    if(semanticBlocked.has(base.op))return base;
+    const h=Comprehension.parse(t);
+    if(!h.accepted)return base;
+    const sem={goal:h.goal,act:h.act,confidence:+h.confidence.toFixed(3),margin:+h.margin.toFixed(3),participants:{owner:frame.owner,visitor:frame.visitor,site:frame.site},source:'learned proposal + role/evidence gate'};
+    const thin=['unknown','choose','capability-proof','capabilities','query','help'].includes(base.op);
+    if(!thin)return base;
+    const owner=frame.owner||/\b(?:creator|individual|person|guy|man)\b/.test(t)&&frame.site;
+    if(['hire','collaborate'].includes(h.goal)&&!/(?:\bphone\b|\btelephone\b|\bcall\b|\bring\b)/.test(t)&&frame.visitor&&!frame.inquiry&&(owner||h.goal==='hire'&&/\b(?:team|company|staff|organization|role|position|employee)\b/.test(t))){
+      return op('engagement',{kind:h.goal,raw:original,semantic:sem});
+    }
+    if(h.goal==='callback'&&owner&&frame.visitor&&!frame.inquiry&&(frame.modal||frame.desire||/^please\b/.test(t))&&!/\b(?:call|phone|ring|telephone) (?:me|us) (?:a|an|the)\b/.test(t)&&(/\b(?:call|phone|ring|telephone|rang) (?:me|us)\b/.test(t)||/\b(?:call|ring) (?:from|back)\b/.test(t)||/\b(?:my|our) (?:phone )?call\b/.test(t)||/\b(?:give|gave) (?:me|us) a (?:call|ring)\b/.test(t)))return op('communicate',{actor:'owner',recipient:'visitor',channel:'phone',mode:'request',raw:original,semantic:sem});
+    if(h.goal==='contact'&&owner)return op('offer-contact',{purpose:'contact',semantic:sem});
+    if(h.goal==='project'&&frame.visitor&&!owner&&!frame.inquiry&&!state.task&&!state.draft)return op('semantic-project',{raw:original,semantic:sem});
+    if(h.goal==='site'&&(frame.site||/\bthis\b/.test(t)&&/\b(?:online|internet|browsing|viewing)\b/.test(t)))return op('query',{subject:'site',relation:'overview',semantic:sem});
+    if(h.goal==='profile'&&owner)return op('fact',{id:'who',semantic:sem});
+    if(h.goal==='credentials'&&owner)return op('semantic-overview',{records:['edu','certs'],semantic:sem});
+    if(h.goal==='skills'&&owner&&!mentions(t).some(x=>x.id.startsWith('tool:')))return op('semantic-overview',{records:['skills'],semantic:sem});
+    if(h.goal==='thanks'&&!question(t)&&!/[?;]/.test(original))return op('social',{kind:'thanks',semantic:sem});
+    return base;
+  }
+  // Partition only at linguistically supported boundaries. Preserve raw substrings:
+  // contact details, arithmetic, quoted text and literal workflow values are not rewritten.
+  const informationOps=new Set(['persona','scope','help','reasons','properties','partial-properties','explain-answer','calculate','math-error','clock','fact','query','verify','verify-all','capability-proof','capabilities','project','count','city-jobs','job-duration','conversion','conversion-missing','identity','software-age','weather','social','communicate','semantic-overview','joke','unknown']);
+  const literalOps=new Set(['capture','remember','confirm-introduction','learn','update-task','resolve-reference','engagement-answer','assess-requirements','confirm-name','confirm-draft','accept-offer']);
+  function canRead(n){return informationOps.has(n.op)&&!['contact','price','avail','tour'].includes(n.id)&&!(n.op==='communicate'&&n.mode!=='details')&&!(n.op==='project'&&n.select);}
+  function directQuestion(text){
+    const w=normalize(text).split(' '),aux=/^(?:is|are|was|were|can|could|would|will|should|do|does|did|has|have|may|might)$/;
+    if(aux.test(w[0]))return w.length>=3;
+    if(!/^(?:what|who|whose|where|when|why|how|which)$/.test(w[0]))return false;
+    if(aux.test(w[1]))return true;
+    const i=w.findIndex((x,n)=>n>0&&n<6&&aux.test(x));
+    return i>1&&!w.slice(1,i).some(x=>/^(?:i|we|you|he|she|they|it|haytham|sync)$/.test(x))&&w.length>i+1;
+  }
+  function courtesyPrefix(raw){
+    const words=[...raw.matchAll(/\S+/g)].slice(0,8);let best=null;
+    for(let i=0;i<words.length-1;i++){
+      const end=words[i].index+words[i][0].length;
+      const head=raw.slice(0,end).replace(/[,;.!?]+$/,'');const kind=social(normalize(head));
+      if(!kind)continue;
+      const tail=raw.slice(end).replace(/^[\s,;.!?]+/,'').replace(/^(?:and|also|but|then)\s+/i,'');
+      if(!tail||/^["']/.test(tail))continue;
+      // A greeting opens a turn. Other courtesies require an independent clause;
+      // "great project", "thanks for your help" and "good design" stay intact.
+      if(kind!=='greet'&&!directQuestion(tail)&&!/[,;.!?]$/.test(words[i][0])&&!/^(?:and|also|but|then)\b/i.test(raw.slice(end).trim()))continue;
+      if(kind!=='greet'&&kind!=='mood'&&kind!=='thanks'&&kind!=='praise'&&kind!=='feeling'&&kind!=='feeling-low')continue;
+      best={head,tail,kind};if(directQuestion(tail))break;
+    }
+    return best;
+  }
+  function independentParts(raw){
+    // Do not split quotes, email addresses, URLs, lists of objects, decimals or
+    // a subordinate question introduced by "to know / explain / see".
+    if(/["\u201c\u201d]|https?:\/\/|\S@\S/.test(raw))return [raw];
+    const re=/(?:[?!;]\s*|[.,]\s+|\s+(?:and also|and|also|but)\s+)(?=(?:what|who|whose|where|when|why|how|which|is|are|does|do|did|can|could|would|should|calculate|compute)\b)/gi;
+    const parts=[];let start=0;
+    for(const m of raw.matchAll(re)){const left=raw.slice(start,m.index).trim();if(!left)continue;parts.push(left);start=m.index+m[0].length;if(parts.length>=4)return [raw];}
+    if(!parts.length)return [raw];parts.push(raw.slice(start).trim());return parts.filter(Boolean);
+  }
+  function interpret(raw,options={}){
+    const original=String(raw).trim();const base=interpretAtomic(original,options);
+    if(options.suggestion||options.single||!original||original.length>1200||base.op==='learn'||base.op==='limit')return base;
+    if(/["\u201c\u201d]|https?:\/\/|\S@\S/.test(original))return base;
+    let rest=original,items=[];
+    for(let i=0;i<3;i++){const c=courtesyPrefix(rest);if(!c)break;items.push({raw:c.head,node:op('social',{kind:c.kind})});rest=c.tail;}
+    const segments=independentParts(rest);
+    if(base.op==='social'&&(!items.length||!directQuestion(rest)))return base;
+    if(!items.length&&segments.length<2)return base;
+    const tail=segments.map(text=>{let node=interpretAtomic(text,{...options,single:true,noContext:segments.length>1});
+      if(node.op==='semantic-overview'&&(/\b(?:prefer|favourite|favorite)\b/.test(normalize(text))||node.records?.includes('skills')&&/\b(?:about|with|in|like)\b/.test(normalize(text))&&!capMatches(text).length&&!mentions(text).some(x=>x.id.startsWith('tool:'))))node=op('unknown',{raw:text});
+      return {raw:text,node};});
+    // A message body/name/plan answer is literal data. Only an entirely social turn
+    // may interrupt it through this pass; never extract commands from a draft.
+    const busyLiteral=state.questionFlow||state.pending&&['plan','hire','confirm-name','confirmDraft','reference'].includes(state.pending.kind);
+    const assistantScope=items.length&&tail.length===1&&tail[0].node.op==='scope'&&tail[0].node.subject==='assistant'&&!items.some(x=>/\bhaytham\b/i.test(x.raw));
+    if(state.questionFlow&&items.some(x=>/\bhaytham\b/i.test(x.raw)))return base;
+    if((busyLiteral||literalOps.has(base.op))&&!tail.every(x=>x.node.op==='social')&&!assistantScope){
+      if(state.questionFlow||literalOps.has(base.op)||segments.length>1)return base;
+      if(!items.length||!canRead(tail[0].node)||tail[0].node.op==='unknown')return base;
+    }
+    // Do not split a full literal or structured calculation simply because it has
+    // punctuation. For multiple substantive clauses, execute only informational ops.
+    if(!items.length&&base.op!=='sequence'&&!['unknown','choose','capabilities','capability-proof','fact','query','verify','properties','partial-properties','social','scope','help','math-error'].includes(base.op))return base;
+    if(segments.length>1&&!tail.some(x=>canRead(x.node)&&x.node.op!=='unknown'))return base;
+    items.push(...tail);
+    return op('composition',{items,style:segments.length===1?'courtesy':'independent'});
+  }
+  function startEngagement(n){
+    if(state.questionFlow)return promptContact();
+    const previous=state.pending?.kind==='offer'?state.pending.previous:state.pending;
+    state.engagement={kind:n.kind,initial:n.raw,details:[],previous:previous?.kind==='engagement'?previous.previous:previous};
+    state.escalation=null;state.clarify=null;
+    if(n.kind==='hire'){
+      state.pending={kind:'engagement',slot:'details'};
+      return reply('Great — what role or responsibilities would you like Haytham to take on, and what does your team do?',['Prepare message','Cancel'],[],'engagement');
+    }
+    state.pending={kind:'engagement',slot:'kind'};
+    return reply('Great! Are you looking to bring Haytham onto your team, collaborate on a specific project, or both?',['Join our team','Collaborate on a project','Both','Cancel'],[],'engagement');
+  }
+  function engagementText(){const e=state.engagement;if(!e)return '';return ['Professional opportunity: '+(e.kind==='hire'?'Employment':e.kind==='both'?'Employment and project collaboration':'Collaboration'),'Initial request: '+e.initial,...e.details.map((x,i)=>'Detail '+(i+1)+': '+x)].join('\n');}
+  function engagementAnswer(n){
+    const e=state.engagement;if(!e)return reply('What opportunity do you have in mind?');
+    if(no(normalize(n.raw))){state.pending=e.previous||null;state.engagement=null;return reply('No problem. Nothing has been sent.',neutral);}
+    if(n.slot==='kind'){
+      const t=normalize(n.raw);e.kind=/\bboth\b/.test(t)?'both':/\b(?:team|hire|employment|job|role|full time)\b/.test(t)?'hire':/\b(?:project|collaborat\w*|partnership)\b/.test(t)?'collaborate':e.kind;
+      if(!/^(?:both|join our team|collaborate on a project|yes|no)$/.test(t))e.details.push(n.raw);
+      state.pending={kind:'engagement',slot:'details'};
+      return reply('Tell me a little about your business or project. What would you like Haytham to help with?',['Prepare message','Cancel'],[],'engagement');
+    }
+    e.details.push(n.raw);if(e.details.length<2){state.pending={kind:'engagement',slot:'details'};const relevant=capMatches(n.raw).slice(0,2).map(x=>x.c.name);return reply((relevant.length?'Relevant documented capabilities include '+relevant.join(' and ')+'. ':'Thanks, I have noted that. ')+'What outcome or responsibilities do you have in mind?',['Prepare message','Cancel'],[],'engagement');}
+    const r=offerContact(e.kind==='hire'?'hiring':'collaboration');state.escalation.body=engagementText();r.text='I can prepare an inquiry with the details you shared. Would you like to review a draft for Haytham?';return r;
+  }
+
   function ask(raw,suggestion=false){
     const begin=tick();proof=[];
-    const node=compile(raw,{suggestion});
+    const node=interpret(raw,{suggestion});
     const previousTrace=state.trace;let response;
+    if(state.pending?.kind==='choose'&&!['choose','accept-offer','unknown','social','composition','repeat','control','acknowledge','inspect','explain-step','explain-answer'].includes(node.op)&&question(normalize(raw))){state.pending=null;state.clarify=null;}
     try{response=validate(execute(node));}catch(e){response=reply('I could not complete that request. Your form has not been submitted.',['Help','Prepare message']);response.error=e.message;}
-    const privateValue=['capture','remember','confirm-introduction'].includes(node.op);
-    const tr={version:16.1,normalized:privateValue?'[visitor details omitted]':normalize(raw),tokens:privateValue?[]:tokens(normalize(raw)),operation:traceSafe(node),evidence:proof.slice(),actions:response.actions,elapsedMs:Number((tick()-begin).toFixed(3)),scope:'bounded symbolic interpretation; no neural inference'};
+    const privateValue=privateNode(node)||emailRe.test(String(raw));
+    const tr={version:17,normalized:privateValue?'[visitor details omitted]':normalize(raw),tokens:privateValue?[]:tokens(normalize(raw)),operation:traceSafe(node),evidence:proof.slice(),actions:response.actions,elapsedMs:Number((tick()-begin).toFixed(3)),scope:'local goal hypotheses + compositional interpretation + indexed evidence recovery'};
     state.trace=node.op==='inspect'&&previousTrace?previousTrace:tr;
     response.trace=state.trace;
     if(node.op==='inspect')response.inspect=true;
+    const explanationOps=['fact','properties','partial-properties','reasons','query','verify','verify-all','capabilities','capability-proof','project','calculate','conversion','weather','clock','city-jobs','job-duration','count'];
+    const explainable=node.op==='composition'?node.items.filter(x=>explanationOps.includes(x.node.op)):[];
+    const explained=explainable.length===1?explainable[0].node:node;
+    if(explanationOps.includes(explained.op)&&!response.error){state.explanation={operation:traceSafe(explained),evidence:proof.slice()};}
     state.last=response;
     if(response.topic&&!response.preserve){state.topic=response.topic;if(!['draft','plan','contact','clarification','reference'].includes(response.topic))state.contentTopic=response.topic;}
     state.turns.push({raw:privateValue?'[visitor details]':String(raw).slice(0,400),operation:node.op});if(state.turns.length>30)state.turns.shift();
@@ -1922,8 +2559,8 @@ function createSyncKernel(DB, environment = {}) {
   if(environment.onSent)environment.onSent(()=>{owned.clear();state=initial();});
   else if(typeof addEventListener==='function')addEventListener('sync:sent',()=>{owned.clear();state=initial();if($('sync-draft-banner'))$('sync-draft-banner').hidden=true;});
   return {ask,enterMode,openProject,openCapability,applyDraft,reset,pause,projects,B,state:()=>state,
-    inspect:raw=>({normalized:normalize(raw),tokens:tokens(normalize(raw)),operation:traceSafe(compile(raw)),graph:{nodes:labels.size,edges:graph.length}}),
-    stats:()=>({version:16.1,knowledgeRecords:DB.D.length,projects:projects.length,capabilities:caps.length,graphNodes:labels.size,graphEdges:graph.length,neuralModels:0})};
+    inspect:raw=>({normalized:normalize(raw),tokens:tokens(normalize(raw)),operation:traceSafe(interpret(raw)),graph:{nodes:labels.size,edges:graph.length}}),
+    stats:()=>({version:17,knowledgeRecords:DB.D.length,projects:projects.length,capabilities:caps.length,graphNodes:labels.size,graphEdges:graph.length,neuralModels:1})};
 }
 
 const DB={"EMAIL":"Haytham.asaya@gmail.com","LI":"https://www.linkedin.com/in/haytham-a-1bab6b4b","D":[{"id":"hi","label":"Say hi","keys":["hi","hello","hey","hej","hallo","yo","howdy","greetings","sup","good morning","good evening","good afternoon","\u0645\u0631\u062d\u0628\u0627","\u0627\u0644\u0633\u0644\u0627\u0645","salam","marhaba"],"answers":["Hey there! \ud83d\udc4b I'm Haytham's assistant. Ask me about his work, projects, skills or availability, or tap a topic below.","Hello! \u2726 Curious about Haytham? I know his career, projects, tools and even his hobbies. Where shall we start?","Hej hej! \ud83d\udc4b (Yes, he speaks Swedish, too.) What would you like to know about Haytham?"],"next":["who","avail","projects"]},{"id":"who","label":"Who is Haytham?","keys":["who is haytham","who is he","haytham","asaya","tell me about him","about him","about haytham","introduce","profile","bio","summary","overview","who"],"answers":["**Haytham Asaya** is a designer, developer and digital strategist in Nacka, Stockholm, with 15+ years across web development, e-commerce, analytics and digital growth. He works across tech, UX and marketing, so ideas get designed *and* shipped."],"next":["now","projects","style"],"more":"He holds a Bachelor's in Management Information Systems, is fluent in Swedish, English and Arabic, and is exploring AI right now."},{"id":"now","label":"What does he do now?","keys":["now","current","currently","present","today","job","role","position","occupation","employer","what does he do","what does haytham do","what do you do","haytham do","doing","digital lead","marketing lead","sweden green house","current company","current employer"],"answers":["Since 2018 he's been a **Web & Digital Marketing Lead** at **Sweden Green House** in Stockholm: web development, UX, SEO, content, user testing, analytics and cross-team coordination, all pointed at business goals."],"next":["results","skills","career"],"more":"The CV credits that work with **+35% online engagement** and **+40% site-performance metrics**."},{"id":"career","label":"Career journey","keys":["career","journey","history","background","experience","work history","resume","timeline","worked","companies","previous","past jobs","cv story"],"answers":["A quick tour: **Web & Digital Marketing Lead** at **Sweden Green House** (2018\u2013now) \u00b7 co-founder of **Zeta Redovisning** (2023\u201324) \u00b7 Assistant Art Director at **Bisnode** (2017\u201318) \u00b7 co-founder of **Skylt Reklam** (2015\u201317) \u00b7 Graphic Designer in Jeddah (2014\u201315) \u00b7 Office Manager at Albaseqat (2013\u201314) \u00b7 CEO Executive Assistant & IT Manager at **Alamina Co** (2008\u201312)."],"next":["cofounder","results","story"],"more":"Fifteen-plus years that mix design, development, marketing and running things, which is why he sees projects end to end."},{"id":"cofounder","label":"Co-founder experience","keys":["cofounder","co-founder","founder","startup","entrepreneur","own company","own business","zeta","skylt","redovisning","reklam","founded","business owner"],"answers":["He's co-founded twice: **Skylt Reklam** in Ronneby (2015\u201317) and **Zeta Redovisning** in Stockholm (2023\u201324). So he understands budgets, clients and deadlines from the owner's side too."],"next":["career","style","why"]},{"id":"results","label":"Results & achievements","keys":["results","achievements","achievement","accomplishments","impact","numbers","metrics","proud","success","stats","kpi","case study","roi","performance","delivered"],"answers":["Highlights: **+35% online engagement**, **+40% site-performance metrics**, and **+40% onboarding & engagement** on the Matchin social planner. His own words: he's a bit of a hitman. He gets things done and never after the deadline. \ud83d\ude04","Numbers first: **+35%** engagement, **+40%** site performance, **+40%** onboarding lift on Matchin. And a perfect record on deadlines, by his account. \ud83c\udfaf"],"next":["p_match","deadline","projects"]},{"id":"skills","label":"Skills & tools","keys":["skills","skill","stack","tech stack","technologies","technology","expertise","good at","capable","tools","tool","software","html","css","javascript","js","php","git","wordpress","shopify","figma","adobe","ga4","analytics","google ads","meta","seo","clarity","a/b","ab testing","microsoft"],"answers":["**Build:** HTML, CSS, JavaScript, PHP, Git, WordPress, Shopify.\n**Design:** UI/UX, responsive design, Figma & Adobe.\n**Grow:** GA4, Google Ads, Meta Business Suite, Bing Webmaster Tools, Clarity, A/B testing, SEO.\n**Work:** Microsoft 365, agile project management."],"next":["learn","certs","projects"],"more":"And if a tool isn't on the list, see the \"fast learner\" topic. \ud83d\ude09"},{"id":"learn","label":"Learns new tools fast?","keys":["learn","learning","fast learner","new tool","unfamiliar","dont know","don't know","quickly","adapt","upskill","new technology","new tech","stuck"],"answers":["Haytham loves all tools and learns fast. His motto is basically \"no tool can stop me\". The tools on his CV were mastered over the years, and the next ones are just a matter of time."],"next":["skills","ai","deadline"]},{"id":"ai","label":"AI & chatbots","keys":["ai","artificial","llm","gpt","machine learning","nlp","prompt","prompts","chatbot","bot project"],"answers":["Haytham is exploring applied AI and intelligent interfaces. Mars Bot is a documented NLP prototype; SYNC on this page demonstrates a compact trained intent classifier, symbolic reasoning, session memory and controlled page actions. These examples show experimentation, not a claim of general AI expertise."],"next":["p_mars","skills","projects"]},{"id":"edu","label":"Education","keys":["education","study","studied","degree","university","college","school","bachelor","graduate","diploma","academic","mis","management information"],"answers":["Haytham holds a **Bachelor's in Management Information Systems** from Prince Sultan College, Jeddah (2011), a mix of business and tech that shows in how he works."],"next":["certs","career","skills"]},{"id":"certs","label":"Certifications","keys":["certification","certifications","certificate","certified","certs","google analytics","agile","scrum","course","courses","training"],"answers":["**Google Analytics** (2022) and **Agile Project Management** (2020). Handy for data-driven decisions and keeping projects moving."],"next":["skills","education","results"]},{"id":"langs","label":"Languages","keys":["language","languages","speak","swedish","english","arabic","svenska","fluent","bilingual","multilingual","translate","arabiska"],"answers":["Fluent in **Swedish, English and Arabic**. Projects, clients and coffee chats work in any of the three. \ud83c\udf0d"],"next":["loc","contact","who"]},{"id":"loc","label":"Where is he based?","keys":["where","location","based","live","lives","city","nacka","stockholm","sweden","country","timezone","time zone","remote","hybrid","onsite","on-site","relocate","relocation","office"],"answers":["He lives in **Nacka, Stockholm**. Remote, hybrid or on-site? Best to discuss the details with him directly. He's flexible."],"next":["avail","story","contact"]},{"id":"story","label":"How he ended up in Sweden","keys":["story","jeddah","saudi","moved","move","why sweden","came to sweden","how did he","origin","from","relative","love","girl","girlfriend","stuck"],"answers":["Plot twist: he came to Sweden to visit a relative, fell for the relaxing vibe, and then \"got stuck\" after falling in love with a girl. Jeddah to Stockholm via romance. \ud83d\udc9a","Before Stockholm he spent years in Jeddah (Alamina, Albaseqat, Boarding Printing Solutions). A family visit to Sweden, a love of the calm lifestyle, and one special person later, he stayed."],"next":["career","hobbies","langs"]},{"id":"avail","label":"Is he available?","keys":["available","availability","hire","hiring","open to","job offer","opportunity","opportunities","freelance","full time","full-time","part time","contract","consulting","consultant","collaborate","collaboration","work with","work together","join","recruit","recruiter","start date","looking for","need a developer","need a designer","vacancy"],"answers":["Short answer: **yes**. He's open to pretty much anything: full-time roles, freelance projects, collaborations. Tell him what you have in mind and he'll get back to you.","He's open to opportunities right now and says \"literally anything\" is on the table. The fastest path: drop him a note with your idea."],"next":["msg","price","projects"]},{"id":"price","label":"Rates & pricing","keys":["price","pricing","rate","rates","cost","costs","quote","budget","salary","hourly","how much","fee","fees","expensive","cheap","charge","estimate","proposal"],"answers":["Pricing depends on the role and the project, so there's no one-size number. Share a bit of context through the contact form and he'll respond with something concrete."],"next":["msg","avail","services"]},{"id":"contact","label":"Contact him","keys":["contact","email address","email","mail","reach","phone","call","message","talk to","get in touch","linkedin","connect","dm","whatsapp","write to","meeting","book","schedule"],"answers":["Easiest: the **contact form** at the bottom of the page, or email **Haytham.asaya@gmail.com**. You can also connect on [LinkedIn](https://www.linkedin.com/in/haytham-a-1bab6b4b). I can pre-fill the form with your question if you like!"],"next":["msg","cv","avail"]},{"id":"cv","label":"Download CV","keys":["cv","resume","r\u00e9sum\u00e9","download","pdf","curriculum","vitae"],"answers":["Here you go: [Download Haytham's CV (PDF)](ASAYA.pdf), Swedish and English versions inside."],"next":["career","skills","contact"]},{"id":"services","label":"What can he build for me?","keys":["services","service","offer","build","create","make","develop","website","web app","webapp","web application","landing page","ecommerce","e-commerce","shop","store","design","designer","logo","branding","identity","graphic","poster","ui","ux","interface","app","prototype","redesign","what can he do","help me"],"answers":["Three big buckets: **Web applications** (modern, responsive), **Graphic design** (striking visuals for digital and social) and **UI/UX** (intuitive interfaces, precise craft). Add e-commerce, analytics and SEO from his growth side, and you get an idea all the way from sketch to launch."],"next":["projects","results","msg"]},{"id":"projects","label":"See projects","keys":["project","projects","portfolio","work","examples","samples","showcase","case studies","previous work","built","show me","examples of"],"answers":["A taste: **Purrple Sky** (clicker game), **SGH Animation**, **Residens Arkitekt** (identity & UI/UX), **Matchin** (social planner), **The Egg** (storytelling), **Mars Bot** (chatbot), plus magazine, event and campaign design. Name any of them for details, or scroll to *Selected projects*."],"next":["p_purr","p_match","p_sgh"]},{"id":"p_purr","label":"Purrple Sky","keys":["purrple","purple sky","purrple sky","clicker","psky","cat game"],"answers":["**Purrple Sky** is a fast-paced clicker game showing off responsive CSS, clean UI and dynamic JavaScript. [Play it here](https://purrplesky.netlify.app/)."],"next":["game","projects","skills"]},{"id":"p_sgh","label":"SGH Animation","keys":["sgh","swedengreenhouse","greenhouse","lego","animation","animated","assembly"],"answers":["**SGH Animation** for [Swedengreenhouse](https://swedengreenhouse.se/): the greenhouse build process animated so it feels as easy as assembling Lego."],"next":["p_mag","projects","services"]},{"id":"p_res","label":"Residens Arkitekt","keys":["residens","arkitekt","architect","architecture","architecture studio","logo design"],"answers":["**Residens Arkitekt**: visual identity, logo and end-to-end UI/UX for an architecture studio. [See the site](https://residensark.se/)."],"next":["services","projects","p_match"]},{"id":"p_match","label":"Matchin","keys":["matchin","matchi","social planner","planner","onboarding","engagement"],"answers":["**Matchin, Social Planner**: a responsive web app where refined UX flows lifted onboarding and engagement by **40%**. [Matchi](https://www.matchi.se/)."],"next":["results","p_egg","projects"]},{"id":"p_egg","label":"The Egg","keys":["egg","the egg","narrative","storytelling","story-driven"],"answers":["**The Egg** is a narrative-driven web experience that blends animation, UX storytelling and responsive design."],"next":["projects","p_pop","p_mars"]},{"id":"p_mars","label":"Mars Bot","keys":["mars","mars bot"],"answers":["**Mars Bot** is an NLP-powered chatbot prototype that earned high usability scores in user testing. Proof that Haytham's comfortable with conversational UX."],"next":["ai","projects","skills"]},{"id":"p_mag","label":"Skapa Stilen magazine","keys":["magazine","skapa stilen","editorial","print","publication","brochure"],"answers":["**Skapa Stilen** is a product magazine that shows customers how to get the most out of their greenhouses, editorial design with a purpose."],"next":["p_sgh","projects","services"]},{"id":"p_rise","label":"Rise of The Beast","keys":["rise of the beast","beast","event poster","event","venue","concert","rock","swedenrock"],"answers":["**Rise of The Beast** is an event poster that guides visitors to the venue while building excitement before the doors open."],"next":["p_bis","p_covid","projects"]},{"id":"p_bis","label":"Bisnode event identity","keys":["bisnode","business contacts","roll-up","rollup","banner","dnb"],"answers":["For **Bisnode Business Contacts** he built a cohesive event identity across web banner and print roll-up. Bisnode is also where he worked as Assistant Art Director (2017\u201318)."],"next":["career","p_rise","projects"]},{"id":"p_covid","label":"COVID-19 Campaign","keys":["covid","covid-19","corona","campaign","pandemic","ads","social content","abf"],"answers":["The **COVID-19 Campaign** brought together posters, digital ads and social content with clean, on-brand visuals."],"next":["p_rise","services","projects"]},{"id":"p_pop","label":"Pop Elephant","keys":["pop elephant","elephant","pop art","pop-art","colour","color","motion","konstfack"],"answers":["**Pop Elephant** is a pop-art animation exploring bold colour, movement and form from multiple angles."],"next":["p_egg","projects","services"]},{"id":"game","label":"The hidden game","keys":["game","games","easter egg","ribbon","ribbons","star sync","stars","play","hidden","secret","score","eternal","synced","supernova","prism"],"answers":["The moving ribbons under the hero hide a game: **Star Sync**. Tap when a star in the top ribbon lines up above one in the bottom ribbon. Hits speed things up, misses cost you, and if you climb through Spark, Prism, Supernova and Eternal you get \"Synced\". \u2726 Good luck!"],"next":["p_purr","hobbies","fun"]},{"id":"hobbies","label":"Hobbies","keys":["hobby","hobbies","free time","spare time","fun","gaming","gamer","games he plays","walk","walks","walking","outside","interests","weekend","relax","enjoy","like to do"],"answers":["Walks and gaming. \ud83c\udfae\ud83d\udeb6 Relaxing strolls recharge him, and gaming explains the game on this page."],"next":["game","fun","story"]},{"id":"fun","label":"Fun fact","keys":["fun fact","fact","trivia","interesting","surprise","random","something fun","tell me something","secret","personality","funny"],"answers":["Fun fact: he moved to Sweden \"for a visit\" and stayed for love and a very calm lifestyle. He describes himself as a fun guy and a hitman for deadlines. \ud83c\udfaf","Fun fact: he built a clicker game, a chatbot prototype and a hidden ribbon game, so yes, he takes play seriously."],"next":["hobbies","game","story"]},{"id":"style","label":"Working style","keys":["style","working style","how does he work","process","workflow","approach","method","methodology","teamwork","team","collaborate","communication","personality","strengths","strength","different","unique","stand out"],"answers":["Fast, reliable, versatile. He bridges tech, UX and marketing, learns new tools quickly, and is the type of colleague who delivers before the deadline. Coordination across teams is part of his daily job."],"next":["deadline","why","results"]},{"id":"deadline","label":"Deadlines","keys":["deadline","deadlines","on time","late","reliable","reliability","punctual","delivery","deliver","speed","quick","fast","hitman","agile"],"answers":["Haytham's self-description: \"more like a hitman. I get things done and never after my deadlines.\" \ud83c\udfaf Agile project management certification included."],"next":["results","style","why"]},{"id":"why","label":"Why hire him?","keys":["why","why him","why hire","why should we hire","should we hire","should i hire","why should i hire","reason","convince","pitch","worth","best","benefit","advantage","value","should i"],"answers":["Because one person covers design, code and growth. 15+ years of experience, measurable results (+35% engagement, +40% performance), fluency in three languages and a track record of hitting deadlines. Hard to find in a single package."],"next":["results","skills","msg"]},{"id":"bot","label":"About this assistant","keys":["who are you","what are you","are you real","are you human","are you ai","are you a bot","how do you work","how are you built","your name","you built","chatgpt","claude","llm","real person","robot","assistant"],"answers":["I'm Haytham's assistant: a digital sidekick that knows his work inside out. I'm upfront about what I don't know, and I can prepare a message for you to review and send."],"next":["who","projects","msg"]},{"id":"joke","label":"Tell a joke","keys":["joke","jokes","funny","laugh","humor","humour","make me laugh","tell me a joke"],"answers":["Why did the developer go broke? Because he used up all his cache. \ud83d\ude04","A designer, a developer and a marketer walk into a bar. The bar is responsive, SEO-optimised and beautifully kerned. \ud83c\udf78","I'd tell a UDP joke, but you might not get it."],"next":["fun","game","projects"]},{"id":"thanks","label":"Thanks!","keys":["thanks","thank you","thx","tack","cheers","appreciate","awesome","great","cool","nice","perfect","wow","amazing","love it","shukran"],"answers":["Happy to help! \ud83d\udc9a Anything else you want to know about Haytham?","You're welcome! \u2726 Shall I show you the projects or help you message him?"],"next":["projects","msg","game"]},{"id":"bye","label":"Goodbye","keys":["bye","goodbye","see you","later","cya","farewell","hejd\u00e5","hej d\u00e5","ma salama","exit","quit","close"],"answers":["Take care! \ud83d\udc4b If you want Haytham to reach out, the contact form is at the bottom of the page."],"next":["msg"]},{"id":"age","label":"How old is he?","keys":["age","how old","old is he","old are you","birthday","born","birth year","year of birth","when was he born","date of birth","aged","years old"],"answers":[],"next":["career","hobbies","who"]},{"id":"limit","label":"Off-limits topics","keys":["politics","political","religion","religious","god","election","vote","party","israel","war","trump","sex","drugs"],"answers":["That's outside what I do, politics and religion aren't part of Haytham's professional story. Happy to talk work, projects or his love of gaming instead!"],"next":["projects","hobbies","avail"]},{"id":"private","label":"Private details","keys":["married","wife","address","home address","family","kids","children","phone number","salary history","passport","id number"],"answers":["That's in his private corner, so I'll leave it there. For professional topics, I'm an open book. \ud83d\udcd6 Try his career, skills or availability."],"next":["career","skills","contact"]}],"JOBS":[{"co":"Sweden Green House","role":"Web & Digital Marketing Lead","from":2018,"to":null,"city":"Stockholm","k":["sweden green house"],"note":"He led digital marketing (+35% online engagement), improved site performance by 40% through technical optimisation and UX, and ran SEO, content, user testing and cross-team work aligned with business goals."},{"co":"Zeta Redovisning","role":"Co-founder","from":2023,"to":2024,"city":"Stockholm","k":["zeta","redovisning"]},{"co":"Bisnode","role":"Assistant Art Director","from":2017,"to":2018,"k":["bisnode"]},{"co":"Skylt Reklam","role":"Co-founder","from":2015,"to":2017,"city":"Ronneby","k":["skylt","reklam"]},{"co":"Boarding Printing Solutions","role":"Graphic Designer","from":2014,"to":2015,"city":"Jeddah","k":["boarding","printing"]},{"co":"Albaseqat HR & OD Consulting","role":"Office Manager","from":2013,"to":2014,"city":"Jeddah","k":["albaseqat"]},{"co":"Alamina Co","role":"CEO Executive Assistant & IT Dept. Manager","from":2008,"to":2012,"city":"Jeddah","k":["alamina"]}],"PROJ":[{"id":"p_purr","n":"Purrple Sky","tags":"game clicker javascript css responsive fun interactive play web ui entertainment"},{"id":"p_sgh","n":"SGH Animation","tags":"animation video greenhouse process explainer marketing motion product manufacturing"},{"id":"p_res","n":"Residens Arkitekt","tags":"branding identity logo ui ux website web architecture studio business corporate design agency firm"},{"id":"p_match","n":"Matchin","tags":"web app ux onboarding engagement planner social product platform dashboard saas responsive sports booking"},{"id":"p_egg","n":"The Egg","tags":"story storytelling narrative animation experience interactive web creative art"},{"id":"p_mars","n":"Mars Bot","tags":"ai chatbot nlp bot conversational assistant automation support"},{"id":"p_mag","n":"Skapa Stilen","tags":"magazine editorial print layout brochure catalog content customers"},{"id":"p_rise","n":"Rise of The Beast","tags":"event poster print venue promotion music concert flyer festival"},{"id":"p_bis","n":"Bisnode event identity","tags":"event identity banner print rollup corporate b2b conference"},{"id":"p_covid","n":"COVID-19 Campaign","tags":"campaign ads social poster awareness marketing health digital"},{"id":"p_pop","n":"Pop Elephant","tags":"art animation colour color motion illustration pop creative"}],"KNOWN":{"html":"HTML","css":"CSS","javascript":"JavaScript","js":"JavaScript","php":"PHP","git":"Git","wordpress":"WordPress","shopify":"Shopify","figma":"Figma","adobe":"Adobe tools","ux":"UX","ui":"UI","seo":"SEO","ga4":"GA4","google analytics":"Google Analytics","analytics":"Analytics","google ads":"Google Ads","meta business suite":"Meta Business Suite","facebook ads":"Meta Business Suite","a/b testing":"A/B testing","ab testing":"A/B testing","agile":"Agile","scrum":"Agile","responsive":"Responsive design","microsoft 365":"Microsoft 365","office 365":"Microsoft 365","clarity":"Clarity","project management":"Project management","e-commerce":"E-commerce","ecommerce":"E-commerce","web development":"Web development","digital marketing":"Digital marketing","user testing":"User testing","graphic design":"Graphic design","branding":"Branding","content":"Content","arabic":"Arabic","swedish":"Swedish","english":"English","ux design":"UX design","ui design":"UI design","bing webmaster tools":"Bing Webmaster Tools","bing webmaster":"Bing Webmaster Tools","microsoft clarity":"Microsoft Clarity","responsive design":"Responsive design","ui/ux":"UI/UX"},"UNK":{"react":"JavaScript","vue":"JavaScript","angular":"JavaScript","svelte":"JavaScript","node":"JavaScript","node.js":"JavaScript","typescript":"JavaScript","next.js":"JavaScript","jquery":"JavaScript","tailwind":"CSS","bootstrap":"CSS","sass":"CSS","python":"PHP","django":"PHP","laravel":"PHP","java":"PHP","c#":"PHP",".net":"PHP","ruby":"PHP","go":"PHP","rust":"PHP","sql":"PHP","mysql":"PHP","mongodb":"PHP","aws":"Git","docker":"Git","kubernetes":"Git","azure":"Git","swift":"JavaScript","kotlin":"JavaScript","flutter":"JavaScript","react native":"JavaScript","magento":"Shopify","woocommerce":"WordPress","webflow":"WordPress","wix":"WordPress","squarespace":"WordPress","hubspot":"Meta Business Suite","salesforce":"Analytics","jira":"Agile","sketch":"Figma","photoshop":"Adobe tools","illustrator":"Adobe tools","after effects":"Adobe tools","blender":"Adobe tools","unity":"JavaScript","three.js":"JavaScript","gsap":"JavaScript"},"CAP":[{"id":"web","name":"Web engineering","tools":["HTML","CSS","JavaScript","PHP","Git","Responsive design"],"tags":"website websites web app application dashboard portal frontend front end backend back end landing page custom interactive responsive mobile accessibility performance speed forms cms code development engineering automation internal tool calculator booking","build":"Responsive websites, interactive interfaces, custom PHP-backed functionality, forms, dashboards and lightweight web applications","method":"Define the user journey; prototype the interface; implement, version with Git, test accessibility and performance","measure":"Core Web Vitals, task completion, error rates and conversion","limit":"Hosting, databases, security and integrations need to be scoped for the actual product."},{"id":"cms","name":"Content platforms","tools":["WordPress","PHP","HTML","CSS","JavaScript","Git"],"tags":"wordpress cms content publishing editorial blog maintain update editor multilingual website plugin theme migration content management","build":"Editable websites, structured content, custom themes, content workflows and practical site improvements","method":"Model the content, design reusable page templates, implement and validate the editor experience","measure":"Publishing effort, accessibility, organic visibility and site speed","limit":"Plugin licensing, hosting, migration and maintenance need review."},{"id":"commerce","name":"E-commerce","tools":["Shopify","HTML","CSS","JavaScript","UI/UX","GA4","A/B Testing"],"tags":"shopify commerce ecommerce e-commerce webshop store stores shop shops retail product products sales checkout cart abandoned abandonment purchase conversion merchandise online selling sell revenue","build":"Online stores, product discovery, merchandising, storefront improvements and conversion-focused customer journeys","method":"Map discovery to checkout; improve mobile storefronts; measure drop-offs; prioritize experiments","measure":"Add-to-cart rate, checkout completion, conversion rate and revenue per visit","limit":"Payments, stock, logistics and checkout customization depend on the platform and business."},{"id":"design","name":"Product & experience design","tools":["UI/UX","Responsive design","Figma","Adobe","HTML","CSS"],"tags":"design designer ux ui user experience interface usability user research prototype prototyping wireframe wireframes design system onboarding accessibility usability friction app mobile responsive product journey figma","build":"User journeys, wireframes, clickable prototypes, responsive interfaces, component systems and usability improvements","method":"Research the audience; map tasks; prototype; test with users; refine and hand off to development","measure":"Task completion, usability feedback, onboarding completion and accessibility","limit":"Research findings and outcomes need real user validation."},{"id":"brand","name":"Visual identity & content","tools":["Adobe","Figma","UI/UX","Meta Business Suite"],"tags":"brand branding identity logo creative visual graphics graphic campaign poster advertising content social media assets motion animation art direction","build":"Brand identities, campaign visuals, social assets, digital and print materials, and consistent creative systems","method":"Clarify positioning and audience; develop a visual direction; build reusable assets; validate across channels","measure":"Brand consistency, creative engagement and campaign response","limit":"Specific deliverables, rights and production needs should be agreed."},{"id":"insight","name":"Analytics & optimization","tools":["GA4","Microsoft Clarity","A/B Testing","Bing Webmaster Tools","JavaScript"],"tags":"analytics measurement measure track tracking events funnel funnels conversion engagement retention data insight insights drop-off dropoff heatmaps session recordings clarity ga4 testing experiment experiments ab a/b metrics kpi performance optimization optimise optimize attribution bounce users behavior behaviour","build":"Event measurement plans, funnel analysis, behavioral diagnostics, conversion experiments and performance reporting","method":"Define KPIs; instrument consent-aware events; inspect funnels and interaction patterns; test one hypothesis at a time","measure":"Event quality, conversion, engagement and experiment lift with uncertainty","limit":"Consent, tracking access, traffic volume and attribution limitations matter; no lift is guaranteed."},{"id":"growth","name":"Acquisition & digital growth","tools":["Google Ads","Meta Business Suite","Bing Webmaster Tools","GA4","A/B Testing","UI/UX"],"tags":"marketing growth acquisition ads advertising campaign campaigns paid search ppc social seo organic search discoverability indexing traffic leads lead generation customers reach roas cpa budget media google ads meta bing","build":"Search visibility improvements, paid acquisition campaigns, landing-page strategies, social publishing and performance optimization","method":"Align audience, offer and creative; fix search issues; connect campaigns to measurement; iterate landing pages","measure":"Qualified leads, cost per acquisition, search visibility and return on ad spend where measurable","limit":"Ad budgets, account access, competition and conversion data affect results."},{"id":"ops","name":"Digital operations","tools":["Microsoft 365","Git","WordPress","GA4"],"tags":"operations workflow workflows collaboration productivity team teams microsoft 365 office documents spreadsheets reporting governance handoff process coordination project management internal knowledge","build":"Structured documentation, collaborative workflows, reporting routines and practical digital process improvements","method":"Map the current process; organize ownership and information; automate only where justified; document handoffs","measure":"Time saved, fewer handoff errors and clearer reporting","limit":"Access, data governance and any advanced automation integrations need confirmation."},{"id":"ai","name":"Applied AI & intelligent interfaces","tools":["JavaScript","HTML","CSS","UI/UX","Git"],"tags":"ai artificial intelligence intelligent assistant chatbot conversational nlp natural language semantic local private personalization recommendation adaptive automation knowledge graph reasoning neural model prototype smart agent search retrieval","build":"Local intelligent interfaces, contextual search, guided assistants, adaptive portfolios and AI-assisted workflow prototypes","method":"Define the task and privacy boundary; combine structured knowledge, language classification and controlled actions; test failures and refine","measure":"Intent accuracy on unseen inputs, successful tasks, latency, privacy and safe fallback","limit":"SYNC demonstrates bounded local neural-symbolic intelligence, not broad generative AI or superintelligence. External models and integrations require separate scoping."}],"TOOL_ALIASES":{"html":["html"],"css":["css"],"javascript":["javascript","js"],"php":["php"],"git":["git"],"wordpress":["wordpress","wp"],"shopify":["shopify"],"ui/ux":["ui/ux","ui ux","ux","ui","user experience","user interface"],"responsive design":["responsive design","responsive"],"adobe":["adobe","adobe tools"],"figma":["figma"],"microsoft 365":["microsoft 365","office 365","ms 365"],"bing webmaster tools":["bing webmaster tools","bing webmaster","bing"],"microsoft clarity":["microsoft clarity","clarity"],"ga4":["ga4","google analytics"],"google ads":["google ads","adwords"],"meta business suite":["meta business suite","meta ads","facebook ads"],"a/b testing":["a/b testing","ab testing","a b testing","split testing"]},"PROJECT_DETAIL":{"p_purr":["Fast-paced clicker game showcasing responsive CSS, intuitive UI and dynamic JavaScript.","The game is a compact example of responsive interaction design: a clear interface and immediate feedback are central to a fast-paced clicker.","Responsive CSS, intuitive UI and dynamic JavaScript are documented. The portfolio does not specify the game architecture.","No player or performance metrics are documented."],"p_sgh":["Swedengreenhouse's build process, animated to feel as simple as assembling Lego.","The visual challenge is translating a physical assembly process into a sequence that feels easy to follow. This is motion design used as product communication.","The documented technique is animation of the build process. The production software and workflow are not specified.","The goal was to make assembly feel simple; no measured impact is documented."],"p_res":["Visual identity, logo and end-to-end UI/UX for an architecture studio.","The identity and interface work connect visual branding with a coherent digital experience for an architecture studio.","Visual identity, logo design and end-to-end UI/UX are documented. The implementation stack is not specified.","No measured business or usability results are documented."],"p_match":["Responsive web app; refined UX flows lifted onboarding and engagement by 40%.","This example connects responsive product design with onboarding and ongoing engagement, rather than treating interface design as decoration.","The documented work is a responsive web app and refined UX flows. The implementation stack is not specified.","The portfolio reports a 40% lift in onboarding and engagement; the measurement methodology is not included."],"p_egg":["Narrative-driven web experience merging animation, UX storytelling and responsive design.","The work illustrates how motion, narrative and interface design can guide a visitor through a story.","Animation, UX storytelling and responsive design are documented. The implementation stack is not specified.","No measured results are documented."],"p_mars":["NLP-powered chatbot prototype with high usability scores in user testing.","The project illustrates conversational UX: an interface in which language is part of the interaction, not merely a visual element.","The documented approach is an NLP-powered chatbot prototype. The model, dataset and architecture are not specified.","The portfolio reports high usability scores in user testing, without a numerical score or testing methodology."],"p_mag":["Product magazine showing how customers get the most out of their greenhouses.","The magazine combines editorial design with practical product education, helping readers understand how they can use their greenhouses.","Product magazine and editorial design are documented; the production tools are not specified.","No measured readership or sales results are documented."],"p_rise":["Event poster that guides visitors to the venue while building excitement.","The poster combines two communication goals: creating excitement and helping visitors find the venue.","The documented format is an event poster. The production tools are not specified.","No attendance or campaign metrics are documented."],"p_bis":["Cohesive event identity across web banner and print roll-up.","The same event identity extends across digital and physical formats, demonstrating consistency across different touchpoints.","A web banner and print roll-up are documented. The production tools are not specified.","No measured event results are documented."],"p_covid":["Posters, digital ads and social content with clean, on-brand visuals.","The project illustrates consistent visual communication across posters, digital advertising and social content.","The documented formats are posters, digital ads and social content. The production tools are not specified.","No campaign reach or outcome metrics are documented."],"p_pop":["Pop-art animation exploring bold colour, movement and form from multiple angles.","The animation explores visual expression through colour, changing viewpoints, movement and form.","Pop-art animation is documented. The production tools and techniques are not specified.","No measured results are documented."]},"CHAT14":{"hyd":"how are you doing","hru":"how are you","wru":"where are you","wyd":"what are you doing","wya":"where are you","wbu":"what about you","hbu":"how about you","wym":"what do you mean","wdym":"what do you mean","yw":"you are welcome","ty":"thank you","tysm":"thank you so much","tyvm":"thank you very much","thx":"thanks","thnx":"thanks","tnx":"thanks","tks":"thanks","idk":"i do not know","dunno":"i do not know","wth":"what","btw":"by the way","ngl":"not going to lie","tbh":"to be honest","imo":"in my opinion","imho":"in my opinion","fyi":"for your information","asap":"as soon as possible","rn":"right now","atm":"at the moment","gm":"good morning","gn":"good night","brb":"be right back","bbl":"be back later","ttyl":"talk to you later","cya":"see you","gtg":"got to go","g2g":"got to go","np":"no problem","nvm":"never mind","dw":"do not worry","ikr":"i know right","omg":"oh my god","omw":"on my way","irl":"in real life","lmk":"let me know","afaik":"as far as i know","iirc":"if i recall correctly","ofc":"of course","yup":"yes","yea":"yes","yep":"yes","nah":"no","pls":"please","plz":"please","ppl":"people","bc":"because","bcz":"because","cuz":"because","sry":"sorry","soz":"sorry","u":"you","ur":"your","r":"are","wanna":"want to","gonna":"going to","gimme":"give me"},"world":{"site":{"label":"this website","aliases":["website","webpage","web page","site","page","portfolio","personal website","digital portfolio","showcase","asaya website"],"types":["website","webpage","web page","site","page","portfolio","showcase","personal website","digital portfolio"],"owner":"owner"},"owner":{"label":"Haytham Asaya","aliases":["haytham","haytham asaya","asaya","owner","designer","developer"],"types":["designer","developer","digital strategist","person","human"]},"assistant":{"label":"SYNC","aliases":["sync","assistant","portfolio assistant","chatbot","bot","ai assistant"],"types":["assistant","portfolio assistant","chatbot","bot","ai assistant","software"],"owner":"owner"},"visitor":{"label":"you","aliases":[],"types":["visitor"]},"projects":{"label":"the featured projects","aliases":["projects","selected projects","featured projects","work","artwork","gallery"],"types":["showcase"],"owner":"owner"},"capabilities":{"label":"the capabilities","aliases":["capabilities","skills","expertise","toolset"],"owner":"owner"},"contact":{"label":"the contact form","aliases":["contact form","form"],"owner":"owner"},"cv":{"label":"Haytham\u2019s CV","aliases":["cv","resume","r\u00e9sum\u00e9","digital cv"],"owner":"owner"},"game":{"label":"Star Sync","aliases":["star sync","ribbon game","hidden game","game"],"types":["game"],"owner":"owner"}}};
