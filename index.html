@@ -8,7 +8,7 @@
     /    _____\
 =========================
 Haytham Asaya
-V 15
+V 15.1
 =========================
 -->
 <html lang="en">
@@ -559,6 +559,14 @@ nav{border-color:var(--line)}
 @media(max-width:600px){#cap-lens[data-project-view]{width:100%}#cap-lens[data-project-view] #cap-lens-content{gap:16px;margin-top:14px}#project-media>img,#project-media>video{max-height:52dvh}#projects .pj div+div{padding:10px 11px 12px}#projects .pj h3{font-size:14px;letter-spacing:-.02em}#projects .pj{border-radius:13px}#projects .pj h3:after{width:7px;height:7px;margin-right:1px}}
 @media(min-width:360px) and (max-width:600px){#projects .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 </style>
+<style id="inline-map-disclosure">
+/* Both states occupy the same inline slot; no separate scroll destination. */
+#sync-map-slot{display:grid;justify-items:start;min-width:0;margin:0 0 18px;overflow-anchor:none}
+#sync-map-slot #sync-map{width:100%;margin:0;min-width:0}
+#sync-map-slot #sync-map-toggle{min-height:44px}
+#sync-map-slot #sync-map-close{min-width:44px;min-height:44px;flex:none}
+@media(min-width:601px){#sync-map-slot #sync-map-toggle{justify-self:end}}
+</style>
 </head>
 <body>
 <dialog id="cap-lens" aria-labelledby="cap-lens-title"><div class="cap-lens-shell"><div class="cap-lens-head"><div><div class="cap-lens-kicker">CAPABILITY / SYNC</div><h2 id="cap-lens-title"></h2></div><button type="button" id="cap-lens-close" autofocus aria-label="Close details panel">×</button></div><div id="cap-lens-content"><div id="project-art" hidden><div id="project-media"></div><p id="project-media-error" hidden>Artwork is unavailable. You can still explore the project below.</p></div><div id="cap-lens-conversation"><div id="cap-lens-preview" hidden><details><summary>About this capability</summary><p id="cap-lens-preview-text"></p></details><p class="cap-lens-note">Your conversation is still active. Continue it below whenever you're ready.</p></div><div id="cap-lens-host"></div></div></div></div></dialog>
@@ -600,9 +608,9 @@ nav{border-color:var(--line)}
 </div></section>
 
 <section id="projects"><div class="w">
-  <div class="sync-section-head"><div><div class="tag" id="sync-project-label">THE WORK / 01—11</div><h2 class="r" id="sync-project-title">Selected projects</h2></div><button type="button" class="sync-outline" id="sync-map-toggle" aria-expanded="false" aria-controls="sync-map">✦ Explore connections</button></div>
+  <div class="sync-section-head"><div><div class="tag" id="sync-project-label">THE WORK / 01—11</div><h2 class="r" id="sync-project-title">Selected projects</h2></div></div>
+  <div id="sync-map-slot"><button type="button" class="sync-outline" id="sync-map-toggle" aria-expanded="false" aria-controls="sync-map">✦ Explore connections</button><div id="sync-map" class="sync-map" hidden><div class="sync-map-top"><div><div class="tag">KNOWLEDGE MAP</div><h3>Everything is connected.</h3><p>Choose a discipline to reveal the work behind it.</p></div><button class="sync-text" type="button" id="sync-map-close" aria-label="Close knowledge map">Close ×</button></div><div class="sync-graph"><div class="sync-graph-core"><img src="png.png" alt="Haytham Asaya logo" width="62" height="62" decoding="async"></div><div class="sync-graph-nodes" id="sync-nodes"></div></div></div></div>
   <p class="cap-caption" style="margin-bottom:20px">A small visual selection of my work, not the full scope of my experience. Explore capabilities above to see what the toolset can deliver.</p><div id="sync-context" class="sync-context" hidden><span>✦</span><div id="sync-context-text"></div><button type="button" id="sync-all" class="sync-text">Show all</button></div>
-  <div id="sync-map" class="sync-map" hidden><div class="sync-map-top"><div><div class="tag">KNOWLEDGE MAP</div><h3>Everything is connected.</h3><p>Choose a discipline to reveal the work behind it.</p></div><button class="sync-text" type="button" id="sync-map-close">Close ×</button></div><div class="sync-graph"><div class="sync-graph-core"><img src="png.png" alt="Haytham Asaya logo" width="62" height="62" decoding="async"></div><div class="sync-graph-nodes" id="sync-nodes"></div></div></div>
   <div class="grid">
     <a class="pj r" data-project="p_purr" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="Psky.png" data-art-src="Psky.png" alt="Purrple Sky game" loading="lazy" decoding="async"></div><div><h3>Purrple Sky</h3></div></a>
     <a class="pj r" data-project="p_sgh" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><video data-src="SGH-comp.mp4" muted loop playsinline preload="none"></video></div><div><h3>SGH Animation</h3></div></a>
@@ -2224,8 +2232,14 @@ window.__bot={ask,enterMode,openCapability,openProject,projects:PROJ,B,reset:()=
  const navigate=(id)=>{const e=$(id);if(!e)return; if($('cap-lens').open)closeLens(false); e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
  function rankProjects(ids,label,note){selection=[...new Set(ids)].filter(x=>byId[x]);currentNote=note||'';const set=new Set(selection);for(const id of [...selection,...original.filter(x=>!set.has(x))]){const card=byId[id];grid.append(card);card.classList.toggle('sync-match',set.has(id));card.hidden=!!selection.length&&!set.has(id);card.querySelector('.sync-reason')?.remove();}title.textContent=label||'Selected projects';$('sync-project-label').textContent=selection.length?'SYNC / '+selection.length+' RELEVANT PROJECT'+(selection.length===1?'':'S'):'THE WORK / 01—11';context.hidden=!selection.length;$('sync-context-text').textContent=note||'';}
  function setMode(next){if(!profiles[next])return;mode=next;const p=profiles[next];document.documentElement.style.setProperty('--sync-color',p.color);$('sync-tag').textContent=p.tag;$('sync-intro').textContent=p.intro;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===next)));rankProjects(p.ids,p.label,p.note);status(next==='explore'?'':p.label+' · Local intelligence');}
- function reset(clear=true){$('sync-task').hidden=true;$('sync-task').textContent='';$('sync-preview').hidden=true;$('sync-turn').textContent='';setMode('explore');$('sync-map').hidden=true;$('sync-map-toggle').setAttribute('aria-expanded','false');if(clear){answer.hidden=true;result.replaceChildren();$('sync-chips').replaceChildren();input.value='';}}
- function showMap(open=true){$('sync-map').hidden=!open;$('sync-map-toggle').setAttribute('aria-expanded',String(open));if(open)navigate('projects');}
+ function reset(clear=true){$('sync-task').hidden=true;$('sync-task').textContent='';$('sync-preview').hidden=true;$('sync-turn').textContent='';setMode('explore');showMap(false);if(clear){answer.hidden=true;result.replaceChildren();$('sync-chips').replaceChildren();input.value='';}}
+ function showMap(open=true,local=false){
+  const map=$('sync-map'),toggle=$('sync-map-toggle'),slot=$('sync-map-slot');
+  const top=slot.getBoundingClientRect().top;
+  map.hidden=!open;toggle.hidden=open;toggle.setAttribute('aria-expanded',String(open));
+  if(local){(open?$('sync-map-close'):toggle).focus({preventScroll:true});const delta=slot.getBoundingClientRect().top-top;if(Math.abs(delta)>0.5)window.scrollTo({top:window.scrollY+delta,behavior:'instant'});}
+  else if(open)navigate('projects');
+ }
  function showDiscipline(d){rankProjects(d.ids,d.name+' projects','Selected from the portfolio’s project tags.');preview();status('Exploring '+d.name);navigate('projects');}
  function preview(){$('sync-preview').hidden=!selection.length;}
  function render(r){answer.hidden=false;result.textContent=r.text;result.style.whiteSpace='pre-line';result.scrollTop=0;const wrap=$('sync-chips');wrap.replaceChildren();for(const k of [...new Set(r.chips||[])]){const b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=()=>{if(k==='Download CV')$('sync-cv').click();else if(k==='View projects'||k==='Back to projects')navigate('projects');else submit(k,true)};wrap.append(b)}const task=bot.state().task,taskEl=$('sync-task');taskEl.hidden=!task||task.paused;taskEl.textContent=task?'✦ '+task.target:'';for(const a of r.actions||[]){switch(a.type){case 'navigate':navigate(a.value);break;case 'theme':if(document.documentElement.dataset.theme!==a.value)$('t').click();break;case 'mode':setMode(a.value);break;case 'rank':rankProjects(a.ids,a.label,'Selected from documented portfolio tags.');break;case 'map':showMap();break;case 'reset':reset(false);break;case 'draft':bot.applyDraft();navigate('contact');break;}}preview();}
@@ -2260,7 +2274,7 @@ window.__bot={ask,enterMode,openCapability,openProject,projects:PROJ,B,reset:()=
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const next=b.dataset.mode;setMode(next);if(next==='project'||next==='hire'){render(bot.enterMode(next));return;}if(bot.state().pending||bot.state().escalation||bot.state().questionFlow){render(bot.state().last||{text:profiles[mode].note,chips:[]});return;}bot.pause();render({text:profiles[mode].note,chips:mode==='surprise'?['Play Star Sync']:['Capabilities','Everything']})});
  $('sync-send').onclick=()=>{const v=input.value;input.value='';submit(v)};input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('sync-send').click()}});
  $('sync-view-work').onclick=()=>navigate('projects');
- $('sync-back').onclick=()=>navigate('sync-console');$('sync-reset').onclick=()=>{bot.reset();reset(true);input.focus({preventScroll:true})};$('sync-all').onclick=()=>{rankProjects([],'Selected projects','');preview()};$('sync-map-toggle').onclick=()=>showMap($('sync-map').hidden);$('sync-map-close').onclick=()=>showMap(false);
+ $('sync-back').onclick=()=>navigate('sync-console');$('sync-reset').onclick=()=>{bot.reset();reset(true);input.focus({preventScroll:true})};$('sync-all').onclick=()=>{rankProjects([],'Selected projects','');preview()};$('sync-map-toggle').onclick=()=>showMap(true,true);$('sync-map-close').onclick=()=>showMap(false,true);
  for(const d of disciplines){const b=document.createElement('button');b.type='button';b.textContent=d.name;const small=document.createElement('small');small.textContent=d.ids.length+' connected project'+(d.ids.length===1?'':'s');b.append(small);b.onclick=()=>showDiscipline(d);$('sync-nodes').append(b)}
  addEventListener('starsync',()=>render({text:'✦ Synced! Experimental portfolio unlocked.',chips:['Play Star Sync','Surprise me']}));
  if(location.protocol==='file:')$('sync-cv').href='https://asaya.netlify.app/ASAYA.pdf';setMode('explore');
