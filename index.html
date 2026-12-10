@@ -655,8 +655,43 @@ nav{border-color:var(--line)}
 #sync-query,#sync-query:focus,#sync-query:focus-visible,.sync-input:focus-within #sync-query{outline:none!important;box-shadow:none!important}
 </style>
 <style id="sync-menu-layer-fix">.hero:has(#sync-tools:not([hidden])){z-index:8}</style>
+<style id="welcome-entry-style">
+/* Same controls and typography as the portfolio, with a quiet ambient backdrop. */
+#welcome-entry:not([open]){display:none}
+html:has(#welcome-entry[open]),body:has(#welcome-entry[open]){overflow:hidden;overscroll-behavior:none}
+#welcome-entry[open]{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;padding:24px;border:0;color:var(--fg);background:radial-gradient(ellipse 75% 58% at 20% 12%,color-mix(in srgb,var(--acc) 6%,transparent),transparent 72%),radial-gradient(ellipse 65% 58% at 85% 85%,color-mix(in srgb,var(--violet) 7%,transparent),transparent 75%),var(--bg);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;font:inherit}
+#welcome-entry::backdrop{background:var(--bg)}
+#welcome-entry .welcome-inner{width:min(600px,100%);margin:auto;text-align:center;padding:24px 0}
+#welcome-entry .welcome-brand{display:block;width:72px;margin:0 auto 28px}
+#welcome-entry .welcome-brand img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+[data-theme=light] #welcome-entry .welcome-brand img{filter:invert(1)}
+#welcome-entry h2{margin:0;outline:none}
+#welcome-entry .welcome-question{margin:10px 0 0;color:var(--mute);font-size:clamp(15px,1.4vw,17px)}
+#welcome-entry .welcome-options{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:28px auto 0}
+#welcome-entry .welcome-option{color:var(--fg);background:transparent;border:0;box-shadow:none;touch-action:manipulation;text-underline-offset:5px;text-decoration-thickness:1px;transition:opacity .2s}
+#welcome-entry .welcome-option:hover,#welcome-entry .welcome-option:active{background:transparent;border:0;box-shadow:none;transform:none;text-decoration:underline}
+#welcome-entry .welcome-option:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#welcome-entry .welcome-option:disabled{cursor:default}
+@media(max-width:540px){#welcome-entry .welcome-brand{width:64px;margin-bottom:24px}#welcome-entry .welcome-options{flex-direction:column;max-width:230px;gap:10px;margin-top:24px}}
+</style>
 </head>
 <body>
+<dialog id="welcome-entry" aria-labelledby="welcome-title">
+  <div class="welcome-inner">
+    <div class="welcome-brand"><img src="png.png" width="76" height="76" alt="Haytham Asaya" decoding="async"></div>
+    <h2 id="welcome-title" tabindex="-1" autofocus>Welcome.</h2>
+    <p class="welcome-question">What brings you here?</p>
+    <div class="welcome-options" role="group" aria-label="Choose your experience">
+      <button class="btn welcome-option" type="button" data-welcome-mode="explore" disabled>Explore</button>
+      <button class="btn welcome-option" type="button" data-welcome-mode="hire" disabled>I'm hiring</button>
+      <button class="btn welcome-option" type="button" data-welcome-mode="project" disabled>I have a project</button>
+    </div>
+  </div>
+</dialog>
+<script id="welcome-entry-boot">
+(()=>{const gate=document.getElementById('welcome-entry');if(typeof gate.showModal!=='function')return;try{gate.showModal();gate.addEventListener('cancel',e=>e.preventDefault());document.addEventListener('DOMContentLoaded',()=>{if(gate.open&&!gate.dataset.ready)gate.close();},{once:true});}catch(e){if(gate.open)gate.close();}})();
+</script>
+
 <dialog id="cap-lens" aria-labelledby="cap-lens-title"><div class="cap-lens-shell"><div class="cap-lens-head"><div><div class="cap-lens-kicker">CAPABILITY / SYNC</div><h2 id="cap-lens-title"></h2></div><button type="button" id="cap-lens-close" autofocus aria-label="Close details panel">×</button></div><div id="cap-lens-content"><div id="project-art" hidden><div id="project-media"></div><p id="project-media-error" hidden>Artwork is unavailable. You can still explore the project below.</p></div><div id="cap-lens-conversation"><div id="cap-lens-preview" hidden><details><summary>About this capability</summary><p id="cap-lens-preview-text"></p></details><p class="cap-lens-note">Your conversation is still active. Continue it below whenever you're ready.</p></div><div id="cap-lens-host"></div></div></div></div></dialog>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
 <nav><div class="w"><a href="#" class="logo" aria-label="Haytham Asaya, back to top"><img src="png.png" alt="Haytham Asaya logo" width="30" height="30" decoding="async"></a><div class="lk"><a href="#work">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a><button id="t" aria-label="Toggle light and dark mode">◐</button></div></div></nav>
@@ -1531,7 +1566,7 @@ function createSyncKernel(DB, environment = {}) {
     if(p.kind==='plan')return ['Skip','Show plan','Pause planning'];
     if(p.kind==='contact')return p.slot==='body'?['Help','Cancel']:['Skip','Cancel'];
     if(['offer','confirmDraft','confirm-name'].includes(p.kind))return ['Yes','No thanks'];
-    if(p.kind==='hire')return ['Prepare message','Skills','Download CV'];
+    if(p.kind==='hire')return p.slot==='followup'?['Prepare message','No thanks','Skills','Download CV']:['Prepare message','Skills','Download CV'];
     if(p.kind==='engagement')return p.slot==='kind'?['Join our team','Collaborate on a project','Both','Cancel']:['Prepare message','Cancel'];
     return p.options||['Help','Cancel'];
   }
@@ -1885,13 +1920,13 @@ function createSyncKernel(DB, environment = {}) {
     if(embeddedProperty){const subject=entity(embeddedProperty[1]);if(subject)return op('query',{subject,relation:embeddedProperty[2]});}
     // Explicit acceptance/refusal of a pending confirmation takes precedence
     // over a social interpretation such as "okay". Literal slots are excluded.
-    const confirmation=ctx.pending&&({'offer':'accept-offer','confirmDraft':'confirm-draft','confirm-name':'confirm-name'}[ctx.pending.kind]);
+    const confirmation=ctx.pending&&(ctx.pending.kind==='hire'&&ctx.pending.slot==='followup'?'confirm-hiring':{'offer':'accept-offer','confirmDraft':'confirm-draft','confirm-name':'confirm-name'}[ctx.pending.kind]);
     if(confirmation){
       const core=confirmationCore(t);
       if(yes(core)||no(core))return op(confirmation,{accept:yes(core)});
       // A mixed or qualified answer beginning with agreement is not consent.
       // Keep the offer rather than reclassifying the reply as a new task.
-      if(/^(?:yes|yeah|yup|sure|okay|ok|absolutely|certainly|of course|alright|why not)\b/.test(core)&&!/[?]/.test(original)&&/\b(?:but|except|unless|not|never|no|maybe|wait|later)\b/.test(core))return op('unknown',{raw:original,preservePredicate:true});
+      if(/^(?:yes|yeah|yup|sure|okay|ok|absolutely|certainly|of course|alright|why not)\b/.test(core)&&!/[?]/.test(original)&&/\b(?:but|except|unless|not|never|no|maybe|wait|later)\b/.test(core))return confirmation==='confirm-hiring'?op('confirm-hiring',{accept:false}):op('unknown',{raw:original,preservePredicate:true});
     }
     const preference=preferenceFrame(t);
     if(preference&&!(ctx.pending?.kind==='contact'&&ctx.pending.slot==='body'&&['add','remove','batch','clarify'].includes(preference.mode)))return preference;
@@ -2281,19 +2316,21 @@ function createSyncKernel(DB, environment = {}) {
   function clearDraft(){for(const [k,v] of owned){if(field(k)?.value===v)field(k).value='';}owned.clear();if($('sync-draft-banner'))$('sync-draft-banner').hidden=true;}
   function reset(){clearDraft();state=initial();journal.length=0;issued.clear();}
   function startHiring(raw=''){
-    if(state.questionFlow)return promptContact();if(state.task)state.task.paused=true;state.pending={kind:'hire',slot:'role'};state.escalation=null;state.clarify=null;state.hiring='';
+    if(state.questionFlow)return promptContact();if(state.task)state.task.paused=true;state.pending={kind:'hire',slot:'role'};state.escalation=null;state.clarify=null;state.hiring={role:'',requirements:[]};
     if(raw&&raw.split(/\s+/).length>3)return assessRequirements(raw);
     return reply('Tell me the role and requirements. I can check named tools against Haytham\'s documented experience.',['Prepare message','Skills','Download CV'],[{type:'mode',value:'hire'}],'skills');
   }
   function assessRequirements(raw){
-    const first=!state.hiring||state.pending?.slot==='role';
+    const h=state.hiring||(state.hiring={role:'',requirements:[]});
+    const first=!h.role||state.pending?.slot==='role';
     const omitted=!first&&skip(normalize(raw));
-    if(!omitted)state.hiring=state.hiring?state.hiring+'\n'+raw:raw;
+    if(first)h.role=raw;
+    else if(!omitted)h.requirements.push(raw);
     if(state.pending?.kind==='hire')state.pending.slot=first?'requirements':'followup';
     const tools=unique(mentions(raw).filter(x=>x.id.startsWith('tool:')).map(x=>x.id));
     const missing=Object.keys(DB.UNK).filter(x=>phrase(raw,x));
     tools.forEach(id=>evidence('owner','tool',id));
-    const relevant=capMatches(state.hiring).slice(0,3);
+    const relevant=capMatches([h.role,...h.requirements].join('\n')).slice(0,3);
     const lines=[tools.length?'Documented: '+tools.map(x=>labels.get(x)).join(', ')+'.':'',missing.length?'Not documented: '+missing.join(', ')+'. Related tools do not establish direct experience.':''];
     if(relevant.length){
       lines.push('Relevant documented capabilities: '+relevant.map(x=>x.c.name).join(', ')+'.');
@@ -2308,10 +2345,15 @@ function createSyncKernel(DB, environment = {}) {
         lines.push('I cannot confirm a fit for that description alone.');
       }
       lines.unshift(omitted?'No specific requirements needed at this stage.':'I have added that to your hiring inquiry.');
-      lines.push('You can add more requirements or prepare a message to discuss the role directly with Haytham.');
+      lines.push('Would you like me to prepare a message to discuss this role directly with Haytham? You can also add more requirements.');
     }
     if(tools.length||missing.length||relevant.length)lines.push('This is a skills comparison, not a guarantee of fit.');
-    return reply(lines.filter(Boolean).join('\n'),['Prepare message','Skills','Download CV'],[],'skills');
+    return reply(lines.filter(Boolean).join('\n'),workflowChoices(),[],'skills');
+  }
+  function hiringText(){
+    const h=state.hiring;if(!h?.role)return '';
+    const details=h.requirements.length?'Requirements and qualifications:\n'+h.requirements.map(x=>'- '+x).join('\n'):'Requirements and qualifications: Not specified yet';
+    return 'Hello Haytham,\n\nI would like to discuss a potential role with you.\n\nRole: '+h.role+'\n'+details+'\n\nI would be interested in discussing how your experience aligns with the role and exploring the next steps.\n\nThank you for your time.';
   }
   function helpReply(){
     if(state.pending?.kind==='contact')return reply(state.pending.slot==='body'?'Tell me in your own words what you want to say to Haytham. I will not send it automatically.':state.pending.slot==='name'?'Tell me the name to put on your draft, or choose Skip.':'Enter a reply email address, or choose Skip.',['Skip','Cancel']);
@@ -2500,7 +2542,8 @@ function createSyncKernel(DB, environment = {}) {
       case 'capture':return capture(n);
       case 'offer-contact':return offerContact(n.purpose);
       case 'communicate':return communicate(n);
-      case 'start-contact':return beginContact(state.engagement?engagementText():state.task&&!state.task.paused?planText(state.task):state.hiring||'',state.engagement?(state.engagement.kind==='hire'?'hiring':'collaboration'):state.hiring?'hiring':'contact');
+      case 'start-contact':return beginContact(state.engagement?engagementText():state.task&&!state.task.paused?planText(state.task):hiringText(),state.engagement?(state.engagement.kind==='hire'?'hiring':'collaboration'):state.hiring?'hiring':'contact');
+      case 'confirm-hiring':return n.accept?beginContact(hiringText(),'hiring'):conversationalReply('No problem. Your hiring inquiry is retained. Add more requirements whenever you are ready.',workflowChoices(),'skills');
       case 'contact-help':return reply('Enter your name, reply email and message in the contact form. Review them, tick consent yourself, and press Send message. I can help prepare the draft.',['Prepare message']);
       case 'accept-offer':{
         const e=state.escalation;
@@ -2593,6 +2636,7 @@ function createSyncKernel(DB, environment = {}) {
     if(command.startsWith('show')){if(state.pending?.kind==='confirmDraft'&&state.task)return promptPlan();return reply(state.task?planText(state.task):'No project plan has been started.',['Resume planning','Prepare message']);}
     if(/^(?:review|open)/.test(command))return execute(op('review-draft'));
     if(command.startsWith('skip')){
+      if(state.pending?.kind==='hire'&&state.pending.slot!=='role')return assessRequirements('Not sure yet');
       if(state.pending?.kind==='plan')return capture({workflow:'plan',slot:state.pending.slot,raw:'Not sure yet',facts:{}});
       if(state.pending?.kind==='contact'){
         if(state.pending.slot==='body')return reply('I need a message or question for Haytham. What would you like to say?',['Cancel']);
@@ -2708,7 +2752,7 @@ function createSyncKernel(DB, environment = {}) {
   }
   function interpret(raw,options={}){
     const original=String(raw).trim();const base=interpretAtomic(original,options);
-    if(options.suggestion||options.single||!original||original.length>1200||['learn','limit','confirm-draft','confirm-name','accept-offer'].includes(base.op))return base;
+    if(options.suggestion||options.single||!original||original.length>1200||['learn','limit','confirm-draft','confirm-name','accept-offer','confirm-hiring'].includes(base.op))return base;
     if(/["\u201c\u201d]|https?:\/\/|\S@\S/.test(original))return base;
     let rest=original,items=[];
     for(let i=0;i<3;i++){const c=courtesyPrefix(rest);if(!c)break;items.push({raw:c.head,node:op('social',{kind:c.kind})});rest=c.tail;}
@@ -2822,6 +2866,7 @@ function createSyncKernel(DB, environment = {}) {
     if(s.pending?.kind==='plan'&&(!s.task||!['goal','context','limits'].includes(s.pending.slot)))throw Error('Project step has no project');
     if(s.pending?.kind==='contact'&&(!s.questionFlow||!s.message||!['body','name','email'].includes(s.pending.slot)))throw Error('Contact step has no draft');
     if(s.pending?.kind==='confirmDraft'&&!s.task)throw Error('Missing project');
+    if(s.hiring!=null&&(typeof s.hiring.role!=='string'||!Array.isArray(s.hiring.requirements)||s.hiring.requirements.some(x=>typeof x!=='string')))throw Error('Invalid hiring inquiry');
     if(s.task)for(const k of ['target','goal','context','limits','initial'])if(s.task[k]!=null&&(typeof s.task[k]!=='string'||s.task[k].length>12000))throw Error('Invalid project field');
     if(s.last&&(typeof s.last.text!=='string'||!Array.isArray(s.last.chips)||s.last.chips.some(v=>typeof v!=='string')))throw Error('Invalid saved answer');
     if(s.draft)for(const k of formKeys)if(typeof s.draft[k]!=='string')throw Error('Invalid draft');
@@ -2844,6 +2889,7 @@ function createSyncKernel(DB, environment = {}) {
   function confirmationNode(accept){
     const kind=state.pending?.kind;
     if(kind==='confirmDraft')return op('confirm-draft',{accept});
+    if(kind==='hire'&&state.pending.slot==='followup')return op('confirm-hiring',{accept});
     if(kind==='confirm-name')return op('confirm-name',{accept});
     if(kind==='offer'||state.escalation)return op('accept-offer',{accept});
     return op('acknowledge');
@@ -3153,6 +3199,26 @@ window.__bot=createSyncKernel(DB);
  for(const d of disciplines){const b=document.createElement('button');b.type='button';b.textContent=d.name;const small=document.createElement('small');small.textContent=d.ids.length+' connected project'+(d.ids.length===1?'':'s');b.append(small);b.onclick=()=>showDiscipline(d);$('sync-nodes').append(b)}
  addEventListener('starsync',()=>{if(bot.state().pending||bot.state().questionFlow)notice('Synced! Your conversation and project are still here.');else render({text:'Synced! Experimental portfolio unlocked.',chips:['Play Star Sync','Surprise me']});});
  if(location.protocol==='file:')$('sync-cv').href='https://asaya.netlify.app/ASAYA.pdf';setMode('explore');initContinuity();
+ // Entry choices use exactly the same experience transition as the SYNC controls.
+ const welcome=$('welcome-entry');
+ if(welcome?.open){
+  const choices=[...welcome.querySelectorAll('[data-welcome-mode]')];
+  for(const choice of choices){
+   choice.addEventListener('click',()=>{
+    const next=choice.dataset.welcomeMode,control=consoleEl.querySelector('[data-mode="'+next+'"]');
+    if(!welcome.open||!control)return;
+    welcome.close();
+    control.click();
+    if(next==='explore'&&location.hash){const target=document.getElementById(location.hash.slice(1));if(target){target.scrollIntoView({block:'start',behavior:'instant'});return;}}
+    instantScroll(0);
+    // Focus the existing console, without opening a phone keyboard.
+    consoleEl.setAttribute('tabindex','-1');consoleEl.focus({preventScroll:true});
+   },{once:true});
+   choice.disabled=false;
+  }
+  welcome.dataset.ready='true';
+ }
+
 
 })();
 </script>
