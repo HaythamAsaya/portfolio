@@ -644,6 +644,15 @@ nav{border-color:var(--line)}
 #sync-console #sync-tools #sync-history{margin:8px 0 0;padding:10px}
 
 </style>
+<style id="calm">
+.aurora,.hero::before,.hero::after{display:none!important}
+.hero{min-height:0;background:none;padding-top:clamp(36px,7vw,72px)}
+.hero #sync-console{margin:34px 0 0;max-width:560px}
+.sync-input:focus-within{border-color:var(--control)!important;outline:none!important;box-shadow:none!important}
+#sync-query,#sync-query:focus,#sync-query:focus-visible,.sync-input:focus-within #sync-query{outline:none!important;box-shadow:none!important}
+#sync-console:not(:focus-within):not(:has(#sync-answer:not([hidden]))):not(:has(#sync-task:not([hidden]))) :is(.sync-prompt,#sync-explore,#sync-preview,#sync-chips){display:none}
+#sync-query,#sync-query:focus,#sync-query:focus-visible,.sync-input:focus-within #sync-query{outline:none!important;box-shadow:none!important}
+</style>
 </head>
 <body>
 <dialog id="cap-lens" aria-labelledby="cap-lens-title"><div class="cap-lens-shell"><div class="cap-lens-head"><div><div class="cap-lens-kicker">CAPABILITY / SYNC</div><h2 id="cap-lens-title"></h2></div><button type="button" id="cap-lens-close" autofocus aria-label="Close details panel">×</button></div><div id="cap-lens-content"><div id="project-art" hidden><div id="project-media"></div><p id="project-media-error" hidden>Artwork is unavailable. You can still explore the project below.</p></div><div id="cap-lens-conversation"><div id="cap-lens-preview" hidden><details><summary>About this capability</summary><p id="cap-lens-preview-text"></p></details><p class="cap-lens-note">Your conversation is still active. Continue it below whenever you're ready.</p></div><div id="cap-lens-host"></div></div></div></div></dialog>
@@ -652,13 +661,21 @@ nav{border-color:var(--line)}
 
 <main>
 <header class="hero w">
+  <span class="tag" id="sync-tag">Designer · Developer · Strategist</span>
+  <h1><span class="l"><span>Haytham</span></span><span class="l"><span class="g">Asaya</span></span></h1>
+  <p id="sync-intro">I connect design, code, commerce, analytics and growth — from the first idea to measurable digital experiences.</p>
+  <div class="btns">
+    <a class="btn p" href="#contact">Get in touch</a>
+    <a class="btn" href="ASAYA.pdf" id="sync-cv" target="_blank" rel="noopener">Download CV</a>
+    <a class="btn" href="https://www.linkedin.com/in/haytham-a-1bab6b4b" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
   <div class="sync-console" id="sync-console" aria-label="SYNC portfolio intelligence">
-    <div class="sync-head"><div class="sync-orb" aria-hidden="true"><span>✦</span></div><div><div class="sync-brand">SYNC</div></div><button type="button" class="sync-text" id="sync-reset" aria-label="SYNC options" aria-expanded="false" aria-controls="sync-tools">···</button></div>
+    <div class="sync-head"><div class="sync-orb" aria-hidden="true"><span>S</span></div><div><div class="sync-brand">SYNC</div></div><button type="button" class="sync-text" id="sync-reset" aria-label="SYNC options" aria-expanded="false" aria-controls="sync-tools">···</button></div>
     <div class="sync-prompt">What would you like to do?</div>
     <div class="sync-answer" id="sync-answer" hidden><div id="sync-turn" hidden></div><div id="sync-result" role="status" aria-live="polite"></div><button type="button" id="sync-read-more" aria-controls="sync-result" aria-expanded="false" hidden><span>Read full answer</span><i aria-hidden="true"></i></button></div>
-    <div class="sync-input"><textarea rows="1" id="sync-query" maxlength="4000" aria-label="Ask or command SYNC" placeholder="Ask SYNC…" autocomplete="off" enterkeyhint="send"></textarea><button type="button" id="sync-send" aria-label="Run command">↗</button></div>
+    <div class="sync-input"><textarea rows="1" id="sync-query" maxlength="4000" aria-label="Ask or command SYNC" placeholder="Ask SYNC about my work…" autocomplete="off" enterkeyhint="send"></textarea><button type="button" id="sync-send" aria-label="Run command">↗</button></div>
     <div id="sync-chips" class="sync-modes" aria-label="Suggested next steps"></div>
-    <details id="sync-explore" open><summary>Explore more</summary><div class="sync-modes sync-default-modes" role="group" aria-label="Choose an experience"><button type="button" data-mode="explore" aria-pressed="true">Explore</button><button type="button" id="sync-cap-button">Capabilities</button><button type="button" data-mode="hire" aria-pressed="false">I'm hiring</button><button type="button" data-mode="project" aria-pressed="false">I have a project</button><button type="button" data-mode="surprise" aria-pressed="false">Surprise me ✦</button></div></details>
+    <details id="sync-explore" open><summary>Explore more</summary><div class="sync-modes sync-default-modes" role="group" aria-label="Choose an experience"><button type="button" data-mode="explore" aria-pressed="true">Explore</button><button type="button" id="sync-cap-button">Capabilities</button><button type="button" data-mode="hire" aria-pressed="false">I'm hiring</button><button type="button" data-mode="project" aria-pressed="false">I have a project</button><button type="button" data-mode="surprise" aria-pressed="false">Surprise me</button></div></details>
     <div id="sync-preview" class="sync-preview" hidden><button type="button" class="sync-view" id="sync-view-work">View selected work ↓</button></div>
     <details id="sync-task" class="sync-task sync-brief" hidden>
  <summary><span><span class="sync-eyebrow">YOUR BRIEF</span><strong id="sync-brief-title">Your project</strong></span><span id="sync-brief-count"></span><span class="sync-chevron" aria-hidden="true"></span></summary>
@@ -685,14 +702,6 @@ nav{border-color:var(--line)}
 <p id="sync-notice" class="sync-caption" role="status" aria-live="polite" hidden></p>
 
   </div>
-  <span class="tag" id="sync-tag">Designer · Developer · Strategist</span>
-  <h1><span class="l"><span>Haytham</span></span><span class="l"><span class="g">Asaya</span></span></h1>
-  <p id="sync-intro">I connect design, code, commerce, analytics and growth — from the first idea to measurable digital experiences.</p>
-  <div class="btns">
-    <a class="btn p" href="#contact">Get in touch</a>
-    <a class="btn" href="ASAYA.pdf" id="sync-cv" target="_blank" rel="noopener">Download CV</a>
-    <a class="btn" href="https://www.linkedin.com/in/haytham-a-1bab6b4b" target="_blank" rel="noopener">LinkedIn</a>
-  </div>
 
 </header>
 
@@ -709,7 +718,7 @@ nav{border-color:var(--line)}
 
 <section id="projects"><div class="w">
   <div class="sync-section-head"><div><div class="tag" id="sync-project-label">THE WORK / 01—11</div><h2 class="r" id="sync-project-title">Selected projects</h2></div></div>
-  <div id="sync-map-slot"><button type="button" class="sync-outline" id="sync-map-toggle" aria-expanded="false" aria-controls="sync-map">✦ Explore connections</button><div id="sync-map" class="sync-map" hidden><div class="sync-map-top"><div><div class="tag">KNOWLEDGE MAP</div><h3>Everything is connected.</h3><p>Choose a discipline to reveal the work behind it.</p></div><button class="sync-text" type="button" id="sync-map-close" aria-label="Close knowledge map">Close ×</button></div><div class="sync-graph"><div class="sync-graph-core"><img src="png.png" alt="Haytham Asaya logo" width="62" height="62" decoding="async"></div><div class="sync-graph-nodes" id="sync-nodes"></div></div></div></div>
+  <div id="sync-map-slot"><button type="button" class="sync-outline" id="sync-map-toggle" aria-expanded="false" aria-controls="sync-map">Explore connections</button><div id="sync-map" class="sync-map" hidden><div class="sync-map-top"><div><div class="tag">KNOWLEDGE MAP</div><h3>Everything is connected.</h3><p>Choose a discipline to reveal the work behind it.</p></div><button class="sync-text" type="button" id="sync-map-close" aria-label="Close knowledge map">Close ×</button></div><div class="sync-graph"><div class="sync-graph-core"><img src="png.png" alt="Haytham Asaya logo" width="62" height="62" decoding="async"></div><div class="sync-graph-nodes" id="sync-nodes"></div></div></div></div>
   <p class="cap-caption" style="margin-bottom:20px">A small visual selection of my work, not the full scope of my experience. Explore capabilities above to see what the toolset can deliver.</p><div id="sync-context" class="sync-context" hidden><span>✦</span><div id="sync-context-text"></div><button type="button" id="sync-all" class="sync-text">Show all</button></div>
   <div class="grid">
     <a class="pj r" data-project="p_purr" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="Psky.png" data-art-src="Psky.png" alt="Purrple Sky game" loading="lazy" decoding="async"></div><div><h3>Purrple Sky</h3></div></a>
@@ -728,7 +737,7 @@ nav{border-color:var(--line)}
 
 <section id="contact"><div class="w">
   <h2 class="r">Let's work together</h2>
-  <div id="sync-draft-banner" class="sync-draft-banner" hidden><div><strong>✦ Your draft is ready</strong><p id="sync-draft-note">Review or edit the details below, then send when you're ready.</p></div><button type="button" class="sync-outline" id="sync-back">Back to SYNC ↑</button></div>
+  <div id="sync-draft-banner" class="sync-draft-banner" hidden><div><strong>Your draft is ready</strong><p id="sync-draft-note">Review or edit the details below, then send when you're ready.</p></div><button type="button" class="sync-outline" id="sync-back">Back to SYNC ↑</button></div>
   <form name="contact" method="POST" data-netlify="true" netlify-honeypot="website" novalidate>
     <input type="hidden" name="form-name" value="contact">
     <p class="hp"><input name="website" tabindex="-1" autocomplete="off"></p>
@@ -3030,7 +3039,7 @@ window.__bot=createSyncKernel(DB);
  $('sync-view-work').onclick=()=>navigate('projects');
  $('sync-back').onclick=()=>navigate('sync-console');$('sync-reset').onclick=()=>{bot.reset();reset(true);input.focus({preventScroll:true})};$('sync-all').onclick=()=>{rankProjects([],'Selected projects','');preview()};$('sync-map-toggle').onclick=()=>showMap(true,true);$('sync-map-close').onclick=()=>showMap(false,true);
  for(const d of disciplines){const b=document.createElement('button');b.type='button';b.textContent=d.name;const small=document.createElement('small');small.textContent=d.ids.length+' connected project'+(d.ids.length===1?'':'s');b.append(small);b.onclick=()=>showDiscipline(d);$('sync-nodes').append(b)}
- addEventListener('starsync',()=>render({text:'✦ Synced! Experimental portfolio unlocked.',chips:['Play Star Sync','Surprise me']}));
+ addEventListener('starsync',()=>render({text:'Synced! Experimental portfolio unlocked.',chips:['Play Star Sync','Surprise me']}));
  if(location.protocol==='file:')$('sync-cv').href='https://asaya.netlify.app/ASAYA.pdf';setMode('explore');initContinuity();
 
 })();
