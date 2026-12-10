@@ -8,7 +8,7 @@
     /    _____\
 =========================
 Haytham Asaya
-V 17.3
+V 18
 =========================
 -->
 <html lang="en">
@@ -575,6 +575,75 @@ nav{border-color:var(--line)}
 #sync-inspector p{font-size:12px;color:var(--mute);margin:8px 0}
 #sync-inspector button{font:inherit;color:var(--fg);background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:36px}
 </style>
+<style id="sync-continuity-style">
+/* Scoped interaction design. No game, gallery media or contact-form overrides. */
+#sync-reset{font-size:21px!important;letter-spacing:2px;min-width:44px;min-height:44px!important}
+#sync-tools,#sync-history,#sync-recovery,#sync-notice,#sync-explore{grid-column:1/-1;min-width:0}
+.hero #sync-explore{grid-row:5}.hero .sync-console:not(:has(#sync-answer:not([hidden]))) #sync-explore{grid-row:2}
+#sync-explore>summary{font-size:12px;color:var(--mute);cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+#sync-explore>summary::after{content:'+';font-size:17px}#sync-explore[open]>summary::after{content:'\2212'}
+.hero .sync-console:not(:has(#sync-answer:not([hidden]))) #sync-explore>summary{display:none}
+#sync-explore .sync-default-modes{border:0!important;padding:0!important;margin:0!important}
+#cap-lens #sync-explore{display:none}
+#sync-tools{grid-row:8}#sync-history{grid-row:9}#sync-recovery{grid-row:10}#sync-notice{grid-row:11}#sync-inspector{grid-row:12}
+#sync-console .sync-brief{grid-row:7;color:var(--fg);border:1px solid var(--line);border-radius:13px;background:var(--bg);padding:0;margin:3px 0 0;overflow:hidden;font-size:13px}
+.sync-brief>summary{display:flex;align-items:center;gap:12px;min-height:61px;padding:12px 14px;cursor:pointer;list-style:none}
+.sync-brief>summary::-webkit-details-marker,#sync-explore>summary::-webkit-details-marker{display:none}
+.sync-brief>summary>span:first-child{min-width:0;flex:1}.sync-eyebrow{display:block;color:var(--mute);font-size:9px;letter-spacing:.13em;font-weight:650;margin-bottom:3px}
+#sync-brief-title{font-size:14px;line-height:1.4;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sync-brief-count{font-size:11px;color:var(--mute);white-space:nowrap}
+.sync-chevron{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 3px 4px;flex:none}
+.sync-brief[open] .sync-chevron{transform:rotate(225deg);margin-bottom:0}.sync-brief[open]>summary{border-bottom:1px solid var(--line)}
+.sync-brief-body{padding:14px}.sync-brief dl{display:grid;grid-template-columns:116px minmax(0,1fr);gap:10px 12px;margin:0 0 14px;line-height:1.55}.sync-brief dt{color:var(--mute);font-size:12px}.sync-brief dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sync-control-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#sync-console .sync-solid,#sync-console .sync-quiet,#sync-console .sync-tool-links button{font:inherit;font-size:12px;font-weight:550;min-height:44px;line-height:1.35;padding:9px 13px;border-radius:9px;cursor:pointer;touch-action:manipulation}
+#sync-console .sync-solid{background:var(--sync-color);color:var(--on);border:1px solid var(--sync-color)}
+#sync-console .sync-quiet,#sync-console .sync-tool-links button{background:transparent;color:var(--fg);border:1px solid var(--line)}
+#sync-console button:disabled{opacity:.45;cursor:default}
+#sync-console .sync-quiet:hover:not(:disabled),#sync-console .sync-tool-links button:hover:not(:disabled){border-color:var(--sync-color)}
+#sync-console label{display:block;font-size:12px;font-weight:600;margin:12px 0 6px}
+#sync-brief-editor input,#sync-brief-editor textarea{font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 12px;min-height:44px;background:var(--card);border-radius:9px;resize:vertical}
+#sync-brief-editor textarea{min-height:72px;max-height:250px}
+#sync-console .sync-caption{font-size:12px;color:var(--mute);line-height:1.6;margin:8px 0 0;max-width:72ch;white-space:normal}
+#sync-tools{border-top:1px solid var(--line);padding-top:12px}.sync-tool-links{display:flex;flex-wrap:wrap;gap:7px}
+#sync-settings,#sync-reset-confirm{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+#sync-console .sync-save-label{display:flex;gap:10px;align-items:center;font-size:13px;margin:0;cursor:pointer;min-height:44px}
+#sync-keep{width:18px;height:18px;margin:0;accent-color:var(--sync-color)}.sync-save-label small{color:var(--mute);font-weight:400;margin-left:5px}
+#sync-history{padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:13px;margin:0;font-size:13px}
+.sync-history-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+#sync-history details{border-top:1px solid var(--line);padding:4px 0}
+#sync-history summary{cursor:pointer;min-height:44px;display:flex;align-items:center;line-height:1.5;overflow-wrap:anywhere}
+#sync-history-list p{font-size:13px;line-height:1.65;white-space:pre-wrap;margin:8px 0 14px;overflow-wrap:anywhere}
+#sync-recovery{padding:14px;border:1px solid var(--sync-color);border-radius:12px;background:var(--bg);font-size:14px}
+#sync-chips{align-items:flex-start}#sync-console #sync-chips>button,#sync-chips .sync-more-choices button{min-height:44px}
+.sync-more-choices{font-size:12px}.sync-more-choices>summary{cursor:pointer;min-height:44px;padding:10px 8px;display:flex;align-items:center;color:var(--mute)}
+.sync-more-choices>div{display:flex;flex-wrap:wrap;gap:6px}.sync-more-choices[open]{flex-basis:100%}
+.sync-answer-blocks details{margin-top:8px;border:1px solid var(--line);border-radius:11px;background:var(--bg);overflow:hidden}
+.sync-answer-blocks summary{padding:11px 13px;min-height:44px;cursor:pointer;font-size:14px;font-weight:600}
+.sync-answer-blocks p{margin:0;padding:0 13px 12px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}.sync-answer-blocks p strong{font-weight:650}
+#sync-console :is(summary,button,input,textarea):focus-visible{outline:2px solid var(--sync-color);outline-offset:3px}
+#cap-lens{max-height:min(90dvh,calc(var(--sync-visible-height,100dvh) - 12px))}
+#cap-lens .cap-lens-head{position:sticky;top:0;z-index:9;background:var(--card)}
+#cap-lens .sync-input{position:sticky;bottom:0;z-index:7;background:var(--card);box-shadow:0 5px 0 5px var(--card)}
+#cap-lens #sync-task{margin-top:14px}#cap-lens #sync-tools,#cap-lens #sync-history,#cap-lens #sync-recovery{margin-top:14px}
+@media(max-width:600px){
+ .hero .sync-console:not(:has(#sync-answer:not([hidden]))) #sync-explore{grid-row:3}
+ #sync-console .sync-brief>summary{gap:9px;padding:11px 12px}#sync-brief-count{font-size:10px}
+ .sync-brief-body{padding:12px}.sync-brief dl{grid-template-columns:1fr;gap:3px}.sync-brief dd{margin-bottom:10px}
+ #sync-brief-actions{gap:6px}#sync-brief-actions button{flex:1;padding-inline:8px;white-space:nowrap}
+ #sync-tools .sync-tool-links{display:grid;grid-template-columns:1fr 1fr}.sync-tool-links button{text-align:left}
+ #cap-lens{bottom:var(--sync-keyboard-inset,0px);max-height:min(92dvh,calc(var(--sync-visible-height,100dvh) - 12px))}
+}
+
+ #sync-console:has(#sync-tools:not([hidden])){z-index:30}
+/* Options popover: anchored to the actual trigger in both console locations. */
+#sync-console #sync-tools{grid-area:auto;position:absolute;top:var(--sync-menu-top,56px);right:var(--sync-menu-right,12px);z-index:20;width:min(290px,calc(100% - 24px));max-height:min(65dvh,460px);overflow:auto;overscroll-behavior:contain;margin:0;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 32px #0003;text-align:left}
+#sync-console #sync-tools .sync-tool-links{display:grid;grid-template-columns:1fr;gap:4px}
+#sync-console #sync-tools .sync-tool-links button{text-align:left;border-color:transparent;width:100%}
+#sync-console #sync-tools .sync-tool-links button:hover:not(:disabled){border-color:var(--line);background:var(--bg)}
+#sync-console #sync-tools #sync-history{margin:8px 0 0;padding:10px}
+
+</style>
 </head>
 <body>
 <dialog id="cap-lens" aria-labelledby="cap-lens-title"><div class="cap-lens-shell"><div class="cap-lens-head"><div><div class="cap-lens-kicker">CAPABILITY / SYNC</div><h2 id="cap-lens-title"></h2></div><button type="button" id="cap-lens-close" autofocus aria-label="Close details panel">×</button></div><div id="cap-lens-content"><div id="project-art" hidden><div id="project-media"></div><p id="project-media-error" hidden>Artwork is unavailable. You can still explore the project below.</p></div><div id="cap-lens-conversation"><div id="cap-lens-preview" hidden><details><summary>About this capability</summary><p id="cap-lens-preview-text"></p></details><p class="cap-lens-note">Your conversation is still active. Continue it below whenever you're ready.</p></div><div id="cap-lens-host"></div></div></div></div></dialog>
@@ -584,14 +653,37 @@ nav{border-color:var(--line)}
 <main>
 <header class="hero w">
   <div class="sync-console" id="sync-console" aria-label="SYNC portfolio intelligence">
-    <div class="sync-head"><div class="sync-orb" aria-hidden="true"><span>✦</span></div><div><div class="sync-brand">SYNC</div></div><button type="button" class="sync-text" id="sync-reset" aria-label="Reset personalized view">Reset ↺</button></div>
+    <div class="sync-head"><div class="sync-orb" aria-hidden="true"><span>✦</span></div><div><div class="sync-brand">SYNC</div></div><button type="button" class="sync-text" id="sync-reset" aria-label="SYNC options" aria-expanded="false" aria-controls="sync-tools">···</button></div>
     <div class="sync-prompt">What would you like to do?</div>
     <div class="sync-answer" id="sync-answer" hidden><div id="sync-turn" hidden></div><div id="sync-result" role="status" aria-live="polite"></div><button type="button" id="sync-read-more" aria-controls="sync-result" aria-expanded="false" hidden><span>Read full answer</span><i aria-hidden="true"></i></button></div>
     <div class="sync-input"><textarea rows="1" id="sync-query" maxlength="4000" aria-label="Ask or command SYNC" placeholder="Ask SYNC…" autocomplete="off" enterkeyhint="send"></textarea><button type="button" id="sync-send" aria-label="Run command">↗</button></div>
     <div id="sync-chips" class="sync-modes" aria-label="Suggested next steps"></div>
-    <div class="sync-modes sync-default-modes" role="group" aria-label="Choose an experience"><button type="button" data-mode="explore" aria-pressed="true">Explore</button><button type="button" id="sync-cap-button">Capabilities</button><button type="button" data-mode="hire" aria-pressed="false">I'm hiring</button><button type="button" data-mode="project" aria-pressed="false">I have a project</button><button type="button" data-mode="surprise" aria-pressed="false">Surprise me ✦</button></div>
+    <details id="sync-explore" open><summary>Explore more</summary><div class="sync-modes sync-default-modes" role="group" aria-label="Choose an experience"><button type="button" data-mode="explore" aria-pressed="true">Explore</button><button type="button" id="sync-cap-button">Capabilities</button><button type="button" data-mode="hire" aria-pressed="false">I'm hiring</button><button type="button" data-mode="project" aria-pressed="false">I have a project</button><button type="button" data-mode="surprise" aria-pressed="false">Surprise me ✦</button></div></details>
     <div id="sync-preview" class="sync-preview" hidden><button type="button" class="sync-view" id="sync-view-work">View selected work ↓</button></div>
-    <div id="sync-task" class="sync-task" hidden aria-live="polite"></div>
+    <details id="sync-task" class="sync-task sync-brief" hidden>
+ <summary><span><span class="sync-eyebrow">YOUR BRIEF</span><strong id="sync-brief-title">Your project</strong></span><span id="sync-brief-count"></span><span class="sync-chevron" aria-hidden="true"></span></summary>
+ <div class="sync-brief-body">
+  <dl id="sync-brief-values"></dl>
+  <div id="sync-brief-editor" hidden>
+   <p class="sync-caption">Edit what SYNC understands. Changes also update an unedited project draft.</p>
+   <label for="brief-target">Project / platform</label><input id="brief-target" maxlength="4000" placeholder="For example, our WordPress website">
+   <label for="brief-goal">Goal</label><textarea id="brief-goal" rows="2" maxlength="4000" placeholder="What should it accomplish?"></textarea>
+   <label for="brief-context">Audience / context</label><textarea id="brief-context" rows="2" maxlength="4000" placeholder="Who is it for?"></textarea>
+   <label for="brief-limits">Budget, timing &amp; constraints</label><textarea id="brief-limits" rows="2" maxlength="4000" placeholder="Keep the details that matter to you"></textarea>
+   <div class="sync-control-row"><button type="button" class="sync-solid" id="sync-brief-save">Save changes</button><button type="button" class="sync-quiet" id="sync-brief-cancel">Cancel edit</button></div>
+  </div>
+  <div id="sync-brief-actions" class="sync-control-row"><button type="button" class="sync-quiet" id="sync-brief-edit">Edit details</button><button type="button" class="sync-quiet" id="sync-brief-pause">Pause</button><button type="button" class="sync-solid" id="sync-brief-review">Review message</button></div>
+ </div>
+</details>
+<div id="sync-tools" class="sync-toolbox" hidden>
+ <div class="sync-tool-links"><button type="button" id="sync-history-toggle" aria-expanded="false" aria-controls="sync-history">Recent answers</button><button type="button" id="sync-undo" disabled>Undo last change</button><button type="button" id="sync-start-over">Start over</button></div>
+ <div id="sync-settings" hidden><label class="sync-save-label"><input type="checkbox" id="sync-keep"><span>Keep progress in this tab <small>Optional</small></span></label><p class="sync-caption">Off by default. When enabled, SYNC's recent answers, project progress and contact draft (including details you enter) are saved in this browser tab for up to 8 hours after your last change. Avoid shared devices. Nothing is sent until you submit the contact form. Consent is never saved.</p><p id="sync-storage-status" class="sync-caption" role="status"></p></div>
+ <div id="sync-reset-confirm" hidden><strong>Start a new conversation?</strong><p class="sync-caption">Clears SYNC's memory and saved session. Your manual form edits stay intact.</p><div class="sync-control-row"><button type="button" class="sync-solid" id="sync-keep-working">Keep working</button><button type="button" class="sync-quiet" id="sync-clear-confirm">Clear conversation</button></div></div>
+<section id="sync-history" aria-label="Recent SYNC answers" hidden><div class="sync-history-head"><strong>Recent answers</strong><button type="button" id="sync-history-close" class="sync-quiet" aria-label="Close recent answers">Close</button></div><div id="sync-history-list"></div><p class="sync-caption">Up to 8 answers. Viewing an answer never repeats its actions.</p></section>
+</div>
+<div id="sync-recovery" class="sync-recovery" hidden><strong>You have unfinished progress.</strong><p class="sync-caption">Resume it in this tab, or discard it to start fresh. Typing a new request also starts fresh.</p><div class="sync-control-row"><button type="button" class="sync-solid" id="sync-resume-saved">Resume</button><button type="button" class="sync-quiet" id="sync-discard-saved">Discard</button></div></div>
+<p id="sync-notice" class="sync-caption" role="status" aria-live="polite" hidden></p>
+
   </div>
   <span class="tag" id="sync-tag">Designer · Developer · Strategist</span>
   <h1><span class="l"><span>Haytham</span></span><span class="l"><span class="g">Asaya</span></span></h1>
@@ -1362,8 +1454,19 @@ function createSyncKernel(DB, environment = {}) {
       .replace(/\s+/g,' ').replace(/[?!.]+$/,'').trim();
     return t;
   }
-  const yes=t=>/^(?:yes|yeah|sure|yup|absolutely|certainly|of course|okay|ok|alright|why not|go ahead|do it|let us do it|sounds good)(?:[ ,]+(?:please|go ahead|do it|thanks|thank you|that works|sounds good))*$/.test(t);
+  // An affirmative reply may contain several agreeing speech acts. Match the
+  // complete turn, never a positive substring of a refusal or a new request.
+  const agreement='(?:yes|yeah|sure|yup|absolutely|certainly|of course|okay|ok|alright|why not|go ahead|do it|let us do it|sounds good|that works)';
+  const agreementTurn=new RegExp('^'+agreement+'(?:[ ,.!?;]+(?:'+agreement+'|please|thanks|thank you))*$');
+  const yes=t=>agreementTurn.test(t);
   const no=t=>/^(?:no|nope|nah|not now|no thanks|no thank you|not yet|maybe later)$/.test(t);
+  // A vocative is courtesy, not part of the approval. Strip only recognized
+  // address nouns at the edge of a pending confirmation, not arbitrary words.
+  // Mixed agreement/refusal and extra requests must never authorize a draft.
+  const addressNoun='(?:(?:my |dear )?(?:friend|mate|buddy|pal|honey|hon|sweetie|sweetheart|darling|dear|love|babe|bro|dude|boss|chief|sir|madam|sync|haytham))';
+  const addressEnd=new RegExp('[ ,.!?;]+'+addressNoun+'$','i');
+  const addressStart=new RegExp('^'+addressNoun+'[ ,.!?;]+','i');
+  function confirmationCore(t){return t.replace(addressStart,'').replace(addressEnd,'').trim();}
   const skip=t=>/^(?:skip(?: this(?: step)?)?|not sure(?: yet)?|i do not know(?: yet)?|undecided|no idea|no budget yet|flexible)$/.test(t);
   const question=t=>/^(?:(?:and|so|okay|ok) )*(?:what|who|whose|where|when|why|how|which|is|are|do|does|did|can|could|would|should|has|have)\b/.test(t);
   const negated=t=>/\b(?:not|never)\b/.test(t);
@@ -1692,6 +1795,16 @@ function createSyncKernel(DB, environment = {}) {
     const scope=scopeFrame(questionBody(t));if(scope)return scope;
     const embeddedProperty=questionBody(t).match(/^(?:what|which) (his|your|my|haytham's) (name|job|role|employer|company|age|location|skills|languages) (?:is|are)$/);
     if(embeddedProperty){const subject=entity(embeddedProperty[1]);if(subject)return op('query',{subject,relation:embeddedProperty[2]});}
+    // Explicit acceptance/refusal of a pending confirmation takes precedence
+    // over a social interpretation such as "okay". Literal slots are excluded.
+    const confirmation=ctx.pending&&({'offer':'accept-offer','confirmDraft':'confirm-draft','confirm-name':'confirm-name'}[ctx.pending.kind]);
+    if(confirmation){
+      const core=confirmationCore(t);
+      if(yes(core)||no(core))return op(confirmation,{accept:yes(core)});
+      // A mixed or qualified answer beginning with agreement is not consent.
+      // Keep the offer rather than reclassifying the reply as a new task.
+      if(/^(?:yes|yeah|yup|sure|okay|ok|absolutely|certainly|of course|alright|why not)\b/.test(core)&&!/[?]/.test(original)&&/\b(?:but|except|unless|not|never|no|maybe|wait|later)\b/.test(core))return op('unknown',{raw:original,preservePredicate:true});
+    }
     const sf=social(t);
     const persona=!sf&&personaFrame(t);if(persona&&!(ctx.pending?.kind==='contact'&&ctx.pending.slot==='body'&&!/^how are you\b/.test(t)))return persona;
     const communication=communicationFrame(t);if(communication)communication.raw=original;
@@ -1704,9 +1817,6 @@ function createSyncKernel(DB, environment = {}) {
       if(communication&&p.kind!=='contact')return negated(t)?{...communication,mode:'decline'}:communication;
       if(communication&&p.kind==='contact'&&p.slot!=='body')return negated(t)?{...communication,mode:'decline'}:communication;
       if(p.kind==='contact'&&p.slot==='name'&&/^[A-Z][a-z]{1,24}$/.test(original)&&!social(plain(original)))return op('capture',{workflow:'contact',slot:'name',raw:original,facts:{}});
-      if(p.kind==='confirm-name'){
-        if(yes(t)||no(t))return op('confirm-name',{accept:yes(t)});
-      }
       if(p.kind==='contact'&&p.slot==='body'){
         if(sf)return op('social',{kind:sf});
         if(/^(?:tell (?:me )?(?:a )?joke|what (?:time|is the time)|how are you|what is my name|what was my question)/.test(t))return compile(original,{...options,noContext:true});
@@ -1718,8 +1828,6 @@ function createSyncKernel(DB, environment = {}) {
         if(f.name||f.email)return op('capture',{workflow:'contact',slot:p.slot,raw:original,facts:f});
         if(!isQ)return op('capture',{workflow:'contact',slot:p.slot,raw:original,facts:f});
       }
-      if(p.kind==='offer'&&(yes(t)||no(t)))return op('accept-offer',{accept:yes(t)});
-      if(p.kind==='confirmDraft'&&(yes(t)||no(t)))return op('confirm-draft',{accept:yes(t)});
       if(p.kind==='hire'&&!isQ&&!sf&&!/^(?:prepare|write|compose|fill|review|open|tell|show|play|get in touch)\b/.test(t))return op('assess-requirements',{raw:original});
       if(p.kind==='plan'&&!isQ&&!sf&&!communication&&!/^(?:prepare|write|compose|fill|review|open|tell|show|play|get in touch)\b/.test(t))return op('capture',{workflow:'plan',slot:p.slot,raw:original,facts:factsFrom(original)});
       if(p.kind==='reference'&&!isQ&&!sf)return op('resolve-reference',{raw:original});
@@ -1962,7 +2070,9 @@ function createSyncKernel(DB, environment = {}) {
       (broad?'Haytham connects design, code, commerce, analytics and growth. The visual projects are a small sample, not the limit of his capabilities.\n\n':'Based on his documented tools, a potential approach is:\n\n')+
       selected.map(c=>c.name+' - '+c.tools.join(', ')+'.\n'+c.build+'.'+(broad?'':'\nApproach: '+c.method+'.\nMeasure: '+c.measure+'.')).join('\n\n')+
       (broad?'':'\n\nScope: '+limit(selected[0]));
-    return reply(text,['How would you approach it?','What are the risks?','Plan a project','Prepare message'],[],'capabilities-owner');
+    const r=reply(text,['How would you approach it?','What are the risks?','Plan a project','Prepare message'],[],'capabilities-owner');
+    if(!part)r.presentation={kind:'capabilities',sourceText:text,intro:broad?'Explore the capabilities behind Haytham\'s work.':'These documented capabilities are relevant to your goal.',items:selected.map(c=>({name:c.name,tools:c.tools.join(' \u00b7 '),build:c.build,method:c.method,measure:c.measure,limit:limit(c)}))};
+    return r;
   }
   function tourReply(next){
     const parts=['who','skills','projects','career','results','hobbies'];
@@ -1976,7 +2086,7 @@ function createSyncKernel(DB, environment = {}) {
     if(!state.task)return reply('What kind of project are you considering?',['I have a project']);
     const missing=planSlots.find(([k])=>!state.task[k]);
     if(missing){state.pending={kind:'plan',slot:missing[0]};return reply(missing[1],['Skip','Show plan','Pause planning'],[],'plan');}
-    state.pending={kind:'confirmDraft'};return reply(planText(state.task)+'\n\nWould you like me to turn this into a message for Haytham?',['Yes','No','Show related work'],[],'plan');
+    state.pending={kind:'confirmDraft'};const r=reply(planText(state.task)+'\n\nWould you like me to turn this into a message for Haytham?',['Yes','No','Show related work'],[],'plan');r.displayText='Your brief is ready. Would you like me to turn it into a message for Haytham?';return r;
   }
   function startPlan(target){
     if(state.questionFlow)return reply('Your contact draft is still active. Finish it or cancel before starting a separate project.',['Cancel']);
@@ -2031,7 +2141,7 @@ function createSyncKernel(DB, environment = {}) {
     if(state.task)state.task.paused=true;state.pending=null;state.escalation=null;state.clarify=null;
     for(const k of ['name','email']){const el=field(k);if(el?.value?.trim()&&!state.facts[k]&&(k!=='email'||emailRe.test(el.value)))state.facts[k]=el.value.trim();}
     const existing=field('message');const manual=existing?.value&&existing.value!==owned.get('message')?existing.value:'';
-    state.message={subject:({question:'Question for Haytham',quote:'Quote inquiry',meeting:'Meeting request',callback:'Callback request',hiring:'Hiring inquiry',project:'Project inquiry',collaboration:'Collaboration inquiry'}[purpose]||'Message for Haytham'),body:body||manual||''};
+    state.message={subject:({question:'Question for Haytham',quote:'Quote inquiry',meeting:'Meeting request',callback:'Callback request',hiring:'Hiring inquiry',project:'Project inquiry',collaboration:'Collaboration inquiry'}[purpose]||'Message for Haytham'),body:body||manual||'',source:state.task&&body===planText(state.task)?'project':null};
     state.draft=null;return promptContact();
   }
   function promptContact(){
@@ -2076,7 +2186,7 @@ function createSyncKernel(DB, environment = {}) {
     if(note)note.textContent=kept?'Your existing edits are preserved. Review before sending.':'Review the details, tick consent yourself, and send when ready. Nothing has been sent.';
   }
   function clearDraft(){for(const [k,v] of owned){if(field(k)?.value===v)field(k).value='';}owned.clear();if($('sync-draft-banner'))$('sync-draft-banner').hidden=true;}
-  function reset(){clearDraft();state=initial();}
+  function reset(){clearDraft();state=initial();journal.length=0;issued.clear();}
   function startHiring(raw=''){
     if(state.questionFlow)return promptContact();if(state.task)state.task.paused=true;state.pending={kind:'hire'};state.escalation=null;state.clarify=null;state.hiring='';
     if(raw&&raw.split(/\s+/).length>3)return assessRequirements(raw);
@@ -2155,7 +2265,17 @@ function createSyncKernel(DB, environment = {}) {
     const r=offerContact('question',text);r.text='That detail is not in the information I have. Would you like me to prepare a question for Haytham to review and answer?';return r;
   }
   function unknownReply(raw,subject=null){
-    const t=normalize(raw),recovery=recoverEvidence(raw,subject),pending=state.pending;
+    const t=normalize(raw),pending=state.pending;
+    if(pending?.kind==='offer'&&!question(t)){
+      const r=reply('The offer is still open. Would you like me to prepare the '+(state.escalation?.kind==='question'?'question':'message')+' for Haytham?',['Yes','No thanks'],[],'contact');r.preserve=true;return r;
+    }
+    if(pending?.kind==='confirm-name'&&!question(t)){
+      const r=reply('Should I remember '+pending.value+' as your name?',['Yes','No'],[],'memory');r.preserve=true;return r;
+    }
+    if(pending?.kind==='confirmDraft'&&state.task&&!question(t)){
+      const r=promptPlan();r.text='Your project plan is still saved. '+r.text;r.preserve=true;return r;
+    }
+    const recovery=recoverEvidence(raw,subject);
     if(recovery.lines.length){
       const r=reply(recovery.lines.join('\n\n')+(question(t)?'\n\nThat is what I can establish from the portfolio; I don’t want to guess at details it doesn’t document.':''),recovery.topics.concat(['Prepare message']),[],'evidence');r.preserve=!!pending;return r;
     }
@@ -2171,6 +2291,7 @@ function createSyncKernel(DB, environment = {}) {
   function execute(n){
     switch(n.op){
       case 'empty':case 'help':return helpReply();
+      case 'tour':return tourReply(false);
       case 'scope':{
         if(n.subject==='owner')return capabilityReply(caps.map(x=>x.id),null,true);
         if(n.relation==='limits')return reply('I work with the documented portfolio and local calculations. I cannot browse live information, place calls, send messages automatically or verify undocumented claims. I can help prepare a question for Haytham if needed.',['Capabilities','Prepare message'],[],'help');
@@ -2321,6 +2442,9 @@ function createSyncKernel(DB, environment = {}) {
         if(missing.length){
           const unresolved=[];
           for(const raw of missing){
+            // A short, non-request tail after a courtesy is conversational address,
+            // not an unanswered question. Preserve explicit questions and actions.
+            if(n.style==='courtesy'&&n.items.some(x=>x.node.op==='social')&&normalize(raw).split(/\s+/).length<=3&&!/[?]/.test(raw)&&!question(normalize(raw))&&!/\b(?:want|need|please|tell|show|send|call|help|find|give|make|build|contact|explain|calculate|open|hire|plan|work|ask|know|looking|looking for)\b/i.test(raw))continue;
             const recovered=recoverEvidence(raw);
             if(recovered.lines.length){texts.push(...recovered.lines);texts.push('That does not establish the specific detail in “'+raw+'”.');chips=unique(chips.concat(recovered.topics));}
             else if(recoveryAssistant(raw)){texts.push('I can help with portfolio questions, calculations, planning and contact drafts here. I cannot perform tasks outside this page.');}
@@ -2333,7 +2457,7 @@ function createSyncKernel(DB, environment = {}) {
             }else if(!chips.length)chips=neutral;
           }
         }
-        const r=reply(texts.join('\n\n'),chips,actions,topic||'social');if(!substantive)r.preserve=true;return r;
+        const r=reply(texts.join('\n\n'),chips,actions,topic||'social');if(!substantive){r.preserve=true;if(!state.pending&&!missing.some(x=>question(normalize(x)))&&texts.length===1&&/^Hi.*!$/.test(texts[0]))r.text+=' How can I help?';}return r;
       }
       case 'sequence':{
         const pure=new Set(['reasons','properties','explain-answer','calculate','math-error','clock','fact','query','verify','capability-proof','capabilities','project','count','city-jobs','job-duration','conversion','conversion-missing','identity','software-age','weather','social','persona','unknown','communicate']);
@@ -2348,7 +2472,7 @@ function createSyncKernel(DB, environment = {}) {
   }
   function control(command){
     if(/^(?:forget|reset|clear)/.test(command)){reset();return reply('Temporary conversation memory and unchanged auto-filled fields are cleared. Manual form edits are preserved.',neutral,[{type:'reset'}]);}
-    if(command.startsWith('show'))return reply(state.task?planText(state.task):'No project plan has been started.',['Resume planning','Prepare message']);
+    if(command.startsWith('show')){if(state.pending?.kind==='confirmDraft'&&state.task)return promptPlan();return reply(state.task?planText(state.task):'No project plan has been started.',['Resume planning','Prepare message']);}
     if(/^(?:review|open)/.test(command))return execute(op('review-draft'));
     if(command.startsWith('skip')){
       if(state.pending?.kind==='plan')return capture({workflow:'plan',slot:state.pending.slot,raw:'Not sure yet',facts:{}});
@@ -2465,10 +2589,14 @@ function createSyncKernel(DB, environment = {}) {
   }
   function interpret(raw,options={}){
     const original=String(raw).trim();const base=interpretAtomic(original,options);
-    if(options.suggestion||options.single||!original||original.length>1200||base.op==='learn'||base.op==='limit')return base;
+    if(options.suggestion||options.single||!original||original.length>1200||['learn','limit','confirm-draft','confirm-name','accept-offer'].includes(base.op))return base;
     if(/["\u201c\u201d]|https?:\/\/|\S@\S/.test(original))return base;
     let rest=original,items=[];
     for(let i=0;i<3;i++){const c=courtesyPrefix(rest);if(!c)break;items.push({raw:c.head,node:op('social',{kind:c.kind})});rest=c.tail;}
+    if(items.length&&items[0].node.kind==='greet'&&!directQuestion(rest)){
+      const address=rest.match(/^((?:[\p{L}]+[ ,]+){1,3})(?=(?:what|who|whose|where|when|why|how|which|is|are|does|do|did|can|could|would|should)\b)/iu);
+      if(address&&!/\b(?:want|need|please|tell|show|send|call|help|find|give|make|build|contact|explain|ask|know|not|never|no)\b/i.test(address[1]))rest=rest.slice(address[0].length);
+    }
     const segments=independentParts(rest);
     if(base.op==='social'&&(!items.length||!directQuestion(rest)))return base;
     if(!items.length&&segments.length<2)return base;
@@ -2517,9 +2645,9 @@ function createSyncKernel(DB, environment = {}) {
     const r=offerContact(e.kind==='hire'?'hiring':'collaboration');state.escalation.body=engagementText();r.text='I can prepare an inquiry with the details you shared. Would you like to review a draft for Haytham?';return r;
   }
 
-  function ask(raw,suggestion=false){
+  function askUnsafe(raw,suggestion=false,directNode=null){
     const begin=tick();proof=[];
-    const node=interpret(raw,{suggestion});
+    const node=directNode||interpret(raw,{suggestion});
     const previousTrace=state.trace;let response;
     if(state.pending?.kind==='choose'&&!['choose','accept-offer','unknown','social','composition','repeat','control','acknowledge','inspect','explain-step','explain-answer'].includes(node.op)&&question(normalize(raw))){state.pending=null;state.clarify=null;}
     try{response=validate(execute(node));}catch(e){response=reply('I could not complete that request. Your form has not been submitted.',['Help','Prepare message']);response.error=e.message;}
@@ -2537,7 +2665,7 @@ function createSyncKernel(DB, environment = {}) {
     state.turns.push({raw:privateValue?'[visitor details]':String(raw).slice(0,400),operation:node.op});if(state.turns.length>30)state.turns.shift();
     return response;
   }
-  function enterMode(mode){
+  function enterModeUnsafe(mode){
     if(state.questionFlow)return reply('Your contact draft is still active. Continue it or cancel before changing tasks.',['Help','Cancel']);
     if(mode==='project'){state.hiring=null;if(state.task){state.task.paused=false;const r=promptPlan();state.last=r;return r;}const r=startPlan('Your project');state.last=r;return r;}
     if(mode==='hire'){const r=startHiring();state.last=r;return r;}
@@ -2555,10 +2683,165 @@ function createSyncKernel(DB, environment = {}) {
     const r=capabilityReply(valid);state.last=r;state.topic=r.topic;return {busy:false,response:r};
   }
   function pause(){if(state.questionFlow)return;if(state.task)state.task.paused=true;state.pending=null;state.escalation=null;state.clarify=null;}
+  // Continuity layer: bounded transactions, explicit UI commands and opt-in snapshots.
+  const clone=v=>JSON.parse(JSON.stringify(v));
+  const journal=[],issued=new Map();let ticket=0;
+  const formKeys=['name','email','subject','message'];
+  const pendingKinds=new Set(['plan','contact','offer','confirmDraft','confirm-name','reference','choose','hire','engagement']);
+  const keepKeys=[...Object.keys(initial()),'explanation','contentTopic','engagement','hiring'];
+  const formValues=()=>Object.fromEntries(formKeys.map(k=>[k,field(k)?.value||'']));
+  const checkpoint=()=>({state:clone(state),owned:[...owned],fields:formValues()});
+  const signature=s=>JSON.stringify([s.facts,s.task,s.pending,s.message,s.draft,s.questionFlow,s.escalation,s.engagement,s.hiring,s.aliases]);
+  function checkState(s){
+    if(!s||typeof s!=='object'||Array.isArray(s)||!s.facts||typeof s.facts!=='object')throw Error('Invalid conversation state');
+    if(!Array.isArray(s.capFocus)||s.capFocus.some(x=>typeof x!=='string')||!Array.isArray(s.turns)||!s.aliases||typeof s.aliases!=='object')throw Error('Invalid memory fields');
+    if(Object.values(s.facts).some(v=>typeof v!=='string'||v.length>12000))throw Error('Invalid visitor details');
+    if(s.pending?.options&&(!Array.isArray(s.pending.options)||s.pending.options.some(v=>typeof v!=='string')))throw Error('Invalid choices');
+    if(s.pending&&!pendingKinds.has(s.pending.kind))throw Error('Invalid pending step');
+    if(s.pending?.kind==='plan'&&(!s.task||!['goal','context','limits'].includes(s.pending.slot)))throw Error('Project step has no project');
+    if(s.pending?.kind==='contact'&&(!s.questionFlow||!s.message||!['body','name','email'].includes(s.pending.slot)))throw Error('Contact step has no draft');
+    if(s.pending?.kind==='confirmDraft'&&!s.task)throw Error('Missing project');
+    if(s.task)for(const k of ['target','goal','context','limits','initial'])if(s.task[k]!=null&&(typeof s.task[k]!=='string'||s.task[k].length>12000))throw Error('Invalid project field');
+    if(s.last&&(typeof s.last.text!=='string'||!Array.isArray(s.last.chips)||s.last.chips.some(v=>typeof v!=='string')))throw Error('Invalid saved answer');
+    if(s.draft)for(const k of formKeys)if(typeof s.draft[k]!=='string')throw Error('Invalid draft');
+    if(JSON.stringify(s).length>120000)throw Error('Conversation capacity reached');
+  }
+  function rewind(saved){
+    // Never rewind a visitor's manual form edits, or grant consent.
+    for(const k of formKeys){const el=field(k);if(el&&(!el.value||el.value===owned.get(k)))el.value=saved.fields[k]||'';}
+    state=clone(saved.state);owned.clear();saved.owned.forEach(([k,v])=>owned.set(k,v));
+    const banner=$('sync-draft-banner');if(banner)banner.hidden=!state.draft;
+    issued.clear();
+  }
+  function transactional(fn){
+    const before=checkpoint();let r;
+    try{r=fn();if(r?.error)throw Error(r.error);checkState(state);}
+    catch(e){rewind(before);return decorate({...reply('That change was not completed. Your previous details are still here.',['Help','Show plan','Prepare message']),error:String(e.message||e),rolledBack:true});}
+    if(!(r.actions||[]).some(a=>a.type==='reset')&&signature(before.state)!==signature(state)){journal.push(before);if(journal.length>6)journal.shift();}
+    return decorate(r);
+  }
+  function confirmationNode(accept){
+    const kind=state.pending?.kind;
+    if(kind==='confirmDraft')return op('confirm-draft',{accept});
+    if(kind==='confirm-name')return op('confirm-name',{accept});
+    if(kind==='offer'||state.escalation)return op('accept-offer',{accept});
+    return op('acknowledge');
+  }
+  function choiceNode(label){
+    const k=key(label);
+    if(['yes','yes please','yes prepare it','ask haytham'].includes(k))return confirmationNode(true);
+    if(['no','no thanks'].includes(k))return confirmationNode(false);
+    const commands={'skip':'skip','cancel':'cancel','pause planning':'pause planning','resume planning':'resume planning','show plan':'show plan'};
+    if(commands[k])return op('control',{command:commands[k]});
+    const fixed={
+      'help':op('help'),'prepare message':op('start-contact'),'review draft':op('review-draft'),
+      'plan a project':op('start-plan',{target:'Your project'}),'i have a project':op('start-plan',{target:'Your project'}),
+      'i m hiring':op('start-hiring',{raw:''}),"i'm hiring":op('start-hiring',{raw:''}),
+      'inspect sync':op('inspect'),'what can you do':op('help'),
+      'explore':op('tour'),'everything':op('tour'),'next':op('continue',{raw:'next'}),'another one':op('joke'),
+      'back to projects':op('action',{action:{type:'navigate',value:'projects'}}),
+      'view projects':op('action',{action:{type:'navigate',value:'projects'}}),
+      'open contact form':op('action',{action:{type:'navigate',value:'contact'}}),
+      'play star sync':op('action',{action:{type:'navigate',value:'star-sync'}}),
+      'pricing':op('offer-contact',{purpose:'quote'}),'conversion optimization':op('capabilities',{ids:['insight']}),
+      'show related work':op('select-projects',{query:state.task?.goal||state.task?.target||state.referent||''}),
+      'relevant work':op('select-projects',{query:state.task?.goal||state.referent||''}),
+      'how would you approach it':op('capabilities',{ids:state.capFocus.length?state.capFocus:caps.map(c=>c.id),part:'method'}),
+      'what are the risks':op('capabilities',{ids:state.capFocus.length?state.capFocus:caps.map(c=>c.id),part:'limit'})
+    };
+    if(fixed[k])return fixed[k];
+    if(k==='download cv')return op('ui-cv');
+    if(['join our team','collaborate on a project','both'].includes(k)&&state.pending?.kind==='engagement')return op('engagement-answer',{slot:state.pending.slot,raw:label});
+    const part={'how was it built':'tools','what was the outcome':'outcome','what does this demonstrate':'insight'}[k];
+    if(part&&state.focus?.startsWith('p_'))return op('project',{id:state.focus,part});
+    const cap=caps.find(c=>key(c.name)===k);if(cap)return op('capabilities',{ids:[cap.id]});
+    const project=projects.find(p=>key(p.n)===k);if(project)return op('project',{id:project.id});
+    const id=topicMap.get(k)||DB.D.find(x=>key(x.label)===k)?.id;
+    if(id==='tour')return op('tour');
+    if(id==='bot')return op('identity');
+    if(id==='contact')return op('offer-contact',{purpose:'contact'});
+    if(id==='joke')return op('joke');
+    if(id&&records[id])return op('fact',{id});
+    if(state.pending?.kind==='choose'&&state.pending.subject){
+      if(label==='What is '+labels.get(state.pending.subject)+' for?')return op('query',{subject:state.pending.subject,relation:'purpose'});
+    }
+    return null;
+  }
+  function decorate(r){
+    if(!r)return r;issued.clear();
+    r.choices=[];
+    for(const label of unique(r.chips||[])){
+      const node=choiceNode(label);if(!node)continue;
+      const token=String(++ticket);issued.set(token,{node,label});r.choices.push({label,token});
+    }
+    r.canUndo=journal.length>0;
+    return r;
+  }
+  function ask(raw,suggestion=false){return transactional(()=>askUnsafe(raw,suggestion));}
+  function choose(token){
+    const item=issued.get(String(token));
+    if(!item)return decorate({...reply('That option belonged to an earlier step. Your current progress is unchanged.',state.last?.chips||['Help']),stale:true});
+    if(item.node.op==='ui-cv')return {...decorate(reply('The CV opens in a separate tab.',state.last?.chips||[])),openCV:true};
+    return transactional(()=>askUnsafe(item.label,true,item.node));
+  }
+  function dispatch(command,payload){
+    if(command==='undo'){
+      const saved=journal.pop();if(!saved)return decorate(reply('There is no earlier change to restore.',state.last?.chips||neutral));
+      rewind(saved);return decorate({...reply('Previous step restored.\n\n'+(state.last?.text||'What would you like to do next?'),state.last?.chips||neutral),restored:true});
+    }
+    if(command==='editBrief')return transactional(()=>{
+      if(!state.task)return reply('Start a project first.',['Plan a project']);
+      if(!payload||typeof payload!=='object')throw Error('No project details');
+      const keys=['target','goal','context','limits'];
+      if(Object.keys(payload).some(k=>!keys.includes(k)))throw Error('Unknown project field');
+      for(const k of keys)if(k in payload){if(typeof payload[k]!=='string'||payload[k].length>4000)throw Error('Project field is too long');const value=payload[k].trim();if(value)state.task[k]=value;else delete state.task[k];}
+      state.task.target=state.task.target||'Your project';
+      if(state.task.target!=='Your project')state.referent=state.task.target;
+      let refreshDraft=false;
+      if(state.message?.source==='project'){
+        state.message.body=planText(state.task);
+        if(state.draft){state.draft.message=state.message.body;refreshDraft=true;}
+      }
+      let r;
+      if(state.questionFlow)r=promptContact();
+      else if(state.task.paused)r=reply('Project details updated. Your saved plan is paused.',['Resume planning','Prepare message'],[],'plan');
+      else r=promptPlan();
+      r.text='Project details updated.\n\n'+r.text;r.refreshDraft=refreshDraft;r.actions=[];state.last=r;return r;
+    });
+    if(command==='hire'&&state.task&&!state.task.paused)return decorate(reply('Your project is still active. Pause it before starting a hiring inquiry.',['Pause planning','Show plan']));
+    if(command==='project'||command==='hire')return transactional(()=>enterModeUnsafe(command));
+    const nodes={review:op('review-draft'),prepare:op('start-contact'),pause:op('control',{command:'pause planning'}),resume:op('control',{command:'resume planning'}),cancel:op('control',{command:'cancel'}),help:op('help'),inspect:op('inspect'),capabilities:op('capabilities',{ids:caps.map(x=>x.id),broad:true})};
+    if(!nodes[command])return decorate(reply('That control is unavailable. Your details are unchanged.',['Help']));
+    return transactional(()=>askUnsafe(command,true,nodes[command]));
+  }
+  function enterMode(mode){return transactional(()=>enterModeUnsafe(mode));}
+  function exportProgress(){
+    const s=clone(state);s.trace=null;s.turns=[];s.aliases={};
+    if(s.last){s.last={text:s.last.text,chips:s.last.chips||[],actions:[],topic:s.last.topic||null};}
+    return {schema:1,state:s,fields:formValues(),owned:[...owned]};
+  }
+  function restoreProgress(data){
+    const before=checkpoint();
+    try{
+      const raw=JSON.stringify(data);if(raw.length>150000)throw Error('Saved progress too large');
+      const d=JSON.parse(raw,(k,v)=>{if(['__proto__','prototype','constructor'].includes(k))throw Error('Invalid field');return v;});
+      if(d.schema!==1)throw Error('Saved progress version not supported');
+      const s=initial();for(const k of keepKeys)if(Object.hasOwn(d.state||{},k))s[k]=d.state[k];checkState(s);
+      if(!d.fields||formKeys.some(k=>typeof d.fields[k]!=='string')||!Array.isArray(d.owned)||d.owned.some(x=>!Array.isArray(x)||!formKeys.includes(x[0])||typeof x[1]!=='string'))throw Error('Invalid saved fields');
+      state=s;state.trace=null;state.turns=[];state.aliases={};if(state.last)state.last=reply(state.last.text,state.last.chips,[],typeof state.last.topic==='string'?state.last.topic:null);journal.length=0;owned.clear();d.owned.forEach(([k,v])=>owned.set(k,v));
+      for(const k of formKeys){const el=field(k);if(el&&!el.value)el.value=d.fields[k];}
+      const consent=field('consent');if(consent)consent.checked=false;
+      const r=state.last?{...state.last,actions:[],inspect:false}:reply('Your progress is restored.',['Help']);
+      r.restored=true;delete r.trace;
+      const banner=$('sync-draft-banner');if(banner)banner.hidden=!state.draft;
+      return decorate(r);
+    }catch(e){rewind(before);return {error:'Saved progress could not be restored. Nothing was changed.'};}
+  }
+
   const B=Object.fromEntries(DB.D.map(x=>[x.id,{id:x.id,q:x.label,k:x.keys,a:x.answers,f:x.next||[],more:x.more}]));
-  if(environment.onSent)environment.onSent(()=>{owned.clear();state=initial();});
-  else if(typeof addEventListener==='function')addEventListener('sync:sent',()=>{owned.clear();state=initial();if($('sync-draft-banner'))$('sync-draft-banner').hidden=true;});
-  return {ask,enterMode,openProject,openCapability,applyDraft,reset,pause,projects,B,state:()=>state,
+  if(environment.onSent)environment.onSent(()=>{owned.clear();state=initial();journal.length=0;issued.clear();});
+  else if(typeof addEventListener==='function')addEventListener('sync:sent',()=>{owned.clear();state=initial();journal.length=0;issued.clear();if($('sync-draft-banner'))$('sync-draft-banner').hidden=true;});
+  return {ask,choose,dispatch,decorate,exportProgress,restoreProgress,enterMode,openProject,openCapability,applyDraft,reset,pause,projects,B,state:()=>state,canUndo:()=>journal.length>0,
     inspect:raw=>({normalized:normalize(raw),tokens:tokens(normalize(raw)),operation:traceSafe(interpret(raw)),graph:{nodes:labels.size,edges:graph.length}}),
     stats:()=>({version:17,knowledgeRecords:DB.D.length,projects:projects.length,capabilities:caps.length,graphNodes:labels.size,graphEdges:graph.length,neuralModels:1})};
 }
@@ -2580,7 +2863,7 @@ window.__bot=createSyncKernel(DB);
  const navigate=(id)=>{const e=$(id);if(!e)return; if($('cap-lens').open)closeLens(false); e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
  function rankProjects(ids,label,note){selection=[...new Set(ids)].filter(x=>byId[x]);currentNote=note||'';const set=new Set(selection);for(const id of [...selection,...original.filter(x=>!set.has(x))]){const card=byId[id];grid.append(card);card.classList.toggle('sync-match',set.has(id));card.hidden=!!selection.length&&!set.has(id);card.querySelector('.sync-reason')?.remove();}title.textContent=label||'Selected projects';$('sync-project-label').textContent=selection.length?'SYNC / '+selection.length+' RELEVANT PROJECT'+(selection.length===1?'':'S'):'THE WORK / 01—11';context.hidden=!selection.length;$('sync-context-text').textContent=note||'';}
  function setMode(next){if(!profiles[next])return;mode=next;const p=profiles[next];document.documentElement.style.setProperty('--sync-color',p.color);$('sync-tag').textContent=p.tag;$('sync-intro').textContent=p.intro;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===next)));rankProjects(p.ids,p.label,p.note);status(next==='explore'?'':p.label+' · Local intelligence');}
- function reset(clear=true){$('sync-task').hidden=true;$('sync-task').textContent='';$('sync-preview').hidden=true;$('sync-turn').textContent='';setMode('explore');showMap(false);if(clear){answer.hidden=true;result.replaceChildren();$('sync-chips').replaceChildren();input.value='';}}
+ function reset(clear=true){$('sync-task').hidden=true;$('sync-task').removeAttribute('title');$('sync-preview').hidden=true;$('sync-turn').textContent='';setMode('explore');showMap(false);if(clear){answer.hidden=true;result.replaceChildren();$('sync-chips').replaceChildren();input.value='';}}
  function showMap(open=true,local=false){
   const map=$('sync-map'),toggle=$('sync-map-toggle'),slot=$('sync-map-slot');
   const top=slot.getBoundingClientRect().top;
@@ -2590,8 +2873,126 @@ window.__bot=createSyncKernel(DB);
  }
  function showDiscipline(d){rankProjects(d.ids,d.name+' projects','Selected from the portfolio’s project tags.');preview();status('Exploring '+d.name);navigate('projects');}
  function preview(){$('sync-preview').hidden=!selection.length;}
- function render(r){window.dispatchEvent(new CustomEvent('sync:render',{detail:{trace:r.trace,inspect:r.inspect}}));answer.hidden=false;result.textContent=r.text;result.style.whiteSpace='pre-line';result.scrollTop=0;const wrap=$('sync-chips');wrap.replaceChildren();for(const k of [...new Set(r.chips||[])]){const b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=()=>{if(k==='Download CV')$('sync-cv').click();else if(k==='View projects'||k==='Back to projects')navigate('projects');else submit(k,true)};wrap.append(b)}const task=bot.state().task,taskEl=$('sync-task');taskEl.hidden=!task||task.paused;taskEl.textContent=task?'✦ '+task.target:'';for(const a of r.actions||[]){switch(a.type){case 'navigate':navigate(a.value);break;case 'theme':if(document.documentElement.dataset.theme!==a.value)$('t').click();break;case 'mode':setMode(a.value);break;case 'rank':rankProjects(a.ids,a.label,'Selected from documented portfolio tags.');break;case 'map':showMap();break;case 'reset':reset(false);break;case 'draft':bot.applyDraft();navigate('contact');break;}}preview();}
- function submit(text,suggestion=false){if(!text.trim())return;try{render(bot.ask(text.trim(),suggestion))}catch(e){console.error(e);answer.hidden=false;result.textContent='I couldn’t complete that request. Your form has not been submitted.'}}
+ // UI recovery is explicitly opt-in. The active engine always stays in memory.
+ const storageKey='asaya.sync.continuity.v1',ttl=8*60*60*1000;
+ let history=[],remember=false,recovery=null,editorOpen=false,formSaveTimer=0,expiryTimer=0;
+ const plainAnswer=r=>String(r.text||'').slice(0,10000);
+ function notice(text){$('sync-notice').textContent=text;$('sync-notice').hidden=!text;}
+ function safeLoad(text){if(text.length>180000)throw Error('Oversized snapshot');return JSON.parse(text,(k,v)=>{if(['__proto__','prototype','constructor'].includes(k))throw Error('Invalid snapshot');return v;});}
+ function dropSaved(){clearTimeout(expiryTimer);try{sessionStorage.removeItem(storageKey);}catch(_){}recovery=null;$('sync-recovery').hidden=true;}
+ function persist(){
+  if(!remember)return;
+  try{const item={version:1,expires:Date.now()+ttl,progress:bot.exportProgress(),history:history.slice(-8),mode};const raw=JSON.stringify(item);if(raw.length>180000)throw Error('Progress too large');sessionStorage.setItem(storageKey,raw);clearTimeout(expiryTimer);expiryTimer=setTimeout(()=>{remember=false;$('sync-keep').checked=false;dropSaved();$('sync-storage-status').textContent='Saved recovery expired. The active conversation is still here.';},ttl);$('sync-storage-status').textContent='Recovery is on for this tab. Turning it off deletes the saved copy.';}
+  catch(_){remember=false;$('sync-keep').checked=false;try{sessionStorage.removeItem(storageKey);}catch(__){}$('sync-storage-status').textContent='Storage is unavailable or full. Your progress is still in memory while this page is open.';notice('Session recovery could not be saved. This conversation is still active.');}
+ }
+ function startFreshOnInput(){if(recovery){dropSaved();notice('Started a fresh conversation. The unresumed saved session was discarded.');}}
+ function positionTools(){const box=$('sync-console'),b=box.getBoundingClientRect(),t=$('sync-reset').getBoundingClientRect();box.style.setProperty('--sync-menu-top',(t.bottom-b.top-box.clientTop+5)+'px');box.style.setProperty('--sync-menu-right',Math.max(0,b.right-box.clientLeft-t.right)+'px');}
+ function setTools(open){if(open)positionTools();else{setHistory(false);$('sync-reset-confirm').hidden=true;}$('sync-tools').hidden=!open;$('sync-reset').setAttribute('aria-expanded',String(open));}
+ function appendHistory(r){
+  const text=plainAnswer(r);if(!text||r.inspect||r.replay||history.at(-1)?.text===text)return;
+  history.push({text});if(history.length>8)history.shift();renderHistory();
+ }
+ function renderHistory(){
+  const list=$('sync-history-list');list.replaceChildren();
+  if(!history.length){const p=document.createElement('p');p.textContent='Your recent answers will appear here.';list.append(p);return;}
+  [...history].reverse().forEach((item,i)=>{const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');const first=item.text.replace(/\s+/g,' ').trim();s.textContent=first.length>85?first.slice(0,82)+'...':first;p.textContent=item.text;d.append(s,p);list.append(d);});
+ }
+ function setHistory(open){$('sync-history').hidden=!open;$('sync-history-toggle').setAttribute('aria-expanded',String(open));if(open)renderHistory();}
+ function renderTask(){
+  const task=bot.state().task,el=$('sync-task');el.hidden=!task;
+  if(!task){editorOpen=false;el.open=false;return;}
+  $('sync-brief-title').textContent=task.target&&task.target!=='Your project'?task.target:task.goal||'Your project';
+  const count=['goal','context','limits'].filter(k=>task[k]&&task[k]!=='Not decided').length;
+  $('sync-brief-count').textContent=(bot.state().questionFlow?'In draft':task.paused?'Paused':count+' of 3 details');
+  const values=$('sync-brief-values');values.replaceChildren();
+  for(const [k,label] of [['target','Project'],['goal','Goal'],['context','Audience / context'],['limits','Constraints']]){
+   if(k==='target'&&(!task.target||task.target==='Your project'))continue;
+   const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=task[k]||'Not yet specified';values.append(dt,dd);
+  }
+  $('sync-brief-pause').textContent=task.paused?'Resume':'Pause';$('sync-brief-pause').disabled=!!bot.state().questionFlow;
+  $('sync-brief-review').textContent=bot.state().questionFlow?'Continue draft':'Review message';
+  $('sync-brief-editor').hidden=!editorOpen;values.hidden=editorOpen;$('sync-brief-actions').hidden=editorOpen;
+ }
+ function editBrief(open){
+  editorOpen=open;$('sync-task').open=true;renderTask();
+  if(open){const t=bot.state().task||{};for(const k of ['target','goal','context','limits'])$('brief-'+k).value=t[k]==='Your project'?'':t[k]||'';$('brief-goal').focus({preventScroll:true});}
+  else $('sync-brief-edit').focus({preventScroll:true});
+ }
+ function action(command,payload){startFreshOnInput();const r=bot.dispatch(command,payload);render(r);return r;}
+ function renderAnswer(r){
+  result.replaceChildren();result.style.whiteSpace='pre-line';
+  const pres=r.presentation;
+  if(pres&&r.text===pres.sourceText){
+   const intro=document.createElement('p');intro.textContent=pres.intro;intro.style.margin='0 0 8px';result.append(intro);
+   const blocks=document.createElement('div');blocks.className='sync-answer-blocks';
+   pres.items.forEach((item,i)=>{const d=document.createElement('details'),s=document.createElement('summary');s.textContent=item.name;d.append(s);if(pres.items.length<=2&&i===0)d.open=true;
+    for(const [label,text] of [['Tools',item.tools],['Possible deliverables',item.build],['Approach',item.method],['Measure',item.measure],['Scope',item.limit]]){const p=document.createElement('p'),strong=document.createElement('strong');strong.textContent=label+': ';p.append(strong,document.createTextNode(text));d.append(p);}blocks.append(d);
+   });result.append(blocks);
+  }else result.textContent=r.displayText||r.text;
+ }
+ function render(r){
+  const wasHidden=answer.hidden;r=bot.decorate(r);
+  window.dispatchEvent(new CustomEvent('sync:render',{detail:{trace:r.trace,inspect:r.inspect}}));
+  answer.hidden=false;renderAnswer(r);result.scrollTop=0;
+  if(wasHidden)$('sync-explore').open=false;
+  const wrap=$('sync-chips');wrap.replaceChildren();
+  let extra=null;
+  (r.choices||[]).filter(c=>c.label!=='Inspect SYNC').forEach((c,i)=>{
+   if(i===3){extra=document.createElement('details');extra.className='sync-more-choices';const s=document.createElement('summary');s.textContent='More options';const div=document.createElement('div');extra.append(s,div);wrap.append(extra);}
+   const b=document.createElement('button');b.type='button';b.textContent=c.label;b.dataset.choice=c.token;
+   b.onclick=()=>{startFreshOnInput();const next=bot.choose(c.token);if(next.openCV)$('sync-cv').click();render(next);};
+   if(i<3)wrap.append(b);else extra.lastElementChild.append(b);
+  });
+  if(r.restored)editorOpen=false;
+  renderTask();
+  for(const a of r.actions||[]){switch(a.type){case 'navigate':navigate(a.value);break;case 'theme':if(document.documentElement.dataset.theme!==a.value)$('t').click();break;case 'mode':setMode(a.value);break;case 'rank':rankProjects(a.ids,a.label,'Selected from documented portfolio tags.');break;case 'map':showMap();break;case 'reset':clearExperience(false);break;case 'draft':bot.applyDraft();navigate('contact');break;}}
+  if(r.refreshDraft)bot.applyDraft();
+  preview();appendHistory(r);$('sync-undo').disabled=!bot.canUndo();persist();
+ }
+ function submit(text,suggestion=false){if(!text.trim())return;startFreshOnInput();try{const r=bot.ask(text.trim(),suggestion);render(r);if(r.error)input.value=text;}catch(e){input.value=text;console.error(e);notice('That request was not completed. Your current progress remains available.');}}
+ function clearExperience(clearEngine=true){
+  if(clearEngine)bot.reset();remember=false;history=[];editorOpen=false;dropSaved();$('sync-keep').checked=false;$('sync-storage-status').textContent='Recovery is off. No conversation is saved by SYNC.';
+  $('sync-reset-confirm').hidden=true;$('sync-settings').hidden=true;setHistory(false);setTools(false);reset(true);$('sync-explore').open=true;$('sync-undo').disabled=true;
+  document.querySelector('#contact [name=consent]').checked=false;
+  dispatchEvent(new Event('sync:cleared'));notice('Conversation cleared. Manual contact-form edits are preserved.');
+ }
+ function initContinuity(){
+  $('sync-reset').onclick=()=>{setTools($('sync-tools').hidden);if(!$('sync-tools').hidden)$('sync-history-toggle').focus({preventScroll:true});};
+  document.addEventListener('pointerdown',e=>{if(!$('sync-tools').hidden&&!$('sync-tools').contains(e.target)&&!$('sync-reset').contains(e.target))setTools(false);});
+  addEventListener('resize',()=>{if(!$('sync-tools').hidden)positionTools();});
+  $('sync-history-toggle').onclick=()=>setHistory($('sync-history').hidden);
+  $('sync-history-close').onclick=()=>{setHistory(false);$('sync-history-toggle').focus({preventScroll:true});};
+  $('sync-undo').onclick=()=>action('undo');
+  $('sync-start-over').onclick=()=>{$('sync-reset-confirm').hidden=false;$('sync-keep-working').focus({preventScroll:true});};
+  $('sync-keep-working').onclick=()=>{$('sync-reset-confirm').hidden=true;$('sync-start-over').focus({preventScroll:true});};
+  $('sync-clear-confirm').onclick=()=>{clearExperience();input.focus({preventScroll:true});};
+  $('sync-keep').onchange=()=>{remember=$('sync-keep').checked;if(remember)persist();else{dropSaved();$('sync-storage-status').textContent='Recovery is off. The saved copy was deleted. Your current conversation remains in memory.';}};
+  $('sync-resume-saved').onclick=()=>{
+   const saved=recovery;if(!saved)return;
+   if(saved.expires<=Date.now()){dropSaved();notice('That saved session has expired. Start a fresh conversation.');return;}
+   const r=bot.restoreProgress(saved.progress);
+   if(r.error){dropSaved();notice(r.error);return;}
+   history=Array.isArray(saved.history)?saved.history.filter(x=>x&&typeof x.text==='string').slice(-8).map(x=>({text:x.text.slice(0,10000)})):[];
+   if(profiles[saved.mode])setMode(saved.mode);else setMode('explore');
+   recovery=null;$('sync-recovery').hidden=true;remember=true;$('sync-keep').checked=true;r.replay=true;render(r);notice('Progress restored. Nothing was sent; consent remains unchecked.');
+  };
+  $('sync-discard-saved').onclick=()=>{dropSaved();notice('Saved progress discarded. You can start fresh.');input.focus({preventScroll:true});};
+  $('sync-brief-edit').onclick=()=>editBrief(true);$('sync-brief-cancel').onclick=()=>editBrief(false);
+  $('sync-brief-editor').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();editBrief(false);}});
+  $('sync-brief-save').onclick=()=>{const values=Object.fromEntries(['target','goal','context','limits'].map(k=>[k,$('brief-'+k).value]));const r=bot.dispatch('editBrief',values);if(!r.error)editorOpen=false;render(r);if(!r.error){notice('Project details saved.');$('sync-brief-edit').focus({preventScroll:true});}};
+  $('sync-brief-pause').onclick=()=>action(bot.state().task?.paused?'resume':'pause');
+  $('sync-brief-review').onclick=()=>action('review');
+  $('sync-cap-button').onclick=()=>action('capabilities');
+  $('sync-tools').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();setTools(false);$('sync-reset').focus({preventScroll:true});}});
+  document.querySelector('#contact form').addEventListener('change',()=>{clearTimeout(formSaveTimer);if(remember)formSaveTimer=setTimeout(persist,250);});
+  addEventListener('sync:sent',()=>{clearTimeout(formSaveTimer);clearExperience(false);notice('Your inquiry was submitted. SYNC\'s temporary progress has been cleared.');});
+  addEventListener('pagehide',()=>{if(remember)persist();});
+  dropSaved();
+  renderHistory();
+  const viewport=window.visualViewport;
+  if(viewport){let raf=0;const adjust=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const focused=document.activeElement?.closest?.('#sync-console');document.documentElement.style.setProperty('--sync-visible-height',viewport.height+'px');document.documentElement.style.setProperty('--sync-keyboard-inset',(focused?Math.max(0,innerHeight-viewport.height-viewport.offsetTop):0)+'px');if(focused&&lens.open&&document.activeElement===input){const r=input.getBoundingClientRect();if(r.bottom>viewport.offsetTop+viewport.height-12)input.scrollIntoView({block:'nearest',behavior:'instant'});}});};viewport.addEventListener('resize',adjust,{passive:true});adjust();}
+ }
+
  window.SYNC={submit,reset};
  $('sync-cap-button').onclick=()=>submit('Capabilities');
  const lens=$('cap-lens'),consoleEl=$('sync-console'),lensHost=$('cap-lens-host');let lensAnchor=null,lensSpace=null,lensTop=0;
@@ -2619,13 +3020,18 @@ window.__bot=createSyncKernel(DB);
  let downOutside=false;lens.addEventListener('pointerdown',e=>{downOutside=e.target===lens;});lens.addEventListener('click',e=>{if(downOutside&&e.target===lens)closeLens();downOutside=false;});
  cards.forEach(card=>{const img=card.querySelector('img');if(img&&!img.dataset.artSrc)img.dataset.artSrc=img.getAttribute('src')||'';card.addEventListener('click',e=>{e.preventDefault();openLens(card)});card.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();openLens(card)}});});
  document.querySelectorAll('[data-cap-query]').forEach(b=>{b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Explore with SYNC: '+b.closest('.cap-card').querySelector('h3').textContent);b.onclick=()=>openLens(b);});
- document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const next=b.dataset.mode;setMode(next);if(next==='project'||next==='hire'){render(bot.enterMode(next));return;}if(bot.state().pending||bot.state().escalation||bot.state().questionFlow){render(bot.state().last||{text:profiles[mode].note,chips:[]});return;}bot.pause();render({text:profiles[mode].note,chips:mode==='surprise'?['Play Star Sync']:['Capabilities','Everything']})});
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  const next=b.dataset.mode;startFreshOnInput();
+  if(next==='project'||next==='hire'){const r=bot.dispatch(next);if(!bot.state().questionFlow)setMode(next);render(r);return;}
+  if(bot.state().pending||bot.state().questionFlow){render({...bot.state().last,actions:[],replay:true});notice('Your current task is still active. Pause or cancel it before changing experience.');return;}
+  setMode(next);bot.pause();render({text:profiles[mode].note,chips:mode==='surprise'?['Play Star Sync']:['Capabilities','Everything']});
+ });
  $('sync-send').onclick=()=>{const v=input.value;input.value='';submit(v)};input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('sync-send').click()}});
  $('sync-view-work').onclick=()=>navigate('projects');
  $('sync-back').onclick=()=>navigate('sync-console');$('sync-reset').onclick=()=>{bot.reset();reset(true);input.focus({preventScroll:true})};$('sync-all').onclick=()=>{rankProjects([],'Selected projects','');preview()};$('sync-map-toggle').onclick=()=>showMap(true,true);$('sync-map-close').onclick=()=>showMap(false,true);
  for(const d of disciplines){const b=document.createElement('button');b.type='button';b.textContent=d.name;const small=document.createElement('small');small.textContent=d.ids.length+' connected project'+(d.ids.length===1?'':'s');b.append(small);b.onclick=()=>showDiscipline(d);$('sync-nodes').append(b)}
  addEventListener('starsync',()=>render({text:'✦ Synced! Experimental portfolio unlocked.',chips:['Play Star Sync','Surprise me']}));
- if(location.protocol==='file:')$('sync-cv').href='https://asaya.netlify.app/ASAYA.pdf';setMode('explore');
+ if(location.protocol==='file:')$('sync-cv').href='https://asaya.netlify.app/ASAYA.pdf';setMode('explore');initContinuity();
 
 })();
 </script>
@@ -2648,6 +3054,7 @@ window.__bot=createSyncKernel(DB);
  function refresh(){
   if(answer.hidden||!result.textContent.trim()){expanded=false;lastText=null;more.hidden=true;result.removeAttribute('data-preview');return;}
   if(lastText!==result.textContent){lastText=result.textContent;expanded=false;}
+  if(result.querySelector('.sync-answer-blocks')){more.hidden=true;result.removeAttribute('data-preview');return;}
   const cs=getComputedStyle(result),lines=Number(cs.getPropertyValue('--answer-lines'))||7,lh=parseFloat(cs.lineHeight)||24;
   // Measure full content even when visually clipped. Never turn the answer into a scroll container.
   const long=result.scrollHeight>lines*lh+2;
@@ -2677,7 +3084,7 @@ window.__bot=createSyncKernel(DB);
  const pre=document.createElement('pre'),hide=document.createElement('button');hide.type='button';hide.textContent='Hide inspector';hide.onclick=()=>{panel.hidden=true;};
  panel.append(summary,note,pre,hide);host.append(panel);
  addEventListener('sync:render',e=>{if(e.detail.inspect){panel.hidden=false;panel.open=true;}if(e.detail.trace)pre.textContent=JSON.stringify(e.detail.trace,null,2);});
- document.getElementById('sync-reset').addEventListener('click',()=>{panel.hidden=true;pre.textContent='';});
+ addEventListener('sync:cleared',()=>{panel.hidden=true;pre.textContent='';});
 })();
 </script>
 </body>
