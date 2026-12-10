@@ -577,7 +577,7 @@ nav{border-color:var(--line)}
 </style>
 <style id="sync-continuity-style">
 /* Scoped interaction design. No game, gallery media or contact-form overrides. */
-#sync-reset{font-size:21px!important;letter-spacing:2px;min-width:44px;min-height:44px!important}
+#sync-reset{font-size:12px!important;letter-spacing:0;min-width:44px;min-height:44px!important}
 #sync-tools,#sync-history,#sync-recovery,#sync-notice,#sync-explore{grid-column:1/-1;min-width:0}
 .hero #sync-explore{grid-row:5}.hero .sync-console:not(:has(#sync-answer:not([hidden]))) #sync-explore{grid-row:2}
 #sync-explore>summary{font-size:12px;color:var(--mute);cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
@@ -642,6 +642,7 @@ nav{border-color:var(--line)}
 #sync-console #sync-tools .sync-tool-links button{text-align:left;border-color:transparent;width:100%}
 #sync-console #sync-tools .sync-tool-links button:hover:not(:disabled){border-color:var(--line);background:var(--bg)}
 #sync-console #sync-tools #sync-history{margin:8px 0 0;padding:10px}
+#sync-console #sync-reset-confirm{margin:0;padding:8px;border:0;background:transparent}
 
 </style>
 <style id="calm">
@@ -653,6 +654,7 @@ nav{border-color:var(--line)}
 #sync-console:not(:focus-within):not(:has(#sync-answer:not([hidden]))):not(:has(#sync-task:not([hidden]))) :is(.sync-prompt,#sync-explore,#sync-preview,#sync-chips){display:none}
 #sync-query,#sync-query:focus,#sync-query:focus-visible,.sync-input:focus-within #sync-query{outline:none!important;box-shadow:none!important}
 </style>
+<style id="sync-menu-layer-fix">.hero:has(#sync-tools:not([hidden])){z-index:8}</style>
 </head>
 <body>
 <dialog id="cap-lens" aria-labelledby="cap-lens-title"><div class="cap-lens-shell"><div class="cap-lens-head"><div><div class="cap-lens-kicker">CAPABILITY / SYNC</div><h2 id="cap-lens-title"></h2></div><button type="button" id="cap-lens-close" autofocus aria-label="Close details panel">×</button></div><div id="cap-lens-content"><div id="project-art" hidden><div id="project-media"></div><p id="project-media-error" hidden>Artwork is unavailable. You can still explore the project below.</p></div><div id="cap-lens-conversation"><div id="cap-lens-preview" hidden><details><summary>About this capability</summary><p id="cap-lens-preview-text"></p></details><p class="cap-lens-note">Your conversation is still active. Continue it below whenever you're ready.</p></div><div id="cap-lens-host"></div></div></div></div></dialog>
@@ -670,7 +672,7 @@ nav{border-color:var(--line)}
     <a class="btn" href="https://www.linkedin.com/in/haytham-a-1bab6b4b" target="_blank" rel="noopener">LinkedIn</a>
   </div>
   <div class="sync-console" id="sync-console" aria-label="SYNC portfolio intelligence">
-    <div class="sync-head"><div class="sync-orb" aria-hidden="true"><span>S</span></div><div><div class="sync-brand">SYNC</div></div><button type="button" class="sync-text" id="sync-reset" aria-label="SYNC options" aria-expanded="false" aria-controls="sync-tools">···</button></div>
+    <div class="sync-head"><div class="sync-orb" aria-hidden="true"><span>S</span></div><div><div class="sync-brand">SYNC</div></div><button type="button" class="sync-text" id="sync-reset" aria-label="Reset SYNC" aria-expanded="false" aria-controls="sync-tools">Reset</button></div>
     <div class="sync-prompt">What would you like to do?</div>
     <div class="sync-answer" id="sync-answer" hidden><div id="sync-turn" hidden></div><div id="sync-result" role="status" aria-live="polite"></div><button type="button" id="sync-read-more" aria-controls="sync-result" aria-expanded="false" hidden><span>Read full answer</span><i aria-hidden="true"></i></button></div>
     <div class="sync-input"><textarea rows="1" id="sync-query" maxlength="4000" aria-label="Ask or command SYNC" placeholder="Ask SYNC about my work…" autocomplete="off" enterkeyhint="send"></textarea><button type="button" id="sync-send" aria-label="Run command">↗</button></div>
@@ -693,9 +695,9 @@ nav{border-color:var(--line)}
  </div>
 </details>
 <div id="sync-tools" class="sync-toolbox" hidden>
- <div class="sync-tool-links"><button type="button" id="sync-history-toggle" aria-expanded="false" aria-controls="sync-history">Recent answers</button><button type="button" id="sync-undo" disabled>Undo last change</button><button type="button" id="sync-start-over">Start over</button></div>
+ <div class="sync-tool-links" hidden><button type="button" id="sync-history-toggle" aria-expanded="false" aria-controls="sync-history">Recent answers</button><button type="button" id="sync-undo" disabled>Undo last change</button><button type="button" id="sync-start-over">Start over</button></div>
  <div id="sync-settings" hidden><label class="sync-save-label"><input type="checkbox" id="sync-keep"><span>Keep progress in this tab <small>Optional</small></span></label><p class="sync-caption">Off by default. When enabled, SYNC's recent answers, project progress and contact draft (including details you enter) are saved in this browser tab for up to 8 hours after your last change. Avoid shared devices. Nothing is sent until you submit the contact form. Consent is never saved.</p><p id="sync-storage-status" class="sync-caption" role="status"></p></div>
- <div id="sync-reset-confirm" hidden><strong>Start a new conversation?</strong><p class="sync-caption">Clears SYNC's memory and saved session. Your manual form edits stay intact.</p><div class="sync-control-row"><button type="button" class="sync-solid" id="sync-keep-working">Keep working</button><button type="button" class="sync-quiet" id="sync-clear-confirm">Clear conversation</button></div></div>
+ <div id="sync-reset-confirm" hidden><strong>Start a new conversation?</strong><p class="sync-caption">Clears this conversation and your project brief. Your manual contact-form edits stay intact.</p><div class="sync-control-row"><button type="button" class="sync-solid" id="sync-keep-working">Keep working</button><button type="button" class="sync-quiet" id="sync-clear-confirm">Clear conversation</button></div></div>
 <section id="sync-history" aria-label="Recent SYNC answers" hidden><div class="sync-history-head"><strong>Recent answers</strong><button type="button" id="sync-history-close" class="sync-quiet" aria-label="Close recent answers">Close</button></div><div id="sync-history-list"></div><p class="sync-caption">Up to 8 answers. Viewing an answer never repeats its actions.</p></section>
 </div>
 <div id="sync-recovery" class="sync-recovery" hidden><strong>You have unfinished progress.</strong><p class="sync-caption">Resume it in this tab, or discard it to start fresh. Typing a new request also starts fresh.</p><div class="sync-control-row"><button type="button" class="sync-solid" id="sync-resume-saved">Resume</button><button type="button" class="sync-quiet" id="sync-discard-saved">Discard</button></div></div>
@@ -708,12 +710,7 @@ nav{border-color:var(--line)}
 <div class="mq" id="star-sync" role="button" tabindex="0" aria-label="Star Sync ribbon game — match the stars"></div>
 
 <section id="work"><div class="w">
-  <div class="cap-intro"><div class="tag">CAPABILITIES / BEYOND THE SHOWCASE</div><h2>What I can do for you.</h2><p>One connected skillset, from the first concept to implementation, measurement and continuous improvement. Explore the possibilities with SYNC.</p></div><div class="cap-grid"><article class="cap-card"><div class="cap-heading"><div class="cap-index">01 /</div><h3>Build digital products</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-1-body" aria-label="Details: Build digital products"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-1-body"><p class="cap-tools">HTML · CSS · JavaScript · PHP · Git</p><p>Responsive websites, interactive tools and web applications.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="web" data-cap-query="What can Haytham build with HTML CSS JavaScript PHP Git?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">02 /</div><h3>Content &amp; commerce</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-2-body" aria-label="Details: Content &amp; commerce"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-2-body"><p class="cap-tools">WordPress · Shopify</p><p>Editable platforms, online stores and smoother customer journeys.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="cms,commerce" data-cap-query="How can Haytham help with WordPress and Shopify?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">03 /</div><h3>Design experiences</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-3-body" aria-label="Details: Design experiences"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-3-body"><p class="cap-tools">UI/UX · Responsive Design · Adobe · Figma</p><p>From research and prototypes to coherent, usable interfaces.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="design" data-cap-query="How can Haytham improve onboarding with Figma and UX?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">04 /</div><h3>Measure &amp; improve</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-4-body" aria-label="Details: Measure &amp; improve"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-4-body"><p class="cap-tools">GA4 · Clarity · A/B Testing</p><p>Find friction, measure outcomes and test improvements.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="insight" data-cap-query="How can Haytham improve conversion using GA4 Clarity and A/B testing?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">05 /</div><h3>Reach the right people</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-5-body" aria-label="Details: Reach the right people"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-5-body"><p class="cap-tools">Google Ads · Meta Business Suite · Bing Webmaster Tools</p><p>Search visibility, campaigns and performance-led acquisition.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="growth" data-cap-query="How can Haytham grow traffic using Google Ads Meta Business Suite and Bing Webmaster Tools?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">06 /</div><h3>Connect teams &amp; systems</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-6-body" aria-label="Details: Connect teams &amp; systems"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-6-body"><p class="cap-tools">Microsoft 365 · Git</p><p>Clearer documentation, digital workflows and collaboration.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="ops" data-cap-query="How can Haytham improve workflows using Microsoft 365?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">07 /</div><h3>Applied AI</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-7-body" aria-label="Details: Applied AI"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-7-body"><p class="cap-tools">JavaScript · UI/UX · Local intelligence</p><p>Contextual assistants, adaptive interfaces and intelligent prototypes. SYNC is a live experiment.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="ai" data-cap-query="What could Haytham build with local AI and JavaScript?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article></div><p class="cap-caption">These are capabilities and possible applications of my documented skills, not a list of completed client engagements.</p><h3 class="cap-subtitle">Creative disciplines</h3>
-  <div class="svc">
-    <article class="r"><div class="m"><video data-src="webapp.m4v" muted loop playsinline preload="none"></video></div><h3>Web Applications</h3><p>Modern, responsive web apps built with cutting-edge design and technology.</p></article>
-    <article class="r"><div class="m"><video data-src="graphic.m4v" muted loop playsinline preload="none"></video></div><h3>Graphic Design</h3><p>Striking visuals for digital and social platforms.</p></article>
-    <article class="r"><div class="m"><video data-src="ux.m4v" muted loop playsinline preload="none"></video></div><h3>UI/UX Design</h3><p>Intuitive interfaces and engaging experiences, crafted with precision.</p></article>
-  </div>
+  <div class="cap-intro"><div class="tag">CAPABILITIES / BEYOND THE SHOWCASE</div><h2>What I can do for you.</h2><p>One connected skillset, from the first concept to implementation, measurement and continuous improvement. Explore the possibilities with SYNC.</p></div><div class="cap-grid"><article class="cap-card"><div class="cap-heading"><div class="cap-index">01 /</div><h3>Build digital products</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-1-body" aria-label="Details: Build digital products"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-1-body"><p class="cap-tools">HTML · CSS · JavaScript · PHP · Git</p><p>Responsive websites, interactive tools and web applications.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="web" data-cap-query="What can Haytham build with HTML CSS JavaScript PHP Git?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">02 /</div><h3>Content &amp; commerce</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-2-body" aria-label="Details: Content &amp; commerce"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-2-body"><p class="cap-tools">WordPress · Shopify</p><p>Editable platforms, online stores and smoother customer journeys.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="cms,commerce" data-cap-query="How can Haytham help with WordPress and Shopify?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">03 /</div><h3>Design experiences</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-3-body" aria-label="Details: Design experiences"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-3-body"><p class="cap-tools">UI/UX · Responsive Design · Adobe · Figma</p><p>From research and prototypes to coherent, usable interfaces.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="design" data-cap-query="How can Haytham improve onboarding with Figma and UX?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">04 /</div><h3>Measure &amp; improve</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-4-body" aria-label="Details: Measure &amp; improve"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-4-body"><p class="cap-tools">GA4 · Clarity · A/B Testing</p><p>Find friction, measure outcomes and test improvements.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="insight" data-cap-query="How can Haytham improve conversion using GA4 Clarity and A/B testing?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">05 /</div><h3>Reach the right people</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-5-body" aria-label="Details: Reach the right people"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-5-body"><p class="cap-tools">Google Ads · Meta Business Suite · Bing Webmaster Tools</p><p>Search visibility, campaigns and performance-led acquisition.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="growth" data-cap-query="How can Haytham grow traffic using Google Ads Meta Business Suite and Bing Webmaster Tools?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">06 /</div><h3>Connect teams &amp; systems</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-6-body" aria-label="Details: Connect teams &amp; systems"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-6-body"><p class="cap-tools">Microsoft 365 · Git</p><p>Clearer documentation, digital workflows and collaboration.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="ops" data-cap-query="How can Haytham improve workflows using Microsoft 365?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article><article class="cap-card"><div class="cap-heading"><div class="cap-index">07 /</div><h3>Applied AI</h3><button class="cap-toggle" type="button" aria-expanded="false" aria-controls="cap-7-body" aria-label="Details: Applied AI"><span aria-hidden="true"></span></button></div><div class="cap-body" id="cap-7-body"><p class="cap-tools">JavaScript · UI/UX · Local intelligence</p><p>Contextual assistants, adaptive interfaces and intelligent prototypes. SYNC is a live experiment.</p><button type="button" class="sync-outline cap-ask" data-cap-ids="ai" data-cap-query="What could Haytham build with local AI and JavaScript?" aria-haspopup="dialog">Explore with SYNC ↗</button></div></article></div><p class="cap-caption">These are capabilities and possible applications of my documented skills, not a list of completed client engagements.</p>
 </div></section>
 
 <section id="projects"><div class="w">
@@ -1445,7 +1442,7 @@ function createSyncKernel(DB, environment = {}) {
   const reply=(text,chips=[],actions=[],topic=null)=>({text:clean(text),chips:unique(chips),actions,topic});
   const op=(type,args={})=>({op:type,...args});
   const neutral=['Capabilities','Projects','Plan a project','Prepare message'];
-  const initial=()=>({facts:{},task:null,pending:null,message:null,draft:null,questionFlow:null,escalation:null,clarify:null,topic:null,focus:null,capFocus:[],last:null,turns:[],jokes:0,tour:null,aliases:{},referent:null,observations:{},trace:null});
+  const initial=()=>({facts:{},preferences:{likes:[],dislikes:[]},task:null,pending:null,message:null,draft:null,questionFlow:null,escalation:null,clarify:null,topic:null,focus:null,capFocus:[],last:null,turns:[],jokes:0,tour:null,aliases:{},referent:null,observations:{},trace:null});
   let state=initial();const owned=new Map();let proof=[];
   const knownTools=unique(Object.values(DB.KNOWN));
   const stop=new Set('a an the i me my we our you your he him his it this that haytham asaya is are am was be been and or for with to of from on in at can could should would has have had does do did what which who where why how about please tell show give explain describe help improve more need want get'.split(' '));
@@ -1485,10 +1482,13 @@ function createSyncKernel(DB, environment = {}) {
   function presentCore(text){return text.replace(presentAdjunct,' ').replace(/\s+/g,' ').replace(/^[, ]+|[, ]+$/g,'').trim();}
   function social(t){
     const simple=t.replace(/^(?:and |so )/,'');
+    if(new RegExp('^(?:hi|hello|hey|howdy|hej|hiya|greetings|yo|hallo)(?: there)?[ ,]+?'+addressNoun+'$','i').test(simple))return 'greet';
     if(/^(?:hi|hello|hey|howdy|hej|hiya|greetings|yo|hallo|good morning|good evening|good afternoon)(?: (?:sync|there|haytham))?$/.test(simple))return 'greet';
     const present=presentCore(simple).replace(/\b(?:actually|really|generally|personally|honestly|overall|exactly|just|still)\b/g,' ').replace(/\s+/g,' ').replace(/^[, ]+|[, ]+$/g,'');
     // Interrogative + subject + state predicate; optional present-time adjuncts
     // may occur around the predicate, but an extra object or complement may not.
+    if(/^(?:what are you doing|what is going on|what is up|sup|wassup)$/.test(present))return 'activity';
+    if(/^(?:what|how) about you$/.test(present))return 'reciprocal';
     if(/^(?:how (?:are you(?: doing| feeling| getting on)?|is (?:it|everything)(?: going)?|are things(?: going)?|have you been(?: doing| feeling)?|is your day(?: going)?|has your day been|about you)|what (?:about you|are you doing|is up)|sup|wassup)$/.test(present))return 'mood';
     if(/^(?:i (?:am|feel) |am |feeling |doing )?(?:good|fine|great|well|tired|okay|ok|sad|stressed|happy|not (?:good|bad|too bad)|could be better|pretty (?:good|well))(?: (?:thanks|thank you|and you|today))*$/.test(present))return /tired|sad|stressed|not good|better/.test(present)?'feeling-low':'feeling';
     // Gratitude is a speech act: an optional reason modifies it, rather than changing the intent.
@@ -1498,12 +1498,89 @@ function createSyncKernel(DB, environment = {}) {
     // Do not swallow independent questions, commands or statements following the courtesy.
     const separate=/[?!;,.]|\b(?:can|could|would|will|should|do|does|did) (?:you|i|he|we|they|haytham)\b|\b(?:and|but|also|then) (?:what|who|where|when|why|how|which|is|are|has|have|i|we|you|he|they|please|show|tell|send|prepare|write|open|calculate|explain)\b/.test(reason);
     if((gratitude||appreciation)&&!separate||/^(?:cheers|tack|you are welcome|no problem)$/.test(simple))return 'thanks';
-    if(/^(?:(?:that is|it is|this is|so+|really|very|your (?:site|website) (?:looks|is)) )*(?:amazing|fantastic|cool|awesome|wonderful|brilliant|nice|great|excellent|beautiful|impressive|incredible|wow|love it|i love it)(?: (?:work|job|site))?$/.test(simple)||/^[\u{1F525}\u{1F44D}\u{1F44F}\u{2764}\u{FE0F} ]+$/u.test(simple))return 'praise';
+    if(/^(?:(?:that is|it is|this is|you are|so+|really|very|your (?:site|website) (?:looks|is)) )*(?:amazing|fantastic|cool|awesome|wonderful|brilliant|nice|great|excellent|beautiful|impressive|incredible|wow|love it|i love it)(?: (?:work|job|site))?$/.test(simple)||/^[\u{1F525}\u{1F44D}\u{1F44F}\u{2764}\u{FE0F} ]+$/u.test(simple))return 'praise';
     if(/^(?:not impressed|not helpful|that is wrong|this is wrong|you are wrong|bad|terrible|useless|broken|i hate it)$/.test(simple))return 'criticism';
     if(/^(?:bye|goodbye|see you|see you later|talk to you later|got to go|be right back|good night)$/.test(simple))return 'bye';
     return null;
   }
   const emailRe=/[\w.!#$%&'*+/=?^`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}/;
+  // Visitor statements have a subject. They must not be retrieved as owner facts.
+  // Preferences are bounded, attributed, temporary and part of the undoable state.
+  function preferenceFrame(t){
+    const request=questionBody(t).replace(/^(?:(?:can|could|would) you )?remind me /,'');
+    if(/^what i (?:like|love|enjoy)$/.test(request))return op('preferences',{mode:'recall',field:'likes'});
+    if(/^what i (?:dislike|hate)$/.test(request))return op('preferences',{mode:'recall',field:'dislikes'});
+    const clauses=t.split(/\s+(?:and|but)\s+(?=(?:i )?(?:no longer like|do not like|don't like|dislike|hate|like|love|enjoy)\b)/);
+    if(clauses.length>1&&clauses.length<=4){const parts=clauses.map((x,i)=>preferenceFrame(i&&!/^i /.test(x)?'i '+x:x));if(parts.every(x=>x&&['add','remove'].includes(x.mode)))return op('preferences',{mode:'batch',parts});}
+
+    if(/^(?:what (?:do i|did i say i) (?:like|love|enjoy)|what are my (?:likes|interests|preferences))$/.test(t))return op('preferences',{mode:'recall',field:'likes'});
+    if(/^(?:what (?:do i|did i say i) (?:dislike|hate)|what (?:do i not|don't i) like|what are my dislikes)$/.test(t))return op('preferences',{mode:'recall',field:'dislikes'});
+    if(/^(?:what are my likes and dislikes|what do you remember about my preferences)$/.test(t))return op('preferences',{mode:'recall'});
+    const forget=t.match(/^(?:forget|clear|remove) (?:my )?(likes|dislikes|preferences|interests)$/);
+    if(forget)return op('preferences',{mode:'clear',field:forget[1]==='interests'?'likes':forget[1]==='preferences'?null:forget[1]});
+    const m=t.match(/^(?:actually[, ]+)?i (no longer like|do not like|don't like|dislike|hate|like|love|enjoy) (.+)$/);
+    if(!m||/^(?:it|this|that|you|him|haytham|to (?:hire|contact|build|work))\b/.test(m[2])||/[?;]|\b(?:and|but) (?:i|we|you|he|what|how|can|please)\b|\b(?:can|could|would) (?:you|he|haytham)\b/.test(m[2]))return null;
+    if(/\b(?:but|except|unless)\b/.test(m[2]))return op('preferences',{mode:'clarify'});
+    const values=m[2].replace(/[.!]+$/,'').split(/,\s*|\s+and\s+/).map(x=>x.trim()).filter(x=>x&&x.length<=160).slice(0,12);
+    if(!values.length)return null;
+    return op('preferences',{mode:m[1]==='no longer like'?'remove':'add',field:/not|don't|dislike|hate/.test(m[1])?'dislikes':'likes',values});
+  }
+  function workflowChoices(){
+    const p=state.pending;
+    if(!p)return neutral;
+    if(p.kind==='plan')return ['Skip','Show plan','Pause planning'];
+    if(p.kind==='contact')return p.slot==='body'?['Help','Cancel']:['Skip','Cancel'];
+    if(['offer','confirmDraft','confirm-name'].includes(p.kind))return ['Yes','No thanks'];
+    if(p.kind==='hire')return ['Prepare message','Skills','Download CV'];
+    if(p.kind==='engagement')return p.slot==='kind'?['Join our team','Collaborate on a project','Both','Cancel']:['Prepare message','Cancel'];
+    return p.options||['Help','Cancel'];
+  }
+  function conversationalReply(text,chips=workflowChoices(),topic='social'){
+    const r=reply(text,chips,[],topic);r.preserve=true;return r;
+  }
+  function preferenceReply(n){
+    const p=state.preferences;
+    if(n.mode==='batch')return conversationalReply(n.parts.map(preferenceReply).map(r=>r.text).join(' '),workflowChoices(),'memory');
+    if(n.mode==='clarify')return conversationalReply('I noticed a preference with a qualification. Which things do you like, and which do you dislike? You can give one at a time.',workflowChoices(),'memory');
+    if(n.mode==='clear'){
+      for(const field of n.field?[n.field]:['likes','dislikes'])p[field]=[];
+      return conversationalReply('Those preferences are cleared. Your project and contact details are unchanged.',workflowChoices(),'memory');
+    }
+    if(n.mode==='recall'){
+      const fields=n.field?[n.field]:['likes','dislikes'];
+      const parts=fields.filter(k=>p[k].length).map(k=>(k==='likes'?'You said you like ':'You said you dislike ')+p[k].join(', ')+'.');
+      return conversationalReply(parts.join(' ')||'You have not shared '+(n.field||'those preferences')+' in this conversation yet.',workflowChoices(),'memory');
+    }
+    for(const value of n.values){
+      const remove=k=>{p[k]=p[k].filter(x=>key(x)!==key(value));};
+      if(n.mode==='remove'){remove(n.field);continue;}
+      remove(n.field==='likes'?'dislikes':'likes');remove(n.field);
+      p[n.field].push(value);if(p[n.field].length>12)p[n.field].shift();
+    }
+    let text=n.mode==='remove'?'Removed from your likes: '+n.values.join(', ')+'.':'Noted for this conversation: you '+(n.field==='likes'?'like ':'dislike ')+n.values.join(', ')+'.';
+    let chips=workflowChoices();
+    if(!state.pending&&n.mode==='add'&&n.field==='likes'&&n.values.some(x=>/\b(?:games?|gaming)\b/.test(x))){text+=' Purrple Sky is one playful example in Haytham\'s portfolio.';chips=['Purrple Sky','Projects'];}
+    return conversationalReply(text,chips,'memory');
+  }
+  function outsidePortfolio(raw){
+    // The limit concerns the supported domain, not the visitor's intelligence.
+    // An owner/project/tool anchor keeps a question eligible for grounded retrieval.
+    const t=normalize(raw);
+    return question(t)&&!knownAnchor(raw)&&!mentions(t).some(x=>['owner','site','assistant','contact','cv'].includes(x.id))&&!/\b(?:haytham|he|him|his)\b/.test(t);
+  }
+  function outsideReply(){
+    return conversationalReply('That is outside this portfolio assistant\'s scope. I can help with Haytham\'s work, calculations, project planning and contact drafts.',workflowChoices(),'scope');
+  }
+  function guardWorkflow(destination){
+    const p=state.pending;
+    if(state.questionFlow)return {...conversationalReply('Your contact draft is still active. Continue it or cancel before changing tasks.',['Help','Cancel']),blocked:true};
+    if(p&&!(destination==='project'&&['plan','confirmDraft'].includes(p.kind))&&!(destination==='hire'&&p.kind==='hire')){
+      return {...conversationalReply('Your current task is still active. Finish or cancel that step before starting a different inquiry.',workflowChoices()),blocked:true};
+    }
+    if(destination==='hire'&&state.task&&!state.task.paused)return {...conversationalReply('Your project is still active. Pause it before starting a hiring inquiry.',['Pause planning','Show plan']),blocked:true};
+    return null;
+  }
+
   function factsFrom(raw){
     const f={},em=raw.match(emailRe);if(em)f.email=em[0];
     const m=raw.match(/(?:\bmy name is|\bname\s*[:=]|\bchange my name to|\bactually(?:,)? (?:my name is|it'?s))\s+([^,;!\n]+?)(?=\s+and\s+(?:my |i |email)|[,;!\n]|$)/i)
@@ -1798,6 +1875,8 @@ function createSyncKernel(DB, environment = {}) {
     const teaching=original.match(/^when i say ["']?(.+?)["']?,? i mean ["']?(.+?)["']?[.!]?$/i);
     if(teaching)return op('learn',{alias:teaching[1],meaning:teaching[2]});
     if(controlWords.test(t))return op('control',{command:t});
+    const briefCommand=t.replace(/^(?:(?:after that|then|also)[, ]+)+/,'');
+    if(/^(?:(?:can|could|would) you )?(?:show|view|open|review|take|return)(?: me)?(?: back)?(?: to)? (?:my |the )?(?:brief|plan|project details)$/.test(briefCommand))return op('control',{command:'show plan'});
     if(/^(?:inspect sync|inspect|show (?:your )?(?:reasoning|trace)|how (?:does sync|do you) work(?: under the hood)?)$/.test(t))return op('inspect');
     const correction=state.task&&!state.questionFlow&&t.match(/^(?:actually[, ]+)?(?:change|set|update|correct) (?:my |our |the )?(goal|audience|budget|timeline|constraints) (?:to|is|:) (.+)$/);
     if(correction)return op('update-task',{field:correction[1],value:original.slice(original.toLowerCase().lastIndexOf(correction[2]))||correction[2]});
@@ -1814,6 +1893,9 @@ function createSyncKernel(DB, environment = {}) {
       // Keep the offer rather than reclassifying the reply as a new task.
       if(/^(?:yes|yeah|yup|sure|okay|ok|absolutely|certainly|of course|alright|why not)\b/.test(core)&&!/[?]/.test(original)&&/\b(?:but|except|unless|not|never|no|maybe|wait|later)\b/.test(core))return op('unknown',{raw:original,preservePredicate:true});
     }
+    const preference=preferenceFrame(t);
+    if(preference&&!(ctx.pending?.kind==='contact'&&ctx.pending.slot==='body'&&['add','remove','batch','clarify'].includes(preference.mode)))return preference;
+    if((skip(t)||/^(?:(?:i am|am|i feel) )?(?:unsure|uncertain|not sure)$/.test(t))&&t!=='flexible'&&!/^skip/.test(t)&&ctx.pending?.kind!=='plan')return op('uncertain');
     const sf=social(t);
     const persona=!sf&&personaFrame(t);if(persona&&!(ctx.pending?.kind==='contact'&&ctx.pending.slot==='body'&&!/^how are you\b/.test(t)))return persona;
     const communication=communicationFrame(t);if(communication)communication.raw=original;
@@ -2099,6 +2181,7 @@ function createSyncKernel(DB, environment = {}) {
   }
   function startPlan(target){
     if(state.questionFlow)return reply('Your contact draft is still active. Finish it or cancel before starting a separate project.',['Cancel']);
+    if(state.task){state.task.paused=false;return promptPlan();}
     state.hiring=null;state.task={target:target||'Your project',paused:false};state.message=null;state.draft=null;state.pending=null;state.escalation=null;state.clarify=null;
     state.referent=target==='Your project'?null:target;
     const r=promptPlan();r.text=(target==='Your project'?'Tell me your project goal. What would you like to achieve?':'Let\'s explore your '+target+'. '+r.text);r.actions=[{type:'mode',value:'project'}];return r;
@@ -2271,6 +2354,7 @@ function createSyncKernel(DB, environment = {}) {
   }
   function recoveryOffer(raws){
     const text=raws.join('\n');
+    if(raws.every(outsidePortfolio))return outsideReply();
     const r=offerContact('question',text);r.text='That detail is not in the information I have. Would you like me to prepare a question for Haytham to review and answer?';return r;
   }
   function unknownReply(raw,subject=null){
@@ -2284,6 +2368,7 @@ function createSyncKernel(DB, environment = {}) {
     if(pending?.kind==='confirmDraft'&&state.task&&!question(t)){
       const r=promptPlan();r.text='Your project plan is still saved. '+r.text;r.preserve=true;return r;
     }
+    if(outsidePortfolio(raw))return outsideReply();
     const recovery=recoverEvidence(raw,subject);
     if(recovery.lines.length){
       const r=reply(recovery.lines.join('\n\n')+(question(t)?'\n\nThat is what I can establish from the portfolio; I don’t want to guess at details it doesn’t document.':''),recovery.topics.concat(['Prepare message']),[],'evidence');r.preserve=!!pending;return r;
@@ -2299,6 +2384,9 @@ function createSyncKernel(DB, environment = {}) {
   }
   function execute(n){
     switch(n.op){
+      case 'preferences':return preferenceReply(n);
+      case 'uncertain':return conversationalReply(state.pending?'No problem. We can keep this step open. Use the options below, or tell me what is still unclear.':'No problem. Start with his capabilities, browse the work, or tell me one thing you would like to achieve.');
+      case 'outside':return outsideReply();
       case 'empty':case 'help':return helpReply();
       case 'tour':return tourReply(false);
       case 'scope':{
@@ -2384,8 +2472,8 @@ function createSyncKernel(DB, environment = {}) {
       case 'engagement-answer':return engagementAnswer(n);
       case 'semantic-project':{const r=startPlan('Your project');if(state.task)state.task.initial=n.raw;return r;}
       case 'semantic-overview':{const r=execute(op('properties',{records:n.records}));r.text='Here is the information documented in the portfolio. It may not establish every specific detail of your question.\n\n'+r.text;return r;}
-      case 'start-plan':return startPlan(n.target);
-      case 'start-hiring':return startHiring(n.raw);
+      case 'start-plan':return guardWorkflow('project')||startPlan(n.target);
+      case 'start-hiring':return guardWorkflow('hire')||(state.pending?.kind==='hire'?conversationalReply('Your hiring inquiry is still active. Share additional requirements or prepare the draft.',['Prepare message','Skills','Download CV']):startHiring(n.raw));
       case 'assess-requirements':return assessRequirements(n.raw);
       case 'update-task':{const k={goal:'goal',audience:'context',budget:'limits',timeline:'limits',constraints:'limits'}[n.field];state.task[k]=(k==='limits'?pretty(n.field)+': ':'')+n.value;return reply('Updated '+n.field+'.\n'+planText(state.task),['Show plan','Prepare message'],[],'plan');}
       case 'capture':return capture(n);
@@ -2406,8 +2494,8 @@ function createSyncKernel(DB, environment = {}) {
       case 'confirm-introduction':state.pending={kind:'confirm-name',value:n.value};return reply('Are you introducing yourself as '+n.value+'? I will only remember it as your name after you confirm.',['Yes','No']);
       case 'confirm-name':{const name=state.pending.value;state.pending=null;if(n.accept){state.facts.name=name;return reply('Nice to meet you, '+name+'.',neutral);}return reply('Understood. I have not recorded that as your name.',neutral);}
       case 'social':{
-        const texts={greet:'Hi'+(state.facts.name?', '+state.facts.name:'')+'! How can I help?',mood:'I am here and ready to help. How are you doing?',thanks:'You are welcome!',praise:state.contentTopic==='joke'?'Glad you enjoyed it!':'Thank you! Glad you like it.',criticism:'Thanks for the honest feedback. Which part should I clarify or correct?',feeling:'Glad to hear it.', 'feeling-low':'Thanks for telling me. We can take this at your pace.',bye:'Take care! Your form has not been submitted.'};
-        const r=reply(texts[n.kind],state.pending?state.last?.chips||[]:neutral,[],'social');r.preserve=true;return r;}
+        const texts={greet:'Hi'+(state.facts.name?', '+state.facts.name:'')+'! How can I help?',mood:'I am here and ready to help. How are you doing?',activity:'I am helping you explore Haytham’s work and ideas. What are you up to?',reciprocal:state.preferences.likes.length?'I do not have personal tastes, but I can connect your interest in '+state.preferences.likes.join(', ')+' to relevant work here.':'I do not have a day of my own, but I am ready to help with yours.',thanks:'You are welcome!',praise:state.contentTopic==='joke'?'Glad you enjoyed it!':'Thank you! Glad you like it.',criticism:'Thanks for the honest feedback. Which part should I clarify or correct?',feeling:'Glad to hear it.', 'feeling-low':'Thanks for telling me. We can take this at your pace.',bye:'Take care! Your form has not been submitted.'};
+        const r=reply(texts[n.kind],workflowChoices(),[],'social');r.preserve=true;return r;}
       case 'joke':{const a=records.joke.answers;return reply(a[state.jokes++%a.length],['Another one','Prepare message'],[],'joke');}
       case 'weather':return reply('I cannot check current weather or forecasts: SYNC has no live weather feed.'+(state.facts.location?' You told me you are in '+state.facts.location+'.':''),[],[],'weather');
       case 'continue':if(state.contentTopic==='joke')return execute(op('joke'));if(state.tour!==null)return tourReply(true);if(state.focus?.startsWith('p_'))return projectReply(state.focus,'insight');if(state.capFocus.length)return capabilityReply(state.capFocus,'method');if(state.task?.paused){state.task.paused=false;return promptPlan();}return tourReply(false);
@@ -2457,7 +2545,7 @@ function createSyncKernel(DB, environment = {}) {
             const recovered=recoverEvidence(raw);
             if(recovered.lines.length){texts.push(...recovered.lines);texts.push('That does not establish the specific detail in “'+raw+'”.');chips=unique(chips.concat(recovered.topics));}
             else if(recoveryAssistant(raw)){texts.push('I can help with portfolio questions, calculations, planning and contact drafts here. I cannot perform tasks outside this page.');}
-            else unresolved.push(raw);
+            else if(outsidePortfolio(raw))texts.push(outsideReply().text);else unresolved.push(raw);
           }
           if(unresolved.length){
             texts.push('I don’t have an answer for this part: “'+unresolved.join('; ')+'”.');
@@ -2472,7 +2560,7 @@ function createSyncKernel(DB, environment = {}) {
         const pure=new Set(['reasons','properties','explain-answer','calculate','math-error','clock','fact','query','verify','capability-proof','capabilities','project','count','city-jobs','job-duration','conversion','conversion-missing','identity','software-age','weather','social','persona','unknown','communicate']);
         const parts=[],unknown=[];let chips=[];
         for(const item of n.items){if(!pure.has(item.node.op)||['contact','price','avail'].includes(item.node.id)||item.node.op==='communicate'&&item.node.mode!=='details'){unknown.push(item.raw);continue;}if(item.node.op==='unknown'){unknown.push(item.raw);continue;}const r=execute(item.node);parts.push(r.text);chips=chips.concat(r.chips||[]);}
-        if(unknown.length){const unresolved=[];for(const raw of unknown){const recovered=recoverEvidence(raw);if(recovered.lines.length){parts.push(...recovered.lines,'That does not establish the specific detail in “'+raw+'”.');chips.push(...recovered.topics);}else if(recoveryAssistant(raw))parts.push('I can help with portfolio questions, calculations, planning and contact drafts here.');else unresolved.push(raw);}
+        if(unknown.length){const unresolved=[];for(const raw of unknown){const recovered=recoverEvidence(raw);if(recovered.lines.length){parts.push(...recovered.lines,'That does not establish the specific detail in “'+raw+'”.');chips.push(...recovered.topics);}else if(recoveryAssistant(raw))parts.push('I can help with portfolio questions, calculations, planning and contact drafts here.');else if(outsidePortfolio(raw))parts.push(outsideReply().text);else unresolved.push(raw);}
           if(unresolved.length){parts.push('I don’t have an answer for this part: “'+unresolved.join('; ')+'”.');if(!state.questionFlow&&(!state.pending||state.pending.kind==='offer')){recoveryOffer(unresolved);parts.push('Would you like me to prepare that question for Haytham?');chips=['Ask Haytham','No thanks'];}}}
         return reply(parts.join('\n\n'),unique(chips).slice(0,4),[],'compound');}
       case 'control':return control(n.command);
@@ -2493,6 +2581,7 @@ function createSyncKernel(DB, environment = {}) {
     if(/^(?:resume|continue)/.test(command)){
       if(state.questionFlow)return promptContact();if(state.task){state.task.paused=false;return promptPlan();}if(command==='resume')return readFact('cv');return reply('There is no saved project plan to resume.',['I have a project']);
     }
+    if(command.startsWith('pause')&&state.questionFlow)return conversationalReply('Your contact draft is still active. Continue it or cancel before pausing the project.',['Help','Cancel']);
     if(command.startsWith('pause')){if(state.task){state.task.paused=true;state.pending=null;return reply('Planning is paused. Your requirements are retained.',['Resume planning','Show plan']);}return reply('No project plan is active.',neutral);}
     if(state.questionFlow){const p=state.questionFlow.previous;state.message=p.message;state.draft=p.draft;state.pending=p.pending;if(state.task)state.task.paused=p.paused;state.questionFlow=null;state.escalation=null;return reply('Contact preparation cancelled. Nothing was sent.',state.task?['Resume planning','Show plan']:neutral);}
     if(state.pending?.kind==='engagement'){state.pending=state.engagement?.previous||null;state.engagement=null;return reply('Professional inquiry cancelled. Nothing has been sent.',neutral);}if(state.pending?.kind==='offer')state.pending=state.pending.previous||null;else state.pending=null;
@@ -2509,16 +2598,16 @@ function createSyncKernel(DB, environment = {}) {
       ['map','reset'].includes(a.type)||a.type==='draft'&&!!state.draft));
     r.chips=unique(r.chips||[]).slice(0,5);return r;
   }
-  const privateOps=new Set(['capture','remember','confirm-introduction','resolve-reference','engagement-answer','engagement','semantic-project','assess-requirements','start-hiring','role-fit','communicate']);
+  const privateOps=new Set(['preferences','capture','remember','confirm-introduction','resolve-reference','engagement-answer','engagement','semantic-project','assess-requirements','start-hiring','role-fit','communicate']);
   const privateNode=n=>privateOps.has(n.op)||!!n.items?.some(x=>x.node&&privateNode(x.node));
   function traceSafe(node){
     if(node.op==='composition'||node.op==='sequence')return {op:node.op,items:node.items.map(x=>traceSafe(x.node)),style:node.style};
     // Inspect is opt-in. Avoid copying contact/body/personally supplied values into traces.
-    if(['capture','remember','confirm-introduction','resolve-reference','engagement-answer','engagement','semantic-project'].includes(node.op))return {op:node.op,workflow:node.workflow,slot:node.slot,fields:Object.keys(node.facts||{}),semantic:node.semantic,values:'not included in diagnostic trace'};
+    if(['preferences','capture','remember','confirm-introduction','resolve-reference','engagement-answer','engagement','semantic-project'].includes(node.op))return {op:node.op,workflow:node.workflow,slot:node.slot,fields:Object.keys(node.facts||{}),semantic:node.semantic,values:'not included in diagnostic trace'};
     const x={...node};delete x.raw;return x;
   }
 
-  const semanticBlocked=new Set(['persona','scope','help','role-fit','partial-properties','calculate','math-error','clock','weather','identity','social','reasons','reason-gap','reason-target','verify','verify-all','communicate','control','action','manual-send','start-contact','review-draft','accept-offer','confirm-draft','remember','recall','confirm-introduction','learn','inspect','sequence','joke','project','select-projects','compare','count','city-jobs','job-duration','conversion','conversion-missing','contact-help','acknowledge','continue','repeat','explain-answer','explain-step','decline-action','clarify-rate','update-task','capture','resolve-reference','assess-requirements','start-hiring','start-plan','offer-contact']);
+  const semanticBlocked=new Set(['preferences','uncertain','outside','persona','scope','help','role-fit','partial-properties','calculate','math-error','clock','weather','identity','social','reasons','reason-gap','reason-target','verify','verify-all','communicate','control','action','manual-send','start-contact','review-draft','accept-offer','confirm-draft','remember','recall','confirm-introduction','learn','inspect','sequence','joke','project','select-projects','compare','count','city-jobs','job-duration','conversion','conversion-missing','contact-help','acknowledge','continue','repeat','explain-answer','explain-step','decline-action','clarify-rate','update-task','capture','resolve-reference','assess-requirements','start-hiring','start-plan','offer-contact']);
   function interpretAtomic(raw,options={}){
     const original=String(raw).trim(),t=normalize(original),pending=state.pending;let base=compile(original,options);
     if(base.op==='choose'&&!options.suggestion&&!pending?.options?.some(x=>key(x)===key(t))&&!/^(?:the )?(?:first|second|third|1|2|3|overview|purpose|yes|no)(?: one| option)?$/.test(t))base=compile(original,{...options,noContext:true});
@@ -2560,7 +2649,7 @@ function createSyncKernel(DB, environment = {}) {
   }
   // Partition only at linguistically supported boundaries. Preserve raw substrings:
   // contact details, arithmetic, quoted text and literal workflow values are not rewritten.
-  const informationOps=new Set(['persona','scope','help','reasons','properties','partial-properties','explain-answer','calculate','math-error','clock','fact','query','verify','verify-all','capability-proof','capabilities','project','count','city-jobs','job-duration','conversion','conversion-missing','identity','software-age','weather','social','communicate','semantic-overview','joke','unknown']);
+  const informationOps=new Set(['preferences','uncertain','outside','persona','scope','help','reasons','properties','partial-properties','explain-answer','calculate','math-error','clock','fact','query','verify','verify-all','capability-proof','capabilities','project','count','city-jobs','job-duration','conversion','conversion-missing','identity','software-age','weather','social','communicate','semantic-overview','joke','unknown']);
   const literalOps=new Set(['capture','remember','confirm-introduction','learn','update-task','resolve-reference','engagement-answer','assess-requirements','confirm-name','confirm-draft','accept-offer']);
   function canRead(n){return informationOps.has(n.op)&&!['contact','price','avail','tour'].includes(n.id)&&!(n.op==='communicate'&&n.mode!=='details')&&!(n.op==='project'&&n.select);}
   function directQuestion(text){
@@ -2675,7 +2764,8 @@ function createSyncKernel(DB, environment = {}) {
     return response;
   }
   function enterModeUnsafe(mode){
-    if(state.questionFlow)return reply('Your contact draft is still active. Continue it or cancel before changing tasks.',['Help','Cancel']);
+    const blocked=guardWorkflow(mode);if(blocked)return blocked;
+    if(mode==='hire'&&state.pending?.kind==='hire')return conversationalReply('Your hiring inquiry is still active. Share any further requirements or prepare the message.',['Prepare message','Skills','Download CV']);
     if(mode==='project'){state.hiring=null;if(state.task){state.task.paused=false;const r=promptPlan();state.last=r;return r;}const r=startPlan('Your project');state.last=r;return r;}
     if(mode==='hire'){const r=startHiring();state.last=r;return r;}
     return ask('Explore',true);
@@ -2699,12 +2789,13 @@ function createSyncKernel(DB, environment = {}) {
   const pendingKinds=new Set(['plan','contact','offer','confirmDraft','confirm-name','reference','choose','hire','engagement']);
   const keepKeys=[...Object.keys(initial()),'explanation','contentTopic','engagement','hiring'];
   const formValues=()=>Object.fromEntries(formKeys.map(k=>[k,field(k)?.value||'']));
-  const checkpoint=()=>({state:clone(state),owned:[...owned],fields:formValues()});
-  const signature=s=>JSON.stringify([s.facts,s.task,s.pending,s.message,s.draft,s.questionFlow,s.escalation,s.engagement,s.hiring,s.aliases]);
+  const checkpoint=()=>({state:clone(state),owned:[...owned],fields:formValues(),viewMode:doc?.querySelector('[data-mode][aria-pressed="true"]')?.dataset?.mode||'explore'});
+  const signature=s=>JSON.stringify([s.facts,s.preferences,s.task,s.pending,s.message,s.draft,s.questionFlow,s.escalation,s.engagement,s.hiring,s.aliases]);
   function checkState(s){
     if(!s||typeof s!=='object'||Array.isArray(s)||!s.facts||typeof s.facts!=='object')throw Error('Invalid conversation state');
     if(!Array.isArray(s.capFocus)||s.capFocus.some(x=>typeof x!=='string')||!Array.isArray(s.turns)||!s.aliases||typeof s.aliases!=='object')throw Error('Invalid memory fields');
     if(Object.values(s.facts).some(v=>typeof v!=='string'||v.length>12000))throw Error('Invalid visitor details');
+    if(!s.preferences||['likes','dislikes'].some(k=>!Array.isArray(s.preferences[k])||s.preferences[k].length>12||s.preferences[k].some(v=>typeof v!=='string'||v.length>160)))throw Error('Invalid preferences');
     if(s.pending?.options&&(!Array.isArray(s.pending.options)||s.pending.options.some(v=>typeof v!=='string')))throw Error('Invalid choices');
     if(s.pending&&!pendingKinds.has(s.pending.kind))throw Error('Invalid pending step');
     if(s.pending?.kind==='plan'&&(!s.task||!['goal','context','limits'].includes(s.pending.slot)))throw Error('Project step has no project');
@@ -2796,7 +2887,7 @@ function createSyncKernel(DB, environment = {}) {
   function dispatch(command,payload){
     if(command==='undo'){
       const saved=journal.pop();if(!saved)return decorate(reply('There is no earlier change to restore.',state.last?.chips||neutral));
-      rewind(saved);return decorate({...reply('Previous step restored.\n\n'+(state.last?.text||'What would you like to do next?'),state.last?.chips||neutral),restored:true});
+      rewind(saved);return decorate({...reply('Previous step restored.\n\n'+(state.last?.text||'What would you like to do next?'),state.last?.chips||neutral),restored:true,restoredMode:saved.viewMode});
     }
     if(command==='editBrief')return transactional(()=>{
       if(!state.task)return reply('Start a project first.',['Plan a project']);
@@ -2817,7 +2908,6 @@ function createSyncKernel(DB, environment = {}) {
       else r=promptPlan();
       r.text='Project details updated.\n\n'+r.text;r.refreshDraft=refreshDraft;r.actions=[];state.last=r;return r;
     });
-    if(command==='hire'&&state.task&&!state.task.paused)return decorate(reply('Your project is still active. Pause it before starting a hiring inquiry.',['Pause planning','Show plan']));
     if(command==='project'||command==='hire')return transactional(()=>enterModeUnsafe(command));
     const nodes={review:op('review-draft'),prepare:op('start-contact'),pause:op('control',{command:'pause planning'}),resume:op('control',{command:'resume planning'}),cancel:op('control',{command:'cancel'}),help:op('help'),inspect:op('inspect'),capabilities:op('capabilities',{ids:caps.map(x=>x.id),broad:true})};
     if(!nodes[command])return decorate(reply('That control is unavailable. Your details are unchanged.',['Help']));
@@ -2952,11 +3042,11 @@ window.__bot=createSyncKernel(DB);
    b.onclick=()=>{startFreshOnInput();const next=bot.choose(c.token);if(next.openCV)$('sync-cv').click();render(next);};
    if(i<3)wrap.append(b);else extra.lastElementChild.append(b);
   });
-  if(r.restored)editorOpen=false;
+  if(r.restored){editorOpen=false;if(profiles[r.restoredMode])setMode(r.restoredMode);}
   renderTask();
   for(const a of r.actions||[]){switch(a.type){case 'navigate':navigate(a.value);break;case 'theme':if(document.documentElement.dataset.theme!==a.value)$('t').click();break;case 'mode':setMode(a.value);break;case 'rank':rankProjects(a.ids,a.label,'Selected from documented portfolio tags.');break;case 'map':showMap();break;case 'reset':clearExperience(false);break;case 'draft':bot.applyDraft();navigate('contact');break;}}
   if(r.refreshDraft)bot.applyDraft();
-  preview();appendHistory(r);$('sync-undo').disabled=!bot.canUndo();persist();
+  preview();appendHistory(r);$('sync-undo').disabled=!bot.canUndo();persist();if(!$('sync-tools').hidden)positionTools();
  }
  function submit(text,suggestion=false){if(!text.trim())return;startFreshOnInput();try{const r=bot.ask(text.trim(),suggestion);render(r);if(r.error)input.value=text;}catch(e){input.value=text;console.error(e);notice('That request was not completed. Your current progress remains available.');}}
  function clearExperience(clearEngine=true){
@@ -2966,14 +3056,14 @@ window.__bot=createSyncKernel(DB);
   dispatchEvent(new Event('sync:cleared'));notice('Conversation cleared. Manual contact-form edits are preserved.');
  }
  function initContinuity(){
-  $('sync-reset').onclick=()=>{setTools($('sync-tools').hidden);if(!$('sync-tools').hidden)$('sync-history-toggle').focus({preventScroll:true});};
+  $('sync-reset').onclick=()=>{clearExperience();input.focus({preventScroll:true});};
   document.addEventListener('pointerdown',e=>{if(!$('sync-tools').hidden&&!$('sync-tools').contains(e.target)&&!$('sync-reset').contains(e.target))setTools(false);});
   addEventListener('resize',()=>{if(!$('sync-tools').hidden)positionTools();});
   $('sync-history-toggle').onclick=()=>setHistory($('sync-history').hidden);
   $('sync-history-close').onclick=()=>{setHistory(false);$('sync-history-toggle').focus({preventScroll:true});};
   $('sync-undo').onclick=()=>action('undo');
   $('sync-start-over').onclick=()=>{$('sync-reset-confirm').hidden=false;$('sync-keep-working').focus({preventScroll:true});};
-  $('sync-keep-working').onclick=()=>{$('sync-reset-confirm').hidden=true;$('sync-start-over').focus({preventScroll:true});};
+  $('sync-keep-working').onclick=()=>{setTools(false);$('sync-reset').focus({preventScroll:true});};
   $('sync-clear-confirm').onclick=()=>{clearExperience();input.focus({preventScroll:true});};
   $('sync-keep').onchange=()=>{remember=$('sync-keep').checked;if(remember)persist();else{dropSaved();$('sync-storage-status').textContent='Recovery is off. The saved copy was deleted. Your current conversation remains in memory.';}};
   $('sync-resume-saved').onclick=()=>{
@@ -2992,7 +3082,7 @@ window.__bot=createSyncKernel(DB);
   $('sync-brief-pause').onclick=()=>action(bot.state().task?.paused?'resume':'pause');
   $('sync-brief-review').onclick=()=>action('review');
   $('sync-cap-button').onclick=()=>action('capabilities');
-  $('sync-tools').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();setTools(false);$('sync-reset').focus({preventScroll:true});}});
+  $('sync-tools').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setTools(false);$('sync-reset').focus({preventScroll:true});}});
   document.querySelector('#contact form').addEventListener('change',()=>{clearTimeout(formSaveTimer);if(remember)formSaveTimer=setTimeout(persist,250);});
   addEventListener('sync:sent',()=>{clearTimeout(formSaveTimer);clearExperience(false);notice('Your inquiry was submitted. SYNC\'s temporary progress has been cleared.');});
   addEventListener('pagehide',()=>{if(remember)persist();});
@@ -3031,7 +3121,7 @@ window.__bot=createSyncKernel(DB);
  document.querySelectorAll('[data-cap-query]').forEach(b=>{b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Explore with SYNC: '+b.closest('.cap-card').querySelector('h3').textContent);b.onclick=()=>openLens(b);});
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
   const next=b.dataset.mode;startFreshOnInput();
-  if(next==='project'||next==='hire'){const r=bot.dispatch(next);if(!bot.state().questionFlow)setMode(next);render(r);return;}
+  if(next==='project'||next==='hire'){const r=bot.dispatch(next);if(!r.blocked&&!r.error&&!bot.state().questionFlow)setMode(next);render(r);return;}
   if(bot.state().pending||bot.state().questionFlow){render({...bot.state().last,actions:[],replay:true});notice('Your current task is still active. Pause or cancel it before changing experience.');return;}
   setMode(next);bot.pause();render({text:profiles[mode].note,chips:mode==='surprise'?['Play Star Sync']:['Capabilities','Everything']});
  });
@@ -3039,7 +3129,7 @@ window.__bot=createSyncKernel(DB);
  $('sync-view-work').onclick=()=>navigate('projects');
  $('sync-back').onclick=()=>navigate('sync-console');$('sync-reset').onclick=()=>{bot.reset();reset(true);input.focus({preventScroll:true})};$('sync-all').onclick=()=>{rankProjects([],'Selected projects','');preview()};$('sync-map-toggle').onclick=()=>showMap(true,true);$('sync-map-close').onclick=()=>showMap(false,true);
  for(const d of disciplines){const b=document.createElement('button');b.type='button';b.textContent=d.name;const small=document.createElement('small');small.textContent=d.ids.length+' connected project'+(d.ids.length===1?'':'s');b.append(small);b.onclick=()=>showDiscipline(d);$('sync-nodes').append(b)}
- addEventListener('starsync',()=>render({text:'Synced! Experimental portfolio unlocked.',chips:['Play Star Sync','Surprise me']}));
+ addEventListener('starsync',()=>{if(bot.state().pending||bot.state().questionFlow)notice('Synced! Your conversation and project are still here.');else render({text:'Synced! Experimental portfolio unlocked.',chips:['Play Star Sync','Surprise me']});});
  if(location.protocol==='file:')$('sync-cv').href='https://asaya.netlify.app/ASAYA.pdf';setMode('explore');initContinuity();
 
 })();
