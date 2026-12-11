@@ -3200,7 +3200,7 @@ window.__bot=createSyncKernel(DB);
  $('sync-view-work').onclick=()=>navigate('projects');
  $('sync-back').onclick=()=>navigate('sync-console');$('sync-reset').onclick=()=>{bot.reset();reset(true);input.focus({preventScroll:true})};$('sync-all').onclick=()=>{rankProjects([],'Selected projects','');preview()};$('sync-map-toggle').onclick=()=>showMap(true,true);$('sync-map-close').onclick=()=>showMap(false,true);
  for(const d of disciplines){const b=document.createElement('button');b.type='button';b.textContent=d.name;const small=document.createElement('small');small.textContent=d.ids.length+' connected project'+(d.ids.length===1?'':'s');b.append(small);b.onclick=()=>showDiscipline(d);$('sync-nodes').append(b)}
- addEventListener('starsync',()=>{if(bot.state().pending||bot.state().questionFlow)notice('Synced! Your conversation and project are still here.');else render({text:'Synced! Experimental portfolio unlocked.',chips:['Play Star Sync','Surprise me']});});
+ // Star Sync celebrates locally without changing the assistant or page position.
  if(location.protocol==='file:')$('sync-cv').href='https://asaya.netlify.app/ASAYA.pdf';setMode('explore');initContinuity();
  // Entry choices use exactly the same experience transition as the SYNC controls.
  const welcome=$('welcome-entry');
