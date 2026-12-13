@@ -656,26 +656,8 @@ html:has(#welcome-entry[open]),body:has(#welcome-entry[open]){overflow:hidden;ov
 @media(max-width:540px){#welcome-entry .welcome-brand{width:64px;margin-bottom:24px}#welcome-entry .welcome-options{flex-direction:column;max-width:230px;gap:10px;margin-top:24px}}
 </style>
 <style id="v19-mode-switch">#sync-explore .sync-default-modes button[aria-pressed=true]{border-color:var(--sync-color);color:var(--fg)} #sync-explore>summary{min-height:32px}</style>
-<style id="sync-local-style">
-#sync-local{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;color:var(--mute);min-width:0;font-size:12px;line-height:1.45;text-align:left}
-#sync-ai-status{flex:1 1 124px;overflow-wrap:anywhere}
-#sync-local.ready #sync-ai-status:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sync-color);margin:0 7px 1px 2px}
-#sync-local button{color:var(--sync-color);background:none;border:0;cursor:pointer;font:inherit;font-weight:600;min-height:32px;padding:4px}
-#sync-local button:hover{text-decoration:underline;text-underline-offset:3px}
-#sync-local.ready #sync-ai-toggle{color:var(--mute);font-weight:500}
-.hero #sync-local{grid-row:2}
-.hero #sync-console:not(:has(#sync-answer:not([hidden]))) #sync-explore{grid-row:3}
-.hero #sync-console:has(#sync-answer:not([hidden])) #sync-local{grid-row:4}
-.hero #sync-console #sync-chips{grid-row:5}
-.hero #sync-console #sync-explore{grid-row:6}
-.hero #sync-console #sync-preview{grid-row:7}
-.hero #sync-console #sync-task{grid-row:8}
-#sync-result{overflow-wrap:anywhere}
+<style>
 #projects .cap-caption a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:600px){
- .hero #sync-local{grid-row:3}
- .hero #sync-console:not(:has(#sync-answer:not([hidden]))) #sync-explore{grid-row:4}
-}
 </style>
 </head>
 <body>
@@ -715,11 +697,6 @@ html:has(#welcome-entry[open]),body:has(#welcome-entry[open]){overflow:hidden;ov
     <div class="sync-prompt">What’s on your mind?</div>
     <div class="sync-answer" id="sync-answer" hidden><div id="sync-turn" hidden></div><div id="sync-result" role="status" aria-live="polite"></div><button type="button" id="sync-read-more" aria-controls="sync-result" aria-expanded="false" hidden><span>Read full answer</span><i aria-hidden="true"></i></button></div>
     <div class="sync-input"><textarea rows="1" id="sync-query" maxlength="4000" aria-label="Message SYNC" placeholder="What’s on your mind?" autocomplete="off" enterkeyhint="send"></textarea><button type="button" id="sync-send" aria-label="Send to SYNC">↗</button></div>
-    <div id="sync-local">
-      <span id="sync-ai-status" role="status" aria-live="polite">Checking for on-device AI…</span>
-      <button id="sync-ai-toggle" type="button" hidden></button>
-      <button id="sync-ai-stop" type="button" hidden>Stop reply</button>
-    </div>
     <div id="sync-chips" class="sync-modes" aria-label="Suggested next steps"></div>
     <details id="sync-explore" open><summary>Switch experience</summary><div class="sync-modes sync-default-modes" role="group" aria-label="Choose an experience"><button type="button" data-mode="explore" aria-pressed="true">Explore</button><button type="button" id="sync-cap-button">Capabilities</button><button type="button" data-mode="hire" aria-pressed="false">I'm hiring</button><button type="button" data-mode="project" aria-pressed="false">I have a project</button><button type="button" data-mode="surprise" aria-pressed="false">Surprise me</button></div></details>
     <div id="sync-preview" class="sync-preview" hidden><button type="button" class="sync-view" id="sync-view-work">View selected work ↓</button></div>
@@ -1680,7 +1657,7 @@ function createSyncKernel(DB, environment = {}) {
       return conversationalReply(details.join(' ')||'I only know what you share here. You can introduce yourself with “My name is…”',state.pending?workflowChoices():openings,'memory');
     }
     if(kind==='return')return state.pending?.kind==='plan'?promptPlan():conversationalReply(state.hiring?.role?'What’s the most important skill for this role?':'What role are you looking to fill?');
-    if(kind==='ai')return reply('I’m SYNC. I run in this browser. With on-device AI enabled I can generate answers and build on our conversation. I also have a calculator and controls for exploring this page.',['Try 5,000 visits and 25 sales','Think with me'],[],'identity');
+    if(kind==='ai')return reply('I’m SYNC. I run in your browser. I can walk you through Haytham’s work, think through a project with you or run the numbers.',['Try 5,000 visits and 25 sales','Think with me'],[],'identity');
     if(kind==='sample'){
       const r=execute(op('conversion',{visits:5000,sales:25,sample:true}));
       r.text='For example, '+r.text;return r;
@@ -1772,10 +1749,11 @@ function createSyncKernel(DB, environment = {}) {
     // The limit concerns the supported domain, not the visitor's intelligence.
     // An owner/project/tool anchor keeps a question eligible for grounded retrieval.
     const t=normalize(raw);
-    return question(t)&&!knownAnchor(raw)&&!mentions(t).some(x=>['owner','site','assistant','contact','cv'].includes(x.id))&&!/\b(?:haytham|he|him|his)\b/.test(t);
+    const inquiry=question(t)||/^(?:explain|give me|tell me|describe|write|brainstorm|imagine|suggest|help me)\b/.test(t);
+    return inquiry&&!knownAnchor(raw)&&!mentions(t).some(x=>['owner','site','assistant','contact','cv'].includes(x.id))&&!/\b(?:haytham|he|him|his)\b/.test(t);
   }
   function outsideReply(){
-    return conversationalReply('That’s outside what I can answer in basic chat. On-device AI can help with open questions.',state.pending?workflowChoices():['Think with me','Something unexpected'],'scope');
+    return conversationalReply('I’m not sure about that one. Want to try a different angle?',state.pending?workflowChoices():['Think with me','Something unexpected'],'scope');
   }
   function guardWorkflow(destination){
     const p=state.pending;
@@ -2028,6 +2006,7 @@ function createSyncKernel(DB, environment = {}) {
     const job=jobs.find(j=>phrase(n.raw||'',j.co)||(j.k||[]).some(k=>phrase(n.raw||'',k)));
     if(tool){evidence('owner','tool',tool.id);known=labels.get(tool.id)+' is documented in Haytham\'s toolset. ';}
     else if(job){proof.push({source:'JOBS:'+job.co});known='The career record lists '+job.role+' at '+job.co+' ('+job.from+'-'+(job.to||'present')+'). ';}
+    if(!known&&!n.comparison&&outsidePortfolio(n.raw||''))return outsideReply();
     const message=known+(n.comparison?'I do not have evidence to compare Haytham with the other person or option you mentioned.':(known?'That documents a fact, not the reason behind it. ':'')+'The portfolio does not give the explanation requested in "'+n.raw+'".');
     if(state.questionFlow)return reply(message+' Your draft is still active; you can add that question to it.',['Help','Cancel'],[],'evidence-limit');
     const r=offerContact('question',n.raw);r.text=message+' Would you like to ask Haytham directly?';return r;
@@ -2599,7 +2578,7 @@ function createSyncKernel(DB, environment = {}) {
   function helpReply(){
     if(state.pending?.kind==='contact')return reply(state.pending.slot==='body'?'Tell me in your own words what you want to say to Haytham. I will not send it automatically.':state.pending.slot==='name'?'Tell me the name to put on your draft, or choose Skip.':'Enter a reply email address, or choose Skip.',['Skip','Cancel']);
     if(state.pending?.kind==='plan')return reply(planTip(state.task,true),['Skip','Show plan','Pause planning']);
-    return reply('With on-device AI you can ask an open question, explore a hunch or brainstorm with me. I can also compare projects and run the numbers. Try “5,000 visits and 25 sales” followed by “What if we hit 2%?”',state.pending?workflowChoices():['Think with me','Pick a project','Try 5,000 visits and 25 sales'],[],'help');
+    return reply('We can explore an idea, compare projects or run the numbers together. Try “5,000 visits and 25 sales” followed by “What if we hit 2%?”',state.pending?workflowChoices():['Think with me','Pick a project','Try 5,000 visits and 25 sales'],[],'help');
   }
   // One recovery policy for all unresolved interpretations. Evidence is indexed
   // from the existing record vocabulary; relevance is not proof of a predicate.
@@ -2863,7 +2842,7 @@ function createSyncKernel(DB, environment = {}) {
         const c=state.pending?.subject&&relation?op('query',{subject:state.pending.subject,relation}):compile(choice,{noContext:true});if(c.op==='unknown'){return unknownReply(n.raw);}if(c.op==='accept-offer')return execute(c);state.pending=null;state.clarify=null;return execute(c);}
       case 'unknown':return unknownReply(n.raw,n.subject);
       case 'action':return reply(({navigate:'Here you go.',theme:'Theme updated.',map:'Explore the connections between capabilities and selected work.'})[n.action.type]||'Done.',[],[n.action]);
-      case 'inspect':return reply('I run in your browser. On-device AI generates conversational replies using recent turns and relevant profile details. Basic chat uses the site’s knowledge base and rules. Calculations and page controls always run separately.',openings,[],'inspect');
+      case 'inspect':return reply('I use the facts and tools on this page first. For questions outside that range, I can use a language model already available in your browser. The conversation stays on your device.',openings,[],'inspect');
       case 'learn':{
         const compiled=compile(n.meaning,{noContext:true,alias:true});if(!['fact','properties','reasons','identity','capabilities','joke','query','clock'].includes(compiled.op))return reply('I can remember a short informational topic alias for this visit, but not an alias that authorizes actions or contact details.');
         if(Object.keys(state.aliases).length>=20)return reply('The temporary alias limit is 20. Reset clears them.');state.aliases[key(n.alias)]=n.meaning;return reply('For this visit, I will treat "'+n.alias+'" as "'+n.meaning+'".');}
@@ -3098,32 +3077,29 @@ function createSyncKernel(DB, environment = {}) {
 
   // Free-form conversation shares the existing mode snapshots and reset boundary.
   // Never run generated text through the command parser or give it access to the form.
-  const conversationalOps=new Set(['unknown','outside','social','persona','uncertain','joke','reason-gap','reason-target','semantic-overview','capabilities','capability-proof','compare','acknowledge']);
+  // The page handles known topics, conversational shortcuts and all actions first.
+  // Only unresolved questions and their follow-ups qualify for browser generation.
   function chatRequest(raw){
     const t=normalize(raw),p=state.pending;
     if(!t||raw.length>4000||state.questionFlow||emailRe.test(raw))return null;
-    if(p&&(!['plan','hire'].includes(p.kind)||p.slot==='followup'||(!question(t)&&!/[?]$/.test(raw)&&!/^(?:brainstorm|explain|tell me|give me ideas|suggest)\b/.test(t))))return null;
+    if(p&&(!['plan','hire'].includes(p.kind)||p.slot==='followup'||!question(t)&&!raw.endsWith('?')))return null;
     const node=interpret(raw),follow=state.last?.topic==='generated';
-    if(follow&&/^(?:why|why is that|why not|how come|how so|is that true|are you sure|can you explain|what do you mean|what about that|tell me more|another one|keep going|go on|say more|and then|what else|continue|more|make it (?:shorter|longer|simpler))$/.test(t))return dialogueMessages(raw,t,p);
-    function open(n){
-      if(n.op==='composition'||n.op==='sequence')return n.items.every(i=>open(i.node));
-      if(n.op==='help')return t.split(' ').length>4&&!/^(?:what can you|how can you|how do i use)/.test(t);
-      if(n.op==='reference')return true;
-      if(n.op==='select-projects')return /^(?:what|which|why|how|where)\b/.test(t);
-      if(n.op==='dialogue')return !['memory','sample','return','ai'].includes(n.kind);
-      if(n.op==='project')return !n.select&&n.part==='intro'&&/\b(?:would|should|could|think|why|recommend|opinion|learn|adapt|better|different|if)\b/.test(t);
-      if(n.op==='query'||n.op==='verify'||n.op==='properties'||n.op==='fact'||n.op==='reasons')
-        return !['contact','price','avail','cv'].includes(n.id)&&/\b(?:your take|your opinion|your favou?rite|your thoughts|feedback|critique|do you think|would you|should i|what if|makes .* unique|stand out|inspire|better|improve|recommend)\b/.test(t);
-      if(n.op==='continue')return follow||(state.tour===null&&state.last?.topic==='conversation');
-      if(['explain-answer','explain-step','reason-gap','confirm-introduction'].includes(n.op)&&follow)return n.op!=='confirm-introduction'||!/^i (?:am|m) [a-z]+$/.test(t);
-      if(n.op==='explain-answer')return false;
-      if(n.op==='capture')return !!p&&n.workflow==='plan'&&raw.endsWith('?');
-      if(n.op==='assess-requirements')return !!p&&raw.endsWith('?');
-      if(n.op==='start-plan'||n.op==='semantic-project')return /^(?:can you |could you |please )?(?:help me )?(?:brainstorm|imagine|sketch|design|invent|write|suggest|describe|explain)\b/.test(t);
-      return conversationalOps.has(n.op);
+    const continuation=follow&&/^(?:why|why is that|why not|how come|how so|is that true|are you sure|can you explain|what do you mean|what about that|tell me more|another one|keep going|go on|say more|and then|what else|continue|more|make it (?:shorter|longer|simpler))$/.test(t);
+    const aboutOwner=/\b(?:haytham|asaya|he|his|him|portfolio|your work|this site|this page)\b/.test(t);
+    function unresolved(n){
+      if(n.op==='composition'||n.op==='sequence'){
+        const parts=n.items.map(i=>i.node).filter(x=>x.op!=='social');
+        return parts.length>0&&parts.every(unresolved);
+      }
+      if(n.op==='outside')return true;
+      if(n.op==='reason-gap')return !aboutOwner&&outsidePortfolio(n.raw||raw);
+      if(n.op==='unknown')return !aboutOwner||(!knownAnchor(raw)?.record&&!mentions(t).some(x=>x.id.startsWith('tool:')||x.id.startsWith('p_')));
+      // General questions can match a portfolio keyword without asking about a skill.
+      if(n.op==='capabilities'&&!aboutOwner)return /^(?:how (?:can|could|would|do|should) (?:you|i|we)|what (?:is|are)|why|explain|compare|brainstorm|give me|suggest)\b/.test(t);
+      if(n.op==='help')return /^(?:can|could|would) you help me (?:with |to )?.+/.test(t)&&!aboutOwner;
+      return false;
     }
-    if(!open(node))return null;
-    return dialogueMessages(raw,t,p);
+    return continuation||unresolved(node)?dialogueMessages(raw,t,p):null;
   }
   function dialogueMessages(raw,t,p){
     const system=[
@@ -3411,149 +3387,6 @@ window.__bot=createSyncKernel(DB);
 <script>
 (()=>{'use strict';
  const $=id=>document.getElementById(id), bot=window.__bot, grid=document.querySelector('#projects .grid'), cards=[...grid.querySelectorAll('[data-project]')], byId=Object.fromEntries(cards.map(c=>[c.dataset.project,c]));
- // This module worker only downloads inference assets. Prompts are passed in memory.
- function runChatWorker(){
-   let generator,TextStreamer;
-   self.onmessage=async({data})=>{
-     const {id,messages}=data;
-     try{
-       if(data.type==='load'){
-         const lib=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js');
-         lib.env.allowLocalModels=false;
-         lib.env.useBrowserCache=typeof caches!=='undefined';
-         lib.env.backends.onnx.wasm.numThreads=1;
-         TextStreamer=lib.TextStreamer;
-         let last=-1;
-         generator=await lib.pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{
-           device:'wasm',dtype:'q8',
-           progress_callback:e=>{
-             if(e.status!=='progress'||!e.file?.endsWith('.onnx')||!Number.isFinite(e.progress))return;
-             const percent=Math.floor(e.progress);
-             if(percent!==last){last=percent;self.postMessage({type:'progress',percent});}
-           }
-         });
-         self.postMessage({type:'ready'});return;
-       }
-       let text='';
-       const streamer=new TextStreamer(generator.tokenizer,{skip_prompt:true,skip_special_tokens:true,
-         callback_function:chunk=>{text+=chunk;self.postMessage({type:'partial',id,text});}});
-       const output=await generator(messages,{streamer,max_new_tokens:240,do_sample:true,temperature:0.65,top_p:0.9,repetition_penalty:1.08,return_full_text:false});
-       const generated=output[0]?.generated_text;
-       if(!text.trim())text=typeof generated==='string'?generated:generated?.at(-1)?.content;
-       self.postMessage({type:'done',id,text});
-     }catch(_){self.postMessage({type:'failed',id});}
-   };
- }
- function createLocalEngine(onState,onReady){
-   let nativeInstalled=false,backend='',worker=null,active=null,serial=0,loadTimeout=0,loading=false;
-   const portable=typeof Worker!=='undefined'&&typeof WebAssembly!=='undefined'&&typeof URL.createObjectURL==='function';
-   function idle(reason=''){
-     backend='';loading=false;clearTimeout(loadTimeout);
-     worker?.terminate();worker=null;
-     onState(reason||(nativeInstalled||portable?'Open-ended chat':'Basic chat only'),nativeInstalled?'Enable AI':portable?'Enable AI · ~540 MB':'',false);
-   }
-   function ready(kind){
-     clearTimeout(loadTimeout);backend=kind;loading=false;
-     onState('On-device AI','Turn off',true);onReady();
-   }
-   function load(){
-     if(loading||backend)return;
-     loading=true;onState('Loading local AI…','Cancel',false);
-     try{
-       const url=URL.createObjectURL(new Blob(['('+runChatWorker.toString()+')()'],{type:'text/javascript'}));
-       try{worker=new Worker(url,{type:'module',name:'SYNC chat'});}finally{URL.revokeObjectURL(url);}
-       const started=worker;
-       const fail=()=>{
-         if(worker!==started)return;
-         idle('AI unavailable. Basic chat still works.');
-         active?.reject(Error('Model unavailable'));
-       };
-       loadTimeout=setTimeout(fail,600000);
-       worker.onerror=fail;
-       worker.onmessage=({data})=>{
-         if(worker!==started)return;
-         if(data.type==='progress')onState(data.percent<100?'Loading local AI · '+data.percent+'%':'Starting local AI…','Cancel',false);
-         else if(data.type==='ready'){
-           try{localStorage.setItem('sync.local.qwen.q8','on');}catch(_){}
-           ready('worker');
-         }
-         else if(data.type==='failed')fail();
-         else if(active?.id===data.id){
-           if(data.type==='partial')active.partial(data.text);
-           if(data.type==='done')active.resolve(data.text);
-         }
-       };
-       worker.postMessage({type:'load'});
-     }catch(_){idle('Couldn’t load AI. Basic chat still works.');}
-   }
-   async function detect(){
-     const version=serial;
-     try{
-       if(typeof globalThis.LanguageModel?.availability==='function'&&await globalThis.LanguageModel.availability()==='available'){
-         if(version===serial&&!loading){nativeInstalled=true;ready('native');}
-         return;
-       }
-     }catch(_){}
-     if(version!==serial||loading)return;
-     // Reuse cached weights. Never start a large first download on page load.
-     try{
-       if(portable&&globalThis.caches&&localStorage.getItem('sync.local.qwen.q8')==='on'){
-         const cached=await caches.match('https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/resolve/main/onnx/model_quantized.onnx');
-         if(version!==serial||loading)return;
-         if(cached?.ok){load();return;}
-       }
-     }catch(_){}
-     if(version===serial&&!loading)idle();
-   }
-   function cancel(){
-     const task=active;if(!task)return;
-     active=null;task.controller.abort();
-     if(backend==='worker')idle('Local AI stopped');
-     task.reject(new DOMException('Stopped','AbortError'));
-   }
-   function generate(messages,partial){
-     if(!backend||active)return Promise.reject(Error('AI not ready'));
-     const controller=new AbortController(),id=++serial;
-     const task={id,controller,partial};
-     const result=new Promise((resolve,reject)=>{Object.assign(task,{resolve,reject});active=task;});
-     const timer=setTimeout(()=>{if(task===active){controller.abort();idle('AI timed out. Basic chat still works.');task.reject(Error('Timeout'));}},120000);
-     if(backend==='worker'){
-       try{worker.postMessage({type:'generate',id,messages});}catch(e){task.reject(e);}
-     }else{
-       (async()=>{
-         const signal=controller.signal;
-         const session=await globalThis.LanguageModel.create({initialPrompts:messages.slice(0,-1),signal});
-         try{
-           const prompt=messages.at(-1).content;
-           if(!session.promptStreaming)return await session.prompt(prompt,{signal});
-           const stream=session.promptStreaming(prompt,{signal});let text='';
-           for await(const chunk of stream){
-             if(signal.aborted)break;
-             text+=chunk;partial(text);
-             if(text.length>6000)break;
-           }
-           return text;
-         }finally{session.destroy?.();}
-       })().then(task.resolve,task.reject);
-     }
-     return result.catch(e=>{
-       if(task===active&&backend){nativeInstalled=false;idle('AI paused. Basic chat still works.');}
-       throw e;
-     }).finally(()=>{clearTimeout(timer);if(active===task)active=null;});
-   }
-   function toggle(){
-     serial++;
-     if(active)cancel();
-     else if(loading||backend){
-       try{localStorage.removeItem('sync.local.qwen.q8');}catch(_){}
-       idle();
-     }
-     else if(nativeInstalled)ready('native');
-     else load();
-   }
-   return {detect,toggle,cancel,generate,get ready(){return !!backend;},get busy(){return !!active;},get loading(){return loading;}};
- }
-
  const original=cards.map(c=>c.dataset.project), title=$('sync-project-title'), context=$('sync-context'), result=$('sync-result'), answer=$('sync-answer'), input=$('sync-query');
  const profiles={explore:{tag:'Designer · Developer · Strategist',intro:'I connect design, code, commerce, analytics and growth — from the first idea to measurable digital experiences.',color:'var(--acc)',label:'Selected projects',ids:[],note:'Hey, I’m SYNC. Want my take on Haytham’s work, or shall we think through an idea together?'},hire:{tag:'15+ years · Design · Code · Growth',intro:'A designer, developer and digital strategist connecting creative craft with measurable business outcomes.',color:'var(--cyan)',label:'Selected for hiring',ids:['p_match','p_res','p_mars','p_purr'],note:'A few projects to start with while we talk through the role.'},project:{tag:'Strategy · Design · Development',intro:'From a first idea to a digital experience that works. Let’s find the right direction for your project.',color:'var(--pink)',label:'Selected for your next project',ids:['p_res','p_match','p_sgh','p_egg'],note:'Here are a few different directions, from product design to animation.'},surprise:{tag:'Experimental · Interactive · Creative',intro:'A little unexpected. Discover the playful, experimental side of my work.',color:'var(--violet)',label:'The unexpected side',ids:['p_purr','p_egg','p_pop','p_mars'],note:'See those moving ribbons? There’s a game hidden in them. Tap when two stars line up.'}};
  const disciplines=[{name:'UI / UX',ids:['p_match','p_res','p_egg'],key:'ux'},{name:'Development',ids:['p_purr','p_match','p_mars','p_egg'],key:'development'},{name:'Branding',ids:['p_res','p_bis','p_rise'],key:'branding'},{name:'Motion',ids:['p_sgh','p_pop','p_egg'],key:'motion'},{name:'AI / NLP',ids:['p_mars'],key:'ai'},{name:'Marketing',ids:['p_covid','p_bis','p_mag','p_sgh'],key:'marketing'}];
@@ -3619,10 +3452,6 @@ window.__bot=createSyncKernel(DB);
    if(i===3){extra=document.createElement('details');extra.className='sync-more-choices';const s=document.createElement('summary');s.textContent='More options';const div=document.createElement('div');extra.append(s,div);wrap.append(extra);}
    const b=document.createElement('button');b.type='button';b.textContent=c.label;b.dataset.choice=c.token;
    b.onclick=()=>{
-    if(local.ready&&['Think with me','Something unexpected','Pick a project'].includes(c.label)){
-      const starter={'Think with me':'Ask me a fresh, thought-provoking question that we can explore together.','Something unexpected':'Tell me something surprising and explain why it matters.','Pick a project':'Which of Haytham’s projects would you recommend exploring and why?'};
-      submit(starter[c.label]);return;
-    }
     const next=bot.choose(c.token);if(next.openCV)$('sync-cv').click();render(next);};
    if(i<3)wrap.append(b);else extra.lastElementChild.append(b);
   });
@@ -3632,70 +3461,70 @@ window.__bot=createSyncKernel(DB);
   if(r.refreshDraft)bot.applyDraft();
   preview();
  }
- let revision=0,waiting=null;
- const aiButton=$('sync-ai-toggle'),aiStatus=$('sync-ai-status'),aiStop=$('sync-ai-stop');
- const local=createLocalEngine((label,action,ready)=>{
-   aiStatus.textContent=label;aiButton.textContent=action;aiButton.hidden=!action;
-   $('sync-local').classList.toggle('ready',ready);
-   aiButton.title=ready?'Use basic chat only':action==='Cancel'?'Stop loading':'Download the model and run it in this browser. Your messages stay on this device.';
- },()=>{
-   const request=waiting;
-   if(request&&request.revision===revision&&!input.value.trim())generateReply(request.text,request.messages);
- });
+ // No model setup on page load. A new turn, reset or mode change retires the old reply.
+ let activeReply=null;
  function invalidate(){
-   ++revision;waiting=null;local.cancel();
-   aiStop.hidden=true;aiButton.hidden=!aiButton.textContent;
-   result.removeAttribute('aria-busy');
+   const previous=activeReply;activeReply=null;
+   previous?.abort();result.removeAttribute('aria-busy');
  }
- aiButton.onclick=()=>local.toggle();
- aiStop.onclick=()=>{
-   invalidate();
-   const previous=bot.state().last;
-   if(previous)render({...previous,actions:[],refreshDraft:false});
-   else{result.replaceChildren();answer.hidden=true;$('sync-reset').hidden=!input.value;}
-   input.focus({preventScroll:true});
- };
- async function generateReply(text,messages){
-   invalidate();const current=revision;
-   notice('');answer.hidden=false;$('sync-reset').hidden=false;
-   $('sync-chips').replaceChildren();aiButton.hidden=true;aiStop.hidden=false;
-   result.setAttribute('aria-busy','true');result.style.whiteSpace='pre-line';
-   result.textContent='Thinking…';
+ function answerLocally(text,suggestion=false){
+   const r=bot.ask(text,suggestion);render(r);if(r.error)input.value=text;
+ }
+ async function tryBrowserReply(text,messages,model){
+   const controller=new AbortController(),{signal}=controller;
+   activeReply=controller;
+   const current=()=>activeReply===controller&&!signal.aborted;
+   const fallback=()=>{if(current())answerLocally(text);};
+   let session,timeout=setTimeout(fallback,3000);
+   signal.addEventListener('abort',()=>clearTimeout(timeout),{once:true});
    try{
-     const content=await local.generate(messages,partial=>{
-       if(current===revision&&partial)result.textContent=partial;
-     });
-     if(current!==revision)return;
-     if(!content?.trim())throw Error('Empty generation');
-     const r=bot.finishChat(text,content);
-     if(r.error)throw Error(r.error);
-     render(r);
-   }catch(_){
-     if(current!==revision)return;
-     render({text:'I couldn’t finish that reply. Your question is ready to retry.',chips:[],actions:[]});
-     if(!input.value)input.value=text;
+     // "downloadable" and "downloading" are deliberately skipped.
+     const availability=await model.availability();
+     if(!current())return;
+     if(availability!=='available')return fallback();
+     clearTimeout(timeout);timeout=setTimeout(fallback,60000);
+     notice('');answer.hidden=false;$('sync-reset').hidden=false;
+     $('sync-chips').replaceChildren();result.setAttribute('aria-busy','true');
+     result.style.whiteSpace='pre-line';result.textContent='Thinking…';
+     session=await model.create({initialPrompts:messages.slice(0,-1),signal});
+     if(!current())return;
+     const prompt=messages.at(-1).content;
+     let output='';
+     if(typeof session.promptStreaming==='function'){
+       const stream=await session.promptStreaming(prompt,{signal});
+       for await(const chunk of stream){
+         if(!current())return;
+         output+=chunk;result.textContent=output;
+         if(output.length>=6000)break;
+       }
+     }else output=await session.prompt(prompt,{signal});
+     if(!current())return;
+     if(!output?.trim())return fallback();
+     const response=bot.finishChat(text,output);
+     if(response.error)return fallback();
+     activeReply=null;render(response);
+   }catch(_){fallback();}
+   finally{
+     clearTimeout(timeout);
+     try{session?.destroy?.();}catch(_){}
    }
  }
  function submit(text,suggestion=false){
    text=text.trim();if(!text)return;
+   invalidate();
    const modes={'explore':'explore',"i'm hiring":'hire','im hiring':'hire','i am hiring':'hire','hire':'hire','i have a project':'project','surprise me':'surprise'};
    const command=text.toLowerCase().replace(/’/g,"'").replace(/[.!]+$/,'');
    if(Object.hasOwn(modes,command)){switchMode(modes[command]);return;}
-   try{
-     invalidate();
-     const messages=!suggestion&&bot.chatRequest(text);
-     if(messages&&local.ready)return generateReply(text,messages);
-     // Do not turn an unrecognized question into a guessed contact request.
-     if(messages&&!bot.state().pending&&bot.inspect(text).operation.op==='unknown'&&
-        !/\b(haytham|his|him|asaya|portfolio|projects?|work)\b/i.test(text)){
-       const hint=local.loading?'I’ll answer this as soon as the model is ready.':
-         aiButton.textContent?'Enable on-device AI below and I’ll use this question to start.':
-         'This question needs on-device AI. Basic chat can still help you explore the work or run a calculation.';
-       render({text:hint,chips:[],actions:[]});waiting={text,messages,revision};return;
-     }
-     const r=bot.ask(text,suggestion);render(r);
-     if(r.error)input.value=text;
-   }catch(e){input.value=text;notice('I couldn’t finish that request. Your progress is still here.');}
+   if(!suggestion){
+     try{
+       const model=globalThis.LanguageModel;
+       if(typeof model?.availability==='function'&&typeof model.create==='function'){
+         const messages=bot.chatRequest(text);
+         if(messages)return tryBrowserReply(text,messages,model);
+       }
+     }catch(_){/* The browser may restrict access to its model. */}
+   }
+   answerLocally(text,suggestion);
  }
  function clearExperience(clearEngine=true){
   invalidate();
@@ -3768,7 +3597,7 @@ window.__bot=createSyncKernel(DB);
  $('sync-back').onclick=()=>navigate('sync-console');$('sync-all').onclick=()=>{rankProjects([],'Selected projects','');preview()};$('sync-map-toggle').onclick=()=>showMap(true,true);$('sync-map-close').onclick=()=>showMap(false,true);
  for(const d of disciplines){const b=document.createElement('button');b.type='button';b.textContent=d.name;const small=document.createElement('small');small.textContent=d.ids.length+' connected project'+(d.ids.length===1?'':'s');b.append(small);b.onclick=()=>showDiscipline(d);$('sync-nodes').append(b)}
  // Star Sync celebrates locally without changing the assistant or page position.
- if(location.protocol==='file:')$('sync-cv').href='https://asaya.netlify.app/ASAYA.pdf';setMode('explore');initContinuity();local.detect();
+ if(location.protocol==='file:')$('sync-cv').href='https://asaya.netlify.app/ASAYA.pdf';setMode('explore');initContinuity();
  // Entry choices use exactly the same experience transition as the SYNC controls.
  const welcome=$('welcome-entry');
  if(welcome?.open){
