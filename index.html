@@ -8,7 +8,7 @@
     /    _____\
 =========================
 Haytham Asaya
-V 18
+V 19
 =========================
 -->
 <html lang="en">
@@ -655,6 +655,7 @@ html:has(#welcome-entry[open]),body:has(#welcome-entry[open]){overflow:hidden;ov
 #welcome-entry .welcome-option:disabled{cursor:default}
 @media(max-width:540px){#welcome-entry .welcome-brand{width:64px;margin-bottom:24px}#welcome-entry .welcome-options{flex-direction:column;max-width:230px;gap:10px;margin-top:24px}}
 </style>
+<style id="v19-mode-switch">#sync-explore .sync-default-modes button[aria-pressed=true]{border-color:var(--sync-color);color:var(--fg)} #sync-explore>summary{min-height:32px}</style>
 </head>
 <body>
 <dialog id="welcome-entry" aria-labelledby="welcome-title">
@@ -694,7 +695,7 @@ html:has(#welcome-entry[open]),body:has(#welcome-entry[open]){overflow:hidden;ov
     <div class="sync-answer" id="sync-answer" hidden><div id="sync-turn" hidden></div><div id="sync-result" role="status" aria-live="polite"></div><button type="button" id="sync-read-more" aria-controls="sync-result" aria-expanded="false" hidden><span>Read full answer</span><i aria-hidden="true"></i></button></div>
     <div class="sync-input"><textarea rows="1" id="sync-query" maxlength="4000" aria-label="Ask or command SYNC" placeholder="Ask SYNC" autocomplete="off" enterkeyhint="send"></textarea><button type="button" id="sync-send" aria-label="Run command">↗</button></div>
     <div id="sync-chips" class="sync-modes" aria-label="Suggested next steps"></div>
-    <details id="sync-explore" open><summary>Explore more</summary><div class="sync-modes sync-default-modes" role="group" aria-label="Choose an experience"><button type="button" data-mode="explore" aria-pressed="true">Explore</button><button type="button" id="sync-cap-button">Capabilities</button><button type="button" data-mode="hire" aria-pressed="false">I'm hiring</button><button type="button" data-mode="project" aria-pressed="false">I have a project</button><button type="button" data-mode="surprise" aria-pressed="false">Surprise me</button></div></details>
+    <details id="sync-explore" open><summary>Switch experience</summary><div class="sync-modes sync-default-modes" role="group" aria-label="Choose an experience"><button type="button" data-mode="explore" aria-pressed="true">Explore</button><button type="button" id="sync-cap-button">Capabilities</button><button type="button" data-mode="hire" aria-pressed="false">I'm hiring</button><button type="button" data-mode="project" aria-pressed="false">I have a project</button><button type="button" data-mode="surprise" aria-pressed="false">Surprise me</button></div></details>
     <div id="sync-preview" class="sync-preview" hidden><button type="button" class="sync-view" id="sync-view-work">View selected work ↓</button></div>
     <details id="sync-task" class="sync-task sync-brief" hidden>
  <summary><span><span class="sync-eyebrow">YOUR BRIEF</span><strong id="sync-brief-title">Your project</strong></span><span id="sync-brief-count"></span><span class="sync-chevron" aria-hidden="true"></span></summary>
@@ -1454,6 +1455,7 @@ function createSyncKernel(DB, environment = {}) {
   const neutral=['Capabilities','Projects','Plan a project','Prepare message'];
   const initial=()=>({facts:{},preferences:{likes:[],dislikes:[]},task:null,pending:null,message:null,draft:null,questionFlow:null,escalation:null,clarify:null,topic:null,focus:null,capFocus:[],last:null,turns:[],jokes:0,tour:null,aliases:{},referent:null,observations:{},trace:null});
   let state=initial();const owned=new Map();let proof=[];
+  const parkedModes=new Map();
   const knownTools=unique(Object.values(DB.KNOWN));
   const stop=new Set('a an the i me my we our you your he him his it this that haytham asaya is are am was be been and or for with to of from on in at can could should would has have had does do did what which who where why how about please tell show give explain describe help improve more need want get'.split(' '));
   const content=s=>tokens(s).filter(x=>!stop.has(x));
@@ -2366,7 +2368,7 @@ function createSyncKernel(DB, environment = {}) {
     if(note)note.textContent=kept?'Your existing edits are preserved. Review before sending.':'Review the details, tick consent yourself, and send when ready. Nothing has been sent.';
   }
   function clearDraft(){for(const [k,v] of owned){if(field(k)?.value===v)field(k).value='';}owned.clear();if($('sync-draft-banner'))$('sync-draft-banner').hidden=true;}
-  function reset(){clearDraft();state=initial();journal.length=0;issued.clear();}
+  function reset(){clearDraft();parkedModes.clear();state=initial();journal.length=0;issued.clear();}
   function startHiring(raw=''){
     if(state.questionFlow)return promptContact();if(state.task)state.task.paused=true;state.pending={kind:'hire',slot:'role'};state.escalation=null;state.clarify=null;state.hiring={role:'',requirements:[]};
     if(raw&&raw.split(/\s+/).length>3)return assessRequirements(raw);
@@ -3032,6 +3034,31 @@ function createSyncKernel(DB, environment = {}) {
     return transactional(()=>askUnsafe(command,true,nodes[command]));
   }
   function enterMode(mode){return transactional(()=>enterModeUnsafe(mode));}
+  // V19: explicit experience navigation suspends, rather than cancels, the active workflow.
+  // The actual contact form is shared and is never rewritten by mode navigation.
+  function switchExperience(from,to,landing){
+    const modes=['explore','hire','project','surprise'];
+    if(!modes.includes(from)||!modes.includes(to))return {error:'Unknown experience'};
+    if(from===to&&state.last)return decorate({...state.last,actions:[],refreshDraft:false,inspect:false,replay:true});
+    const before=state, previous=new Map(parkedModes);
+    try{
+      if(from!==to){
+        parkedModes.set(from,clone(state));
+        state=parkedModes.has(to)?clone(parkedModes.get(to)):initial();
+        parkedModes.delete(to);
+        // Identity and preferences are common to the visitor, not a workflow slot.
+        state.facts=clone(before.facts);state.preferences=clone(before.preferences);
+      }
+      let r;
+      if(state.last){r={...state.last,actions:[],refreshDraft:false,inspect:false,replay:true};}
+      else if(to==='hire'||to==='project'){r=enterModeUnsafe(to);}
+      else{r=reply(landing.text,landing.chips);state.last=r;}
+      checkState(state);journal.length=0;
+      return decorate({...r,actions:[],refreshDraft:false});
+    }catch(e){state=before;parkedModes.clear();for(const [k,v] of previous)parkedModes.set(k,v);return {error:String(e.message||e)};}
+  }
+  function hasParkedMode(mode){return parkedModes.has(mode);}
+
   function exportProgress(){
     const s=clone(state);s.trace=null;s.turns=[];s.aliases={};
     if(s.last){s.last={text:s.last.text,chips:s.last.chips||[],actions:[],topic:s.last.topic||null};}
@@ -3056,9 +3083,9 @@ function createSyncKernel(DB, environment = {}) {
   }
 
   const B=Object.fromEntries(DB.D.map(x=>[x.id,{id:x.id,q:x.label,k:x.keys,a:x.answers,f:x.next||[],more:x.more}]));
-  if(environment.onSent)environment.onSent(()=>{owned.clear();state=initial();journal.length=0;issued.clear();});
-  else if(typeof addEventListener==='function')addEventListener('sync:sent',()=>{owned.clear();state=initial();journal.length=0;issued.clear();if($('sync-draft-banner'))$('sync-draft-banner').hidden=true;});
-  return {ask,choose,dispatch,decorate,exportProgress,restoreProgress,enterMode,openProject,openCapability,applyDraft,reset,pause,projects,B,state:()=>state,canUndo:()=>journal.length>0,
+  if(environment.onSent)environment.onSent(()=>{owned.clear();parkedModes.clear();state=initial();journal.length=0;issued.clear();});
+  else if(typeof addEventListener==='function')addEventListener('sync:sent',()=>{owned.clear();parkedModes.clear();state=initial();journal.length=0;issued.clear();if($('sync-draft-banner'))$('sync-draft-banner').hidden=true;});
+  return {ask,choose,dispatch,decorate,exportProgress,restoreProgress,enterMode,switchExperience,hasParkedMode,openProject,openCapability,applyDraft,reset,pause,projects,B,state:()=>state,canUndo:()=>journal.length>0,
     inspect:raw=>({normalized:normalize(raw),tokens:tokens(normalize(raw)),operation:traceSafe(interpret(raw)),graph:{nodes:labels.size,edges:graph.length}}),
     stats:()=>({version:17,knowledgeRecords:DB.D.length,projects:projects.length,capabilities:caps.length,graphNodes:labels.size,graphEdges:graph.length,neuralModels:1})};
 }
@@ -3129,7 +3156,7 @@ window.__bot=createSyncKernel(DB);
   notice('');const wasHidden=answer.hidden;r=bot.decorate(r);
   window.dispatchEvent(new CustomEvent('sync:render',{detail:{trace:r.trace,inspect:r.inspect}}));
   answer.hidden=false;$('sync-reset').hidden=false;renderAnswer(r);result.scrollTop=0;
-  if(wasHidden)$('sync-explore').open=false;
+  if(wasHidden)$('sync-explore').open=true;
   const wrap=$('sync-chips');wrap.replaceChildren();
   let extra=null;
   (r.choices||[]).filter(c=>c.label!=='Inspect SYNC').forEach((c,i)=>{
@@ -3140,11 +3167,11 @@ window.__bot=createSyncKernel(DB);
   });
   if(r.restored){editorOpen=false;if(profiles[r.restoredMode])setMode(r.restoredMode);}
   renderTask();
-  for(const a of r.actions||[]){switch(a.type){case 'navigate':navigate(a.value);break;case 'theme':if(document.documentElement.dataset.theme!==a.value)$('t').click();break;case 'mode':setMode(a.value);break;case 'rank':rankProjects(a.ids,a.label,'Selected from documented portfolio tags.');break;case 'map':showMap();break;case 'reset':clearExperience();break;case 'draft':bot.applyDraft();navigate('contact');break;}}
+  for(const a of r.actions||[]){switch(a.type){case 'navigate':navigate(a.value);break;case 'theme':if(document.documentElement.dataset.theme!==a.value)$('t').click();break;case 'mode':if(a.value===mode||!bot.hasParkedMode(a.value))setMode(a.value);break;case 'rank':rankProjects(a.ids,a.label,'Selected from documented portfolio tags.');break;case 'map':showMap();break;case 'reset':clearExperience();break;case 'draft':bot.applyDraft();navigate('contact');break;}}
   if(r.refreshDraft)bot.applyDraft();
   preview();
  }
- function submit(text,suggestion=false){if(!text.trim())return;try{const r=bot.ask(text.trim(),suggestion);render(r);if(r.error)input.value=text;}catch(e){input.value=text;console.error(e);notice('That request was not completed. Your current progress remains available.');}}
+ function submit(text,suggestion=false){if(!text.trim())return;const modes={'explore':'explore',"i'm hiring":'hire','im hiring':'hire','i am hiring':'hire','hire':'hire','i have a project':'project','surprise me':'surprise'};const command=text.trim().toLowerCase().replace(/’/g,"'").replace(/[.!]+$/,'');if(Object.hasOwn(modes,command)){switchMode(modes[command]);return;}try{const r=bot.ask(text.trim(),suggestion);render(r);if(r.error)input.value=text;}catch(e){input.value=text;console.error(e);notice('That request was not completed. Your current progress remains available.');}}
  function clearExperience(clearEngine=true){
   if(clearEngine)bot.reset();editorOpen=false;dropSaved();reset(true);$('sync-explore').open=true;notice('');
   $('sync-task').open=false;$('sync-brief-values').replaceChildren();$('sync-brief-editor').hidden=true;
@@ -3192,12 +3219,24 @@ window.__bot=createSyncKernel(DB);
  let downOutside=false;lens.addEventListener('pointerdown',e=>{downOutside=e.target===lens;});lens.addEventListener('click',e=>{if(downOutside&&e.target===lens)closeLens();downOutside=false;});
  cards.forEach(card=>{const img=card.querySelector('img');if(img&&!img.dataset.artSrc)img.dataset.artSrc=img.getAttribute('src')||'';card.addEventListener('click',()=>openLens(card));});
  document.querySelectorAll('[data-cap-query]').forEach(b=>{b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','cap-lens');b.setAttribute('aria-label','Explore with SYNC: '+b.closest('.cap-card').querySelector('h3').textContent);b.onclick=()=>openLens(b);});
- document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
-  const next=b.dataset.mode;
-  if(next==='project'||next==='hire'){const r=bot.dispatch(next);if(!r.blocked&&!r.error&&!bot.state().questionFlow)setMode(next);render(r);return;}
-  if(bot.state().pending||bot.state().questionFlow){render({...bot.state().last,actions:[],replay:true});notice('Your current task is still active. Pause or cancel it before changing experience.');return;}
-  setMode(next);bot.pause();render({text:profiles[mode].note,chips:mode==='surprise'?['Play Star Sync']:['Capabilities','Everything']});
- });
+ // V19: switch without losing a pending answer, unsent input or open brief editor.
+ const modeInputs=new Map();
+ function switchMode(next){
+  if(!profiles[next])return;
+  const from=mode, resumed=bot.hasParkedMode(next);
+  if(from!==next)modeInputs.set(from,{text:input.value,editor:editorOpen,open:$('sync-task').open,values:Object.fromEntries(['target','goal','context','limits'].map(k=>[k,$('brief-'+k).value]))});
+  const r=bot.switchExperience(from,next,{text:profiles[next].note,chips:next==='surprise'?['Play Star Sync']:['Capabilities','Everything']});
+  if(r.error){notice('Could not switch experience. Your progress is unchanged.');return;}
+  if(from!==next){editorOpen=false;$('sync-task').open=false;}
+  setMode(next);render(r);
+  if(from!==next){const saved=modeInputs.get(next);input.value=saved?.text||'';
+   if(saved&&bot.state().task){editorOpen=saved.editor;$('sync-task').open=saved.open;renderTask();if(saved.editor)for(const k of ['target','goal','context','limits'])$('brief-'+k).value=saved.values[k];}
+  }
+  if(resumed)notice('Welcome back. Your previous progress is restored.');
+  else if(from!==next)notice('You can switch back anytime. Your progress stays in this page.');
+ }
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
+ addEventListener('sync:cleared',()=>modeInputs.clear());
  input.addEventListener('input',()=>{$('sync-reset').hidden=answer.hidden&&!input.value.trim();});
  $('sync-send').onclick=()=>{const v=input.value;input.value='';submit(v);$('sync-reset').hidden=answer.hidden&&!input.value.trim();};input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('sync-send').click()}});
  $('sync-view-work').onclick=()=>navigate('projects');
