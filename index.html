@@ -129,10 +129,10 @@ h2{font-size:clamp(28px,7vw,48px);letter-spacing:-.03em;font-weight:600;margin-b
 .pj .m{aspect-ratio:16/10;overflow:hidden;background:var(--card)}
 .pj .m>*{transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .pj:hover .m>*{transform:scale(1.04)}
-.pj div+div{padding:18px 20px 22px}
-.pj h3{font-weight:500;display:flex;justify-content:space-between;gap:10px}
-.pj h3:after{content:"↗";color:var(--mute);transition:transform .25s,color .25s}
-.pj:hover h3:after{transform:translate(2px,-2px);color:var(--acc)}
+.pj .pj-info{padding:18px 20px 22px}
+.pj .pj-title{font-weight:500;display:flex;justify-content:space-between;gap:10px}
+.pj .pj-title:after{content:"↗";color:var(--mute);transition:transform .25s,color .25s}
+.pj:hover .pj-title:after{transform:translate(2px,-2px);color:var(--acc)}
 .pj p{color:var(--mute);font-size:15px;margin-top:6px}
 
 /* Mobile-first form */
@@ -297,11 +297,11 @@ h2{font-size:clamp(34px,4.7vw,60px);line-height:1.12;letter-spacing:-.045em;font
 .cap-subtitle{margin:clamp(42px,6vw,72px) 0 22px;font-size:clamp(26px,3vw,36px);line-height:1.2;font-weight:600;letter-spacing:-.035em}
 .svc,.grid{gap:20px}
 .svc article,.pj{border:1px solid var(--line);border-radius:18px;background:var(--card)}
-.svc h3,.pj h3{font-size:19px;line-height:1.35;font-weight:650;letter-spacing:-.018em}
+.svc h3,.pj .pj-title{font-size:19px;line-height:1.35;font-weight:650;letter-spacing:-.018em}
 .svc h3,.svc p{padding-inline:22px}
 .svc h3{margin-top:22px}
 .svc p{padding-bottom:24px;margin-top:8px}
-.pj div+div{padding:22px 22px 26px}
+.pj .pj-info{padding:22px 22px 26px}
 .pj p,.svc p{font-size:15px;line-height:1.6;color:var(--mute)}
 .pj .m,.svc .m{border-bottom:1px solid var(--line)}
 .sync-section-head{align-items:flex-end;margin-bottom:14px;gap:18px}
@@ -542,10 +542,11 @@ nav{border-color:var(--line)}
 
 <style id="project-gallery-style">
 /* Artwork-first gallery: title only, one shared contextual dialog. */
-#projects .pj{cursor:pointer;position:relative}
-#projects .pj div+div{padding:14px 16px 16px}
-#projects .pj h3{font-size:clamp(14px,1.4vw,18px);line-height:1.35;align-items:center;margin:0}
-#projects .pj h3:after{content:"";flex:none;width:9px;height:9px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;margin:0 3px 0 5px}
+#projects .pj{cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;padding:0;text-align:left;color:inherit;font:inherit}
+#projects .pj .m,#projects .pj .pj-info{display:block;flex:none;width:100%}
+#projects .pj .pj-info{padding:14px 16px 16px}
+#projects .pj .pj-title{font-size:clamp(14px,1.4vw,18px);line-height:1.35;align-items:center;margin:0}
+#projects .pj .pj-title:after{content:"";flex:none;width:9px;height:9px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;margin:0 3px 0 5px}
 #projects .pj:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 #cap-lens[data-project-view]{width:min(1020px,calc(100% - 32px))}
 #cap-lens[data-project-view] .cap-lens-head{position:sticky;top:0;z-index:5;background:var(--card);padding-top:8px;margin-top:-8px}
@@ -557,7 +558,7 @@ nav{border-color:var(--line)}
 #cap-lens[data-project-view] .sync-console{padding-top:0}
 #cap-lens[data-project-view] #cap-lens-preview{margin:0 0 16px}
 @media(min-width:900px){#cap-lens[data-project-view] #cap-lens-content{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)} }
-@media(max-width:600px){#cap-lens[data-project-view]{width:100%}#cap-lens[data-project-view] #cap-lens-content{gap:16px;margin-top:14px}#project-media>img,#project-media>video{max-height:52dvh}#projects .pj div+div{padding:10px 11px 12px}#projects .pj h3{font-size:14px;letter-spacing:-.02em}#projects .pj{border-radius:13px}#projects .pj h3:after{width:7px;height:7px;margin-right:1px}}
+@media(max-width:600px){#cap-lens[data-project-view]{width:100%}#cap-lens[data-project-view] #cap-lens-content{gap:16px;margin-top:14px}#project-media>img,#project-media>video{max-height:52dvh}#projects .pj .pj-info{padding:10px 11px 12px}#projects .pj .pj-title{font-size:14px;letter-spacing:-.02em}#projects .pj{border-radius:13px}#projects .pj .pj-title:after{width:7px;height:7px;margin-right:1px}}
 @media(min-width:360px) and (max-width:600px){#projects .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 </style>
 <style id="inline-map-disclosure">
@@ -578,14 +579,14 @@ nav{border-color:var(--line)}
 <style id="sync-continuity-style">
 /* Scoped interaction design. No game, gallery media or contact-form overrides. */
 #sync-reset{font-size:12px!important;letter-spacing:0;min-width:44px;min-height:44px!important}
-#sync-tools,#sync-history,#sync-recovery,#sync-notice,#sync-explore{grid-column:1/-1;min-width:0}
+#sync-notice,#sync-explore{grid-column:1/-1;min-width:0}
 .hero #sync-explore{grid-row:5}.hero .sync-console:not(:has(#sync-answer:not([hidden]))) #sync-explore{grid-row:2}
 #sync-explore>summary{font-size:12px;color:var(--mute);cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
 #sync-explore>summary::after{content:'+';font-size:17px}#sync-explore[open]>summary::after{content:'\2212'}
 .hero .sync-console:not(:has(#sync-answer:not([hidden]))) #sync-explore>summary{display:none}
 #sync-explore .sync-default-modes{border:0!important;padding:0!important;margin:0!important}
 #cap-lens #sync-explore{display:none}
-#sync-tools{grid-row:8}#sync-history{grid-row:9}#sync-recovery{grid-row:10}#sync-notice{grid-row:11}#sync-inspector{grid-row:12}
+#sync-notice{grid-row:11}#sync-inspector{grid-row:12}
 #sync-console .sync-brief{grid-row:7;color:var(--fg);border:1px solid var(--line);border-radius:13px;background:var(--bg);padding:0;margin:3px 0 0;overflow:hidden;font-size:13px}
 .sync-brief>summary{display:flex;align-items:center;gap:12px;min-height:61px;padding:12px 14px;cursor:pointer;list-style:none}
 .sync-brief>summary::-webkit-details-marker,#sync-explore>summary::-webkit-details-marker{display:none}
@@ -596,25 +597,15 @@ nav{border-color:var(--line)}
 .sync-brief[open] .sync-chevron{transform:rotate(225deg);margin-bottom:0}.sync-brief[open]>summary{border-bottom:1px solid var(--line)}
 .sync-brief-body{padding:14px}.sync-brief dl{display:grid;grid-template-columns:116px minmax(0,1fr);gap:10px 12px;margin:0 0 14px;line-height:1.55}.sync-brief dt{color:var(--mute);font-size:12px}.sync-brief dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .sync-control-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
-#sync-console .sync-solid,#sync-console .sync-quiet,#sync-console .sync-tool-links button{font:inherit;font-size:12px;font-weight:550;min-height:44px;line-height:1.35;padding:9px 13px;border-radius:9px;cursor:pointer;touch-action:manipulation}
+#sync-console .sync-solid,#sync-console .sync-quiet{font:inherit;font-size:12px;font-weight:550;min-height:44px;line-height:1.35;padding:9px 13px;border-radius:9px;cursor:pointer;touch-action:manipulation}
 #sync-console .sync-solid{background:var(--sync-color);color:var(--on);border:1px solid var(--sync-color)}
-#sync-console .sync-quiet,#sync-console .sync-tool-links button{background:transparent;color:var(--fg);border:1px solid var(--line)}
+#sync-console .sync-quiet{background:transparent;color:var(--fg);border:1px solid var(--line)}
 #sync-console button:disabled{opacity:.45;cursor:default}
-#sync-console .sync-quiet:hover:not(:disabled),#sync-console .sync-tool-links button:hover:not(:disabled){border-color:var(--sync-color)}
+#sync-console .sync-quiet:hover:not(:disabled){border-color:var(--sync-color)}
 #sync-console label{display:block;font-size:12px;font-weight:600;margin:12px 0 6px}
 #sync-brief-editor input,#sync-brief-editor textarea{font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 12px;min-height:44px;background:var(--card);border-radius:9px;resize:vertical}
 #sync-brief-editor textarea{min-height:72px;max-height:250px}
 #sync-console .sync-caption{font-size:12px;color:var(--mute);line-height:1.6;margin:8px 0 0;max-width:72ch;white-space:normal}
-#sync-tools{border-top:1px solid var(--line);padding-top:12px}.sync-tool-links{display:flex;flex-wrap:wrap;gap:7px}
-#sync-settings,#sync-reset-confirm{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-#sync-console .sync-save-label{display:flex;gap:10px;align-items:center;font-size:13px;margin:0;cursor:pointer;min-height:44px}
-#sync-keep{width:18px;height:18px;margin:0;accent-color:var(--sync-color)}.sync-save-label small{color:var(--mute);font-weight:400;margin-left:5px}
-#sync-history{padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:13px;margin:0;font-size:13px}
-.sync-history-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
-#sync-history details{border-top:1px solid var(--line);padding:4px 0}
-#sync-history summary{cursor:pointer;min-height:44px;display:flex;align-items:center;line-height:1.5;overflow-wrap:anywhere}
-#sync-history-list p{font-size:13px;line-height:1.65;white-space:pre-wrap;margin:8px 0 14px;overflow-wrap:anywhere}
-#sync-recovery{padding:14px;border:1px solid var(--sync-color);border-radius:12px;background:var(--bg);font-size:14px}
 #sync-chips{align-items:flex-start}#sync-console #sync-chips>button,#sync-chips .sync-more-choices button{min-height:44px}
 .sync-more-choices{font-size:12px}.sync-more-choices>summary{cursor:pointer;min-height:44px;padding:10px 8px;display:flex;align-items:center;color:var(--mute)}
 .sync-more-choices>div{display:flex;flex-wrap:wrap;gap:6px}.sync-more-choices[open]{flex-basis:100%}
@@ -625,24 +616,14 @@ nav{border-color:var(--line)}
 #cap-lens{max-height:min(90dvh,calc(var(--sync-visible-height,100dvh) - 12px))}
 #cap-lens .cap-lens-head{position:sticky;top:0;z-index:9;background:var(--card)}
 #cap-lens .sync-input{position:sticky;bottom:0;z-index:7;background:var(--card);box-shadow:0 5px 0 5px var(--card)}
-#cap-lens #sync-task{margin-top:14px}#cap-lens #sync-tools,#cap-lens #sync-history,#cap-lens #sync-recovery{margin-top:14px}
+#cap-lens #sync-task{margin-top:14px}
 @media(max-width:600px){
  .hero .sync-console:not(:has(#sync-answer:not([hidden]))) #sync-explore{grid-row:3}
  #sync-console .sync-brief>summary{gap:9px;padding:11px 12px}#sync-brief-count{font-size:10px}
  .sync-brief-body{padding:12px}.sync-brief dl{grid-template-columns:1fr;gap:3px}.sync-brief dd{margin-bottom:10px}
  #sync-brief-actions{gap:6px}#sync-brief-actions button{flex:1;padding-inline:8px;white-space:nowrap}
- #sync-tools .sync-tool-links{display:grid;grid-template-columns:1fr 1fr}.sync-tool-links button{text-align:left}
  #cap-lens{bottom:var(--sync-keyboard-inset,0px);max-height:min(92dvh,calc(var(--sync-visible-height,100dvh) - 12px))}
 }
-
- #sync-console:has(#sync-tools:not([hidden])){z-index:30}
-/* Options popover: anchored to the actual trigger in both console locations. */
-#sync-console #sync-tools{grid-area:auto;position:absolute;top:var(--sync-menu-top,56px);right:var(--sync-menu-right,12px);z-index:20;width:min(290px,calc(100% - 24px));max-height:min(65dvh,460px);overflow:auto;overscroll-behavior:contain;margin:0;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 32px #0003;text-align:left}
-#sync-console #sync-tools .sync-tool-links{display:grid;grid-template-columns:1fr;gap:4px}
-#sync-console #sync-tools .sync-tool-links button{text-align:left;border-color:transparent;width:100%}
-#sync-console #sync-tools .sync-tool-links button:hover:not(:disabled){border-color:var(--line);background:var(--bg)}
-#sync-console #sync-tools #sync-history{margin:8px 0 0;padding:10px}
-#sync-console #sync-reset-confirm{margin:0;padding:8px;border:0;background:transparent}
 
 </style>
 <style id="calm">
@@ -650,11 +631,9 @@ nav{border-color:var(--line)}
 .hero{min-height:0;background:none;padding-top:clamp(36px,7vw,72px)}
 .hero #sync-console{margin:34px 0 0;max-width:560px}
 .sync-input:focus-within{border-color:var(--control)!important;outline:none!important;box-shadow:none!important}
-#sync-query,#sync-query:focus,#sync-query:focus-visible,.sync-input:focus-within #sync-query{outline:none!important;box-shadow:none!important}
 #sync-console:not(:focus-within):not(:has(#sync-answer:not([hidden]))):not(:has(#sync-task:not([hidden]))) :is(.sync-prompt,#sync-explore,#sync-preview,#sync-chips){display:none}
 #sync-query,#sync-query:focus,#sync-query:focus-visible,.sync-input:focus-within #sync-query{outline:none!important;box-shadow:none!important}
 </style>
-<style id="sync-menu-layer-fix">.hero:has(#sync-tools:not([hidden])){z-index:8}</style>
 <style id="welcome-entry-style">
 /* Same controls and typography as the portfolio, with a quiet ambient backdrop. */
 #welcome-entry:not([open]){display:none}
@@ -710,7 +689,7 @@ html:has(#welcome-entry[open]),body:has(#welcome-entry[open]){overflow:hidden;ov
     <a class="btn" href="https://www.linkedin.com/in/haytham-a-1bab6b4b" target="_blank" rel="noopener">LinkedIn</a>
   </div>
   <div class="sync-console" id="sync-console" aria-label="SYNC portfolio intelligence">
-    <div class="sync-head"><div class="sync-orb" aria-hidden="true"><span>S</span></div><div><div class="sync-brand">SYNC</div></div><button type="button" class="sync-text" id="sync-reset" hidden aria-label="Reset SYNC" aria-expanded="false" aria-controls="sync-tools">Reset</button></div>
+    <div class="sync-head"><div class="sync-orb" aria-hidden="true"><span>S</span></div><div><div class="sync-brand">SYNC</div></div><button type="button" class="sync-text" id="sync-reset" hidden aria-label="Reset SYNC">Reset</button></div>
     <div class="sync-prompt">What would you like to do?</div>
     <div class="sync-answer" id="sync-answer" hidden><div id="sync-turn" hidden></div><div id="sync-result" role="status" aria-live="polite"></div><button type="button" id="sync-read-more" aria-controls="sync-result" aria-expanded="false" hidden><span>Read full answer</span><i aria-hidden="true"></i></button></div>
     <div class="sync-input"><textarea rows="1" id="sync-query" maxlength="4000" aria-label="Ask or command SYNC" placeholder="Ask SYNC" autocomplete="off" enterkeyhint="send"></textarea><button type="button" id="sync-send" aria-label="Run command">↗</button></div>
@@ -732,13 +711,6 @@ html:has(#welcome-entry[open]),body:has(#welcome-entry[open]){overflow:hidden;ov
   <div id="sync-brief-actions" class="sync-control-row"><button type="button" class="sync-quiet" id="sync-brief-edit">Edit details</button><button type="button" class="sync-quiet" id="sync-brief-pause">Pause</button><button type="button" class="sync-solid" id="sync-brief-review">Review message</button></div>
  </div>
 </details>
-<div id="sync-tools" class="sync-toolbox" hidden>
- <div class="sync-tool-links" hidden><button type="button" id="sync-history-toggle" aria-expanded="false" aria-controls="sync-history">Recent answers</button><button type="button" id="sync-undo" disabled>Undo last change</button><button type="button" id="sync-start-over">Start over</button></div>
- <div id="sync-settings" hidden><label class="sync-save-label"><input type="checkbox" id="sync-keep"><span>Keep progress in this tab <small>Optional</small></span></label><p class="sync-caption">Off by default. When enabled, SYNC's recent answers, project progress and contact draft (including details you enter) are saved in this browser tab for up to 8 hours after your last change. Avoid shared devices. Nothing is sent until you submit the contact form. Consent is never saved.</p><p id="sync-storage-status" class="sync-caption" role="status"></p></div>
- <div id="sync-reset-confirm" hidden><strong>Start a new conversation?</strong><p class="sync-caption">Clears this conversation and your project brief. Your manual contact-form edits stay intact.</p><div class="sync-control-row"><button type="button" class="sync-solid" id="sync-keep-working">Keep working</button><button type="button" class="sync-quiet" id="sync-clear-confirm">Clear conversation</button></div></div>
-<section id="sync-history" aria-label="Recent SYNC answers" hidden><div class="sync-history-head"><strong>Recent answers</strong><button type="button" id="sync-history-close" class="sync-quiet" aria-label="Close recent answers">Close</button></div><div id="sync-history-list"></div><p class="sync-caption">Up to 8 answers. Viewing an answer never repeats its actions.</p></section>
-</div>
-<div id="sync-recovery" class="sync-recovery" hidden><strong>You have unfinished progress.</strong><p class="sync-caption">Resume it in this tab, or discard it to start fresh. Typing a new request also starts fresh.</p><div class="sync-control-row"><button type="button" class="sync-solid" id="sync-resume-saved">Resume</button><button type="button" class="sync-quiet" id="sync-discard-saved">Discard</button></div></div>
 <p id="sync-notice" class="sync-caption" role="status" aria-live="polite" hidden></p>
 
   </div>
@@ -756,17 +728,17 @@ html:has(#welcome-entry[open]),body:has(#welcome-entry[open]){overflow:hidden;ov
   <div id="sync-map-slot"><button type="button" class="sync-outline" id="sync-map-toggle" aria-expanded="false" aria-controls="sync-map">Explore connections</button><div id="sync-map" class="sync-map" hidden><div class="sync-map-top"><div><div class="tag">KNOWLEDGE MAP</div><h3>Everything is connected.</h3><p>Choose a discipline to reveal the work behind it.</p></div><button class="sync-text" type="button" id="sync-map-close" aria-label="Close knowledge map">Close ×</button></div><div class="sync-graph"><div class="sync-graph-core"><img src="png.png" alt="Haytham Asaya logo" width="62" height="62" decoding="async"></div><div class="sync-graph-nodes" id="sync-nodes"></div></div></div></div>
   <p class="cap-caption" style="margin-bottom:20px">A small visual selection of my work, not the full scope of my experience. Explore capabilities above to see what the toolset can deliver.</p><div id="sync-context" class="sync-context" hidden><span>✦</span><div id="sync-context-text"></div><button type="button" id="sync-all" class="sync-text">Show all</button></div>
   <div class="grid">
-    <a class="pj r" data-project="p_purr" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="Psky.png" data-art-src="Psky.png" alt="Purrple Sky game" loading="lazy" decoding="async"></div><div><h3>Purrple Sky</h3></div></a>
-    <a class="pj r" data-project="p_sgh" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><video data-src="SGH-comp.mp4" muted loop playsinline preload="none"></video></div><div><h3>SGH Animation</h3></div></a>
-    <a class="pj r" data-project="p_res" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="resark.jpg" data-art-src="resark.jpg" alt="Residens Arkitekt website" loading="lazy" decoding="async"></div><div><h3>Residens Arkitekt</h3></div></a>
-    <a class="pj r" data-project="p_match" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="MATCHIN.gif" data-art-src="MATCHIN.gif" alt="Matchin app" loading="lazy" decoding="async"></div><div><h3>Matchin — Social Planner</h3></div></a>
-    <a class="pj r" data-project="p_egg" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="theegg.jpg" data-art-src="theegg.jpg" alt="The Egg experience" loading="lazy" decoding="async"></div><div><h3>The Egg</h3></div></a>
-    <a class="pj r" data-project="p_mars" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="MarsBot.gif" data-art-src="MarsBot.gif" alt="Mars Bot chatbot" loading="lazy" decoding="async"></div><div><h3>Mars Bot</h3></div></a>
-    <a class="pj r" data-project="p_mag" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="skapastilen.jpg" data-art-src="skapastilen.jpg" alt="Skapa Stilen magazine" loading="lazy" decoding="async"></div><div><h3>Skapa Stilen — Magazine</h3></div></a>
-    <a class="pj r" data-project="p_rise" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="beast.jpg" data-art-src="beast.jpg" alt="Rise of The Beast poster" loading="lazy" decoding="async"></div><div><h3>Rise of The Beast</h3></div></a>
-    <a class="pj r" data-project="p_bis" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="Bisnode---Roll-up-&amp;-Banner.jpg" data-art-src="Bisnode---Roll-up-&amp;-Banner.jpg" alt="Bisnode event visuals" loading="lazy" decoding="async"></div><div><h3>Bisnode Business Contacts</h3></div></a>
-    <a class="pj r" data-project="p_covid" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="covid.gif" data-art-src="covid.gif" alt="COVID-19 campaign" loading="lazy" decoding="async"></div><div><h3>COVID-19 Campaign</h3></div></a>
-    <a class="pj r" data-project="p_pop" href="#projects" aria-haspopup="dialog" aria-expanded="false" role="button"><div class="m"><img src="pop-elephant.gif" data-art-src="pop-elephant.gif" alt="Pop Elephant animation" loading="lazy" decoding="async"></div><div><h3>Pop Elephant</h3></div></a>
+    <button type="button" class="pj r" data-project="p_purr" aria-haspopup="dialog" aria-controls="cap-lens" aria-expanded="false" aria-labelledby="title-p_purr"><span class="m"><img src="Psky.png" data-art-src="Psky.png" alt="Purrple Sky game" loading="lazy" decoding="async"></span><span class="pj-info"><span class="pj-title" id="title-p_purr">Purrple Sky</span></span></button>
+    <button type="button" class="pj r" data-project="p_sgh" aria-haspopup="dialog" aria-controls="cap-lens" aria-expanded="false" aria-labelledby="title-p_sgh"><span class="m"><video data-src="SGH-comp.mp4" muted loop playsinline preload="none"></video></span><span class="pj-info"><span class="pj-title" id="title-p_sgh">SGH Animation</span></span></button>
+    <button type="button" class="pj r" data-project="p_res" aria-haspopup="dialog" aria-controls="cap-lens" aria-expanded="false" aria-labelledby="title-p_res"><span class="m"><img src="resark.jpg" data-art-src="resark.jpg" alt="Residens Arkitekt website" loading="lazy" decoding="async"></span><span class="pj-info"><span class="pj-title" id="title-p_res">Residens Arkitekt</span></span></button>
+    <button type="button" class="pj r" data-project="p_match" aria-haspopup="dialog" aria-controls="cap-lens" aria-expanded="false" aria-labelledby="title-p_match"><span class="m"><img src="MATCHIN.gif" data-art-src="MATCHIN.gif" alt="Matchin app" loading="lazy" decoding="async"></span><span class="pj-info"><span class="pj-title" id="title-p_match">Matchin — Social Planner</span></span></button>
+    <button type="button" class="pj r" data-project="p_egg" aria-haspopup="dialog" aria-controls="cap-lens" aria-expanded="false" aria-labelledby="title-p_egg"><span class="m"><img src="theegg.jpg" data-art-src="theegg.jpg" alt="The Egg experience" loading="lazy" decoding="async"></span><span class="pj-info"><span class="pj-title" id="title-p_egg">The Egg</span></span></button>
+    <button type="button" class="pj r" data-project="p_mars" aria-haspopup="dialog" aria-controls="cap-lens" aria-expanded="false" aria-labelledby="title-p_mars"><span class="m"><img src="MarsBot.gif" data-art-src="MarsBot.gif" alt="Mars Bot chatbot" loading="lazy" decoding="async"></span><span class="pj-info"><span class="pj-title" id="title-p_mars">Mars Bot</span></span></button>
+    <button type="button" class="pj r" data-project="p_mag" aria-haspopup="dialog" aria-controls="cap-lens" aria-expanded="false" aria-labelledby="title-p_mag"><span class="m"><img src="skapastilen.jpg" data-art-src="skapastilen.jpg" alt="Skapa Stilen magazine" loading="lazy" decoding="async"></span><span class="pj-info"><span class="pj-title" id="title-p_mag">Skapa Stilen — Magazine</span></span></button>
+    <button type="button" class="pj r" data-project="p_rise" aria-haspopup="dialog" aria-controls="cap-lens" aria-expanded="false" aria-labelledby="title-p_rise"><span class="m"><img src="beast.jpg" data-art-src="beast.jpg" alt="Rise of The Beast poster" loading="lazy" decoding="async"></span><span class="pj-info"><span class="pj-title" id="title-p_rise">Rise of The Beast</span></span></button>
+    <button type="button" class="pj r" data-project="p_bis" aria-haspopup="dialog" aria-controls="cap-lens" aria-expanded="false" aria-labelledby="title-p_bis"><span class="m"><img src="Bisnode---Roll-up-&amp;-Banner.jpg" data-art-src="Bisnode---Roll-up-&amp;-Banner.jpg" alt="Bisnode event visuals" loading="lazy" decoding="async"></span><span class="pj-info"><span class="pj-title" id="title-p_bis">Bisnode Business Contacts</span></span></button>
+    <button type="button" class="pj r" data-project="p_covid" aria-haspopup="dialog" aria-controls="cap-lens" aria-expanded="false" aria-labelledby="title-p_covid"><span class="m"><img src="covid.gif" data-art-src="covid.gif" alt="COVID-19 campaign" loading="lazy" decoding="async"></span><span class="pj-info"><span class="pj-title" id="title-p_covid">COVID-19 Campaign</span></span></button>
+    <button type="button" class="pj r" data-project="p_pop" aria-haspopup="dialog" aria-controls="cap-lens" aria-expanded="false" aria-labelledby="title-p_pop"><span class="m"><img src="pop-elephant.gif" data-art-src="pop-elephant.gif" alt="Pop Elephant animation" loading="lazy" decoding="async"></span><span class="pj-info"><span class="pj-title" id="title-p_pop">Pop Elephant</span></span></button>
   </div>
 </div></section>
 
@@ -1536,7 +1508,7 @@ function createSyncKernel(DB, environment = {}) {
     // Do not swallow independent questions, commands or statements following the courtesy.
     const separate=/[?!;,.]|\b(?:can|could|would|will|should|do|does|did) (?:you|i|he|we|they|haytham)\b|\b(?:and|but|also|then) (?:what|who|where|when|why|how|which|is|are|has|have|i|we|you|he|they|please|show|tell|send|prepare|write|open|calculate|explain)\b/.test(reason);
     if((gratitude||appreciation)&&!separate||/^(?:cheers|tack|you are welcome|no problem)$/.test(simple))return 'thanks';
-    if(/^(?:(?:that is|it is|this is|you are|so+|really|very|your (?:site|website) (?:looks|is)) )*(?:amazing|fantastic|cool|awesome|wonderful|brilliant|nice|great|excellent|beautiful|impressive|incredible|wow|love it|i love it)(?: (?:work|job|site))?$/.test(simple)||/^[\u{1F525}\u{1F44D}\u{1F44F}\u{2764}\u{FE0F} ]+$/u.test(simple))return 'praise';
+    if(/^(?:(?:that is|it is|this is|you are|so+|really|very|pretty|your (?:site|website) (?:looks|is)) )*(?:amazing|fantastic|cool|awesome|wonderful|brilliant|nice|great|excellent|beautiful|impressive|incredible|wow|love it|i love it)(?: (?:work|job|site))?$/.test(simple)||/^[\u{1F525}\u{1F44D}\u{1F44F}\u{2764}\u{FE0F} ]+$/u.test(simple))return 'praise';
     if(/^(?:not impressed|not helpful|that is wrong|this is wrong|you are wrong|bad|terrible|useless|broken|i hate it)$/.test(simple))return 'criticism';
     if(/^(?:bye|goodbye|see you|see you later|talk to you later|got to go|be right back|good night)$/.test(simple))return 'bye';
     return null;
@@ -1607,7 +1579,7 @@ function createSyncKernel(DB, environment = {}) {
     return question(t)&&!knownAnchor(raw)&&!mentions(t).some(x=>['owner','site','assistant','contact','cv'].includes(x.id))&&!/\b(?:haytham|he|him|his)\b/.test(t);
   }
   function outsideReply(){
-    return conversationalReply('That is outside this portfolio assistant\'s scope. I can help with Haytham\'s work, calculations, project planning and contact drafts.',workflowChoices(),'scope');
+    return conversationalReply('I’m mainly here to help you explore Haytham’s work. I can also help with calculations or planning an idea.',workflowChoices(),'scope');
   }
   function guardWorkflow(destination){
     const p=state.pending;
@@ -1966,7 +1938,7 @@ function createSyncKernel(DB, environment = {}) {
     if(sf)return op('social',{kind:sf});
     const compound=options.single?[]:splitRequests(t);
     if(compound.length>1){if(compound.length>4)return op('limit');return op('sequence',{items:compound.map(x=>({raw:x,node:compile(x,{...options,single:true,noContext:true})}))});}
-    const math=Arithmetic.compile(t);if(math)return math;
+    const math=Arithmetic.compile(t.replace(/[, ]+please$/i,''));if(math)return math;
     if(/^(?:what|how much|calculate|compute)\b/.test(t)&&/\d/.test(t)&&/(?:[+*/^%]|\bplus\b|\bminus\b|\btimes\b|\bdivided by\b)/.test(t))return op('math-error',{reason:'I cannot isolate the whole expression. Please write the numbers and operators without the extra wording.'});
     const conversion=conversionFrame(t);if(conversion)return conversion;
     const clock=clockFrame(t);if(clock)return clock;
@@ -1989,7 +1961,7 @@ function createSyncKernel(DB, environment = {}) {
     if(/^(?:another(?: one)?|again|one more|next(?: topic)?|keep going|go on|continue|more|tell me more|elaborate|what else)$/.test(t))return op('continue',{raw:t});
     // Imperatives must be authorized by grammar, never by a retrieval score.
     const actionText=t.replace(/^(?:please |let us |(?:can|could|would|will) (?:you|i|we) |(?:i|we) (?:want|need|would like) to |help me |do not |not )+/,'');
-    if(/^(?:send|submit)\b.*\b(?:message|form|email|draft)\b/.test(actionText)||actionText==='send it')return negated(t)?op('decline-action'):op('manual-send');
+    if(/^(?:send|submit)\b.*\b(?:message|form|email|draft)\b/.test(actionText)||/^send it(?: now)?(?: please)?$/.test(actionText))return negated(t)?op('decline-action'):op('manual-send');
     const messageFragment=/^(?:a |an |the )?(?:message|note|email) (?:to|for) (?:haytham|him)(?: please)?$/.test(t);
     const draft=messageFragment||/^(?:prepare|write|draft|compose|fill|populate|autofill|complete)\b/.test(actionText)&&/\b(?:message|note|email|form|draft|it)\b/.test(actionText);
     if(draft)return negated(t)?op('decline-action'):op('start-contact');
@@ -2005,7 +1977,7 @@ function createSyncKernel(DB, environment = {}) {
     const projectStatement=t.match(/^(?:i|we) (?:(?:am|are) (?:(?:currently|already|now) )?(?:(?:in the process of) )?)?(?:working on|developing|building|creating|planning|starting|making|need|want|have|would like)(?: to)?\s+(.+)$/);
     const buildRequest=t.match(/^(?:can you |could you |please )?(?:help me )?(?:build|create|develop|make|plan|design) (.+)$/);
     const target=projectStatement?.[1]||buildRequest?.[1];
-    if(target&&/\b(?:project|website|webpage|app|application|platform|store|shop|robot|game|brand|campaign|marketplace|portal|tool|business|portfolio|redesign|dashboard)\b/.test(target)&&!negated(t))return op('start-plan',{target:target.replace(/^(?:to )?(?:build|create|develop|make|design|start) /,'').replace(/^(?:a|an|the|my|our) /,'')});
+    if(target&&/\b(?:project|website|webpage|app|application|platform|store|shop|robot|game|brand|campaign|marketplace|portal|tool|business|portfolio|redesign|dashboard)\b/.test(target)&&!negated(t))return op('start-plan',{target:target.replace(/^(?:to )?(?:build|create|develop|make|design|start) /,'').replace(/^(?:a|an|the|my|our) /,''),raw:original});
     const nav=navigationFrame(t);if(nav)return negated(t)?op('decline-action'):nav;
     if(/\b(?:joke|jokes|make me laugh)\b/.test(t))return negated(t)?op('decline-action'):op('joke');
     const weather=/\b(?:weather|forecast|raining|rain|snowing|temperature|sunny)\b/.test(t);
@@ -2142,6 +2114,15 @@ function createSyncKernel(DB, environment = {}) {
     }
     return null;
   }
+  function skillBridge(name){
+    const related=DB.UNK[key(name)];
+    const id=related&&entity(related);
+    return related&&id?.startsWith('tool:')&&values('owner','tool').includes(id)?related:null;
+  }
+  function skillGap(names){
+    const related=unique(names.map(skillBridge).filter(Boolean));
+    return names.map(x=>x[0]?.toUpperCase()+x.slice(1)).join(', ')+' '+(names.length===1?"isn't":"aren't")+" listed among his tools. I cannot confirm direct experience."+(related.length?' He does work with '+related.join(', ')+', and his profile describes him as a quick learner.':'');
+  }
   function proveRelation(f){
     if(f.mode==='query'||!f.object?.trim())return unknownReply(f.raw||'',f.subject);
     const s=f.subject,r=f.relation,terms=f.object.split(/\s+(?:and|or|but)\s+/),targets=terms.map(x=>x.replace(/^(?:not )?(?:a |an |the )?/,'').trim()),join=/\bor\b/.test(f.object)?'or':'and';
@@ -2163,7 +2144,8 @@ function createSyncKernel(DB, environment = {}) {
     const statements=checks.filter(x=>x.description).map(x=>x.description+'.');
     const missing=checks.filter(x=>x.truth===null).map(x=>x.target);
     const opening=truth===null?(statements.length?'I can verify part of that. ':'I do not have evidence to verify that. '):truth?'Yes. ':'No. ';
-    const qualification=s==='owner'&&['know','use'].includes(r)?' Missing evidence does not mean he cannot do it.':' The available facts do not establish that relationship.';
+    if(s==='owner'&&['know','use'].includes(r)&&missing.length){return reply(statements.join(' ')+(statements.length?' ':'')+skillGap(missing)+' '+(f.negated?'That does not establish that he lacks the skill.':'If that’s essential, I can help you ask him directly.'),['Skills','Prepare message'],[],'skills');}
+    const qualification=' The available facts do not establish that relationship.';
     return reply(opening+statements.join(' ')+(missing.length?(statements.length?' ':'')+'Not documented: '+missing.join(', ')+'.'+qualification:''),missing.length?['Ask Haytham','Skills']:['Capabilities','Prepare message'],[],s==='owner'?'skills':'world');
   }
   function readFact(id){
@@ -2197,11 +2179,11 @@ function createSyncKernel(DB, environment = {}) {
     selected.forEach(c=>evidence('owner','capability','cap:'+c.id));
     const limit=c=>c.id==='ai'?'This SYNC version demonstrates bounded symbolic reasoning, not unrestricted language understanding. External models and integrations require separate scoping.':c.limit;
     const text=part?selected.map(c=>c.name+': '+(part==='limit'?limit(c):c[part])+'.').join('\n\n'):
-      (broad?'Haytham connects design, code, commerce, analytics and growth. The visual projects are a small sample, not the limit of his capabilities.\n\n':'Based on his documented tools, a potential approach is:\n\n')+
+      (broad?'Haytham connects design, code, commerce, analytics and growth. The visual projects are a small sample, not the limit of his capabilities.\n\n':'Here’s how Haytham could help:\n\n')+
       selected.map(c=>c.name+' - '+c.tools.join(', ')+'.\n'+c.build+'.'+(broad?'':'\nApproach: '+c.method+'.\nMeasure: '+c.measure+'.')).join('\n\n')+
       (broad?'':'\n\nScope: '+limit(selected[0]));
     const r=reply(text,['How would you approach it?','What are the risks?','Plan a project','Prepare message'],[],'capabilities-owner');
-    if(!part)r.presentation={kind:'capabilities',sourceText:text,intro:broad?'Explore the capabilities behind Haytham\'s work.':'These documented capabilities are relevant to your goal.',items:selected.map(c=>({name:c.name,tools:c.tools.join(' \u00b7 '),build:c.build,method:c.method,measure:c.measure,limit:limit(c)}))};
+    if(!part)r.presentation={kind:'capabilities',sourceText:text,intro:broad?'Explore the capabilities behind Haytham\'s work.':'Here’s how Haytham could help.',items:selected.map(c=>({name:c.name,tools:c.tools.join(' \u00b7 '),build:c.build,method:c.method,measure:c.measure,limit:limit(c)}))};
     return r;
   }
   function tourReply(next){
@@ -2218,12 +2200,78 @@ function createSyncKernel(DB, environment = {}) {
     if(missing){state.pending={kind:'plan',slot:missing[0]};return reply(missing[1],['Skip','Show plan','Pause planning'],[],'plan');}
     state.pending={kind:'confirmDraft'};const r=reply(planText(state.task)+'\n\nWould you like me to turn this into a message for Haytham?',['Yes','No','Show related work'],[],'plan');r.displayText='Your brief is ready. Would you like me to turn it into a message for Haytham?';return r;
   }
-  function startPlan(target){
+  // Extract explicit project details, retaining original wording and unrelated constraints.
+  const briefTrim=s=>s.trim().replace(/^[,;\s]+|[,;.!\s]+$/g,'').trim();
+  function briefDetails(raw,slot=null,locations={}){
+    const out={},spans=[];
+    const stop='(?=\\s*(?:;|,\\s*(?:but\\s+|and\\s+)?(?:no\\s|not\\s|without\\s|budget|timeline|deadline|launch|target|audience|goal|constraints|by\\s)|\\s+(?:and\\s+)?(?:with\\s+(?:a\\s+)?budget|budget\\s|timeline\\s|deadline\\s|launch(?:ing)?\\s|due\\s|by\\s+(?:\\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|next|the end)|constraints?\\s|audience\\s|goal\\s))|$)';
+    const take=(key,re)=>{const m=raw.match(re);if(!m)return;const value=briefTrim(m[1]);if(value){out[key]=value;locations[key]=[m.index,m.index+m[0].length];spans.push(locations[key]);}};
+    const month='(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)';
+    const date='(?:'+month+'(?:\\s+\\d{4})?|Q[1-4](?:\\s+\\d{4})?|next\\s+(?:week|month|year)|(?:the\\s+)?end\\s+of\\s+'+month+'|\\d{1,2}\\s+'+month+'|\\d{4}-\\d{2}-\\d{2}|\\d+\\s+(?:days?|weeks?|months?)|ASAP)';
+    take('budget',new RegExp('(?:^|\\b)(?:(?:with\\s+)?(?:a\\s+)?budget(?:\\s+(?:of|is))?\\s*[:=]?\\s*)((?:(?:around|about|roughly|up to|under|at most)\\s+)?(?:[€$£]\\s*)?\\d[\\d,. ]*\\s*[kKmM]?(?:\\s*(?:SEK|kr|EUR|USD|GBP|[€$£]))?(?:\\s*(?:[-–—]|to)\\s*(?:[€$£]\\s*)?\\d[\\d,. ]*\\s*[kKmM]?(?:\\s*(?:SEK|kr|EUR|USD|GBP|[€$£]))?)?)','i'));
+    if(!out.budget)take('budget',/(?:^|[,;]\s*|\bwith\s+)((?:[€$£]\s*\d[\d,. ]*\s*[kKmM]?|\d[\d,. ]*\s*[kKmM]?\s*(?:SEK|kr|EUR|USD|GBP)))\b/i);
+    take('timeline',new RegExp('(?:\\b(?:launch(?:ing)?(?:\\s+date)?|deadline|timeline|due)\\s*(?:(?:is|in|by|on|within|of)\\s+|[:=]\\s*)?|\\bby\\s+)('+date+')\\b','i'));
+    if(!out.timeline)take('timeline',new RegExp('\\b(?:timeline|deadline|launch date)\\s*(?:is|:|=)\\s*(.+?)'+stop,'i'));
+    take('context',new RegExp('\\b(?:audience|users?|target audience)\\s*(?:is|are|:|=)\\s*(.+?)'+stop,'i'));
+    take('goal',new RegExp('\\bgoal\\s*(?:is|:|=)\\s*(.+?)'+stop,'i'));
+    take('constraints',new RegExp('\\b(?:technical\\s+)?constraints?\\s*(?:is|are|:|=)\\s*(.+?)'+stop,'i'));
+    const project=raw.match(/^(?:(?:i|we)\s+(?:(?:am|are)\s+)?(?:need|want|would like|have|building|creating|planning|developing|working on)\s+(?:to\s+)?|(?:please\s+)?(?:help me\s+)?)(?:(?:build|create|design|develop|make|plan|redesign|launch)\s+)?(?:(?:an|a|the|my|our)\s+)?((?:[\p{L}\p{N}-]+\s+){0,4}?(?:website|landing page|web page|web app|app|application|platform|store|shop|portal|dashboard|marketplace|redesign|campaign|brand|game|tool|portfolio|prototype))\b/iu);
+    if(project&&project[1]&&!/^(?:not|no)\b/i.test(project[1])){
+      const target=briefTrim(project[1]);
+      if(!/\b(?:for|with|by|to|and|budget|goal)\b/i.test(target)){
+        const tail=raw.slice(project[0].length);
+        out.target=target;spans.push([0,project[0].length]);
+        if(!out.context){const m=tail.match(new RegExp('^\\s+(?:for|targeting|aimed at)\\s+(.+?)(?=\\s+to\\s+(?:increase|improve|generate|sell|reduce|help|attract|grow|enable)\\b|'+stop.slice(3),'i'));if(m){out.context=briefTrim(m[1]);spans.push([project[0].length+m.index,project[0].length+m.index+m[0].length]);}}
+        if(!out.goal){const m=tail.match(new RegExp('\\bto\\s+((?:increase|improve|generate|sell|reduce|help|attract|grow|enable)\\b.+?)'+stop,'i'));if(m){out.goal=briefTrim(m[1]);spans.push([project[0].length+m.index,project[0].length+m.index+m[0].length]);}}
+      }
+    }
+    if(Object.keys(out).length){
+      // Remove only recognized spans. Keep everything else instead of silently
+      // discarding an unrecognized requirement or replaying stale values in drafts.
+      let remainder=raw.split('').map((ch,i)=>spans.some(([a,b])=>i>=a&&i<b)?' ':ch).join('');
+      remainder=remainder.split(/[;\n]+/).map(x=>briefTrim(briefTrim(x).replace(/^(?:and|but|with)\s+/i,'').replace(/\s+(?:and|but|with)\s*$/i,''))).filter(x=>/[\p{L}\p{N}]/u.test(x)&&!/^(?:and|but|with|for|to|is|are)$/i.test(x)).join('; ');
+      if(remainder){
+        if(slot==='limits'||/^(?:no|not|without|must|avoid|only)\b/i.test(remainder))out.extraLimits=remainder;
+        else if(slot&&slot!=='limits'&&!out[slot]&&!out.target)out[slot]=remainder;
+        else out.notes=remainder;
+      }
+    }
+    return out;
+  }
+  function mergeLimit(task,field,value){
+    if(field==='constraints'){task.limits=value;return;}
+    const prior=task.limits||'',locations={};briefDetails(prior,null,locations);
+    const loc=locations[field];
+    const rest=loc?prior.slice(0,loc[0])+' '+prior.slice(loc[1]):prior;
+    const parts=rest.split(/;\s*/).map(s=>briefTrim(briefTrim(s).replace(/^(?:and|but|with)\s+/i,'').replace(/\s+(?:and|but|with)\s*$/i,''))).filter(s=>s&&!/^(?:not decided|flexible|and|but|with)$/i.test(s));
+    // A standalone explicitly labeled value can also be updated when it isn't numeric.
+    const kept=loc?parts:parts.filter(s=>!new RegExp('^'+field+'\\s*:','i').test(s));
+    task.limits=[...kept,pretty(field)+': '+value].join('; ');
+  }
+  function refreshProjectDraft(){
+    if(state.message?.source!=='project')return false;
+    state.message.body=planText(state.task);
+    if(!state.draft)return false;
+    state.draft.message=state.message.body;return true;
+  }
+  function mergeBrief(task,details){
+    for(const k of ['target','goal','context'])if(details[k]&&(!task[k]||task[k]==='Your project'||k!=='target'))task[k]=details[k];
+    if(details.constraints)task.limits=[task.limits,details.constraints].filter(Boolean).join('; ');
+    for(const k of ['budget','timeline'])if(details[k])mergeLimit(task,k,details[k]);
+    if(details.extraLimits&&!task.limits?.includes(details.extraLimits))task.limits=[task.limits,details.extraLimits].filter(Boolean).join('; ');
+    if(details.notes&&!task.initial?.includes(details.notes))task.initial=[task.initial,details.notes].filter(Boolean).join('; ');
+  }
+  function startPlan(target,raw=''){
     if(state.questionFlow)return reply('Your contact draft is still active. Finish it or cancel before starting a separate project.',['Cancel']);
     if(state.task){state.task.paused=false;return promptPlan();}
     state.hiring=null;state.task={target:target||'Your project',paused:false};state.message=null;state.draft=null;state.pending=null;state.escalation=null;state.clarify=null;
-    state.referent=target==='Your project'?null:target;
-    const r=promptPlan();r.text=(target==='Your project'?'Tell me your project goal. What would you like to achieve?':'Let\'s explore your '+target+'. '+r.text);r.actions=[{type:'mode',value:'project'}];return r;
+    const details=raw?briefDetails(raw):{};
+    if(Object.keys(details).length){state.task.target=details.target||target||'Your project';mergeBrief(state.task,details);}
+    state.referent=state.task.target==='Your project'?null:state.task.target;
+    const r=promptPlan();
+    if(Object.keys(details).length){const t=state.task;const summary=[t.target!=='Your project'?t.target:'',t.context?'for '+t.context:'',t.limits?'('+t.limits+')':''].filter(Boolean).join(' ');const intro=summary?'Got it: '+summary+'. ':'';r.text=intro+(r.displayText||r.text);if(r.displayText)r.displayText=r.text;}
+    else r.text=target==='Your project'?'Tell me a little about your project. What would you like to achieve?':"Let's explore your "+target+'. '+r.text;
+    r.actions=[{type:'mode',value:'project'}];return r;
   }
   function offerContact(purpose='contact',questionText=null){
     if(state.questionFlow)return promptContact();
@@ -2288,12 +2336,12 @@ function createSyncKernel(DB, environment = {}) {
       if(!state.task)return startPlan('Your project');
       Object.assign(state.facts,n.facts);
       if(Object.keys(n.facts).length&&/^(?:my name|my email|email|call me)/i.test(n.raw))return promptPlan();
-      const labeled={goal:/(?:my |our |the )?goal (?:is|:)\s*(.+?)(?=\s*(?:[,;]|\band (?:my |our )?(?:audience|budget|timeline))|$)/i,context:/(?:my |our |the )?(?:audience|users?) (?:is|are|:)\s*(.+?)(?=\s*(?:[,;]|\band (?:my |our )?(?:goal|budget|timeline))|$)/i};
-      let found=false;for(const [k,re] of Object.entries(labeled)){const m=n.raw.match(re);if(m){state.task[k]=m[1].trim();found=true;}}
-      const constraints=n.raw.match(/\b(?:budget|timeline|deadline|technical constraints?) (?:is|are|:)\s*(.+)$/i);if(constraints){state.task.limits=constraints[0];found=true;}
-      if(!found)state.task[n.slot]=skip(normalize(n.raw))?'Not decided':n.raw;
-      if(state.task.goal)state.task.goal=state.task.goal.replace(/^(?:my |our |the )?goal (?:is|:)\s*/i,'');
-      return promptPlan();
+      const details=briefDetails(n.raw,n.slot);
+      mergeBrief(state.task,details);
+      if(!Object.keys(details).length)state.task[n.slot]=skip(normalize(n.raw))?'Not decided':n.raw;
+      const r=promptPlan();
+      if(Object.keys(details).length&&state.pending?.kind==='plan')r.text='Got it. '+r.text;
+      return r;
     }
     Object.assign(state.facts,n.facts);
     if(n.slot==='body'){state.message.body=n.raw;return promptContact();}
@@ -2304,6 +2352,7 @@ function createSyncKernel(DB, environment = {}) {
       state.facts.email=m[0];return promptContact();
     }
     const v=n.raw.trim().replace(/^(?:i am|i'm|im|am|this is|it is|it's)\s+/i,'').replace(/[.!]+$/,'');
+    if(yes(confirmationCore(normalize(v)))||no(confirmationCore(normalize(v))))return conversationalReply('Of course. What name should I use?',['Skip','Cancel'],'draft');
     if(!/^[\p{L}][\p{L}\p{M} .'-]{0,78}$/u.test(v)||v.split(/\s+/).length>5||/^(?:available|swedish|english|ready|not |in |looking |i )/i.test(v))return reply('What name should I use? You can also skip this step.',['Skip','Cancel']);
     state.facts.name=v;return promptContact();
   }
@@ -2334,23 +2383,22 @@ function createSyncKernel(DB, environment = {}) {
     const missing=Object.keys(DB.UNK).filter(x=>phrase(raw,x));
     tools.forEach(id=>evidence('owner','tool',id));
     const relevant=capMatches([h.role,...h.requirements].join('\n')).slice(0,3);
-    const lines=[tools.length?'Documented: '+tools.map(x=>labels.get(x)).join(', ')+'.':'',missing.length?'Not documented: '+missing.join(', ')+'. Related tools do not establish direct experience.':''];
+    const lines=[tools.length?'Documented: '+tools.map(x=>labels.get(x)).join(', ')+'.':'',missing.length?skillGap(missing):''];
     if(relevant.length){
       lines.push('Relevant documented capabilities: '+relevant.map(x=>x.c.name).join(', ')+'.');
     }
     if(first){
-      lines.unshift('I have noted that role.');
+      lines.unshift('Got it.');
       lines.push('Which qualifications, responsibilities or technologies matter most? Technical requirements are optional.');
     }else{
       if(!tools.length&&!missing.length&&!relevant.length){
         const current=records.now?.answers?.[0];
         if(current)lines.push('For context, '+current);
-        lines.push('I cannot confirm a fit for that description alone.');
+        lines.push('It would be worth discussing how his experience fits your role.');
       }
-      lines.unshift(omitted?'No specific requirements needed at this stage.':'I have added that to your hiring inquiry.');
+      lines.unshift(omitted?'No problem. We can leave the requirements open for now.':'Got it, I’ve added that to the inquiry.');
       lines.push('Would you like me to prepare a message to discuss this role directly with Haytham? You can also add more requirements.');
     }
-    if(tools.length||missing.length||relevant.length)lines.push('This is a skills comparison, not a guarantee of fit.');
     return reply(lines.filter(Boolean).join('\n'),workflowChoices(),[],'skills');
   }
   function hiringText(){
@@ -2397,10 +2445,14 @@ function createSyncKernel(DB, environment = {}) {
     }
     // Named employers are stronger evidence than generic job or project words.
     for(const j of jobs)if(phrase(t,j.co)||(j.k||[]).some(k=>tokens(k).length>1&&phrase(t,k))){add('job:'+j.co,'The career record lists '+j.role+' at '+j.co+' ('+j.from+'–'+(j.to||'present')+').','JOBS:'+j.co);topics.push('Career');}
-    if(!found.size&&!lines.length){for(const w of unique(ws)){
-      const ids=recoveryBodyIndex.get(w)||[];if(ids.length!==1)continue;
-      const id=ids[0];found.set(id,(found.get(id)||0)+2);
-    }}
+    if(!found.size&&!lines.length){
+      const hits=new Map();
+      for(const w of unique(ws))for(const id of recoveryBodyIndex.get(w)||[]){
+        const df=recoveryBodyIndex.get(w).length,h=hits.get(id)||{score:0,count:0,unique:false};
+        h.score+=2/Math.sqrt(df);h.count++;h.unique||=df===1;hits.set(id,h);
+      }
+      for(const [id,h] of hits)if(h.unique||h.count>=2&&h.score>=2.5)found.set(id,h.score);
+    }
     const ranked=[...found].sort((a,b)=>b[1]-a[1]);
     for(const [id,score] of ranked){
       if(lines.length>=2||score<ranked[0][1]-2)break;
@@ -2421,7 +2473,7 @@ function createSyncKernel(DB, environment = {}) {
   function recoveryOffer(raws){
     const text=raws.join('\n');
     if(raws.every(outsidePortfolio))return outsideReply();
-    const r=offerContact('question',text);r.text='That detail is not in the information I have. Would you like me to prepare a question for Haytham to review and answer?';return r;
+    const r=offerContact('question',text);r.text='I don’t have that detail. Would you like to ask Haytham directly?';return r;
   }
   function unknownReply(raw,subject=null){
     const t=normalize(raw),pending=state.pending;
@@ -2437,7 +2489,7 @@ function createSyncKernel(DB, environment = {}) {
     if(outsidePortfolio(raw))return outsideReply();
     const recovery=recoverEvidence(raw,subject);
     if(recovery.lines.length){
-      const r=reply(recovery.lines.join('\n\n')+(question(t)?'\n\nThat is what I can establish from the portfolio; I don’t want to guess at details it doesn’t document.':''),recovery.topics.concat(['Prepare message']),[],'evidence');r.preserve=!!pending;return r;
+      const r=reply(recovery.lines.join('\n\n')+(question(t)?'\n\nThat’s the closest information I have. Is that what you meant?':''),recovery.topics.concat(['Prepare message']),[],'evidence');r.preserve=!!pending;return r;
     }
     if(recoveryAssistant(raw)){
       const r=reply('I’m SYNC, your guide to Haytham’s work. I can chat here, explore his documented experience, help with calculations and project planning, and prepare a message. I can’t browse the web or act outside this page. What would you like to do?',neutral,[],'help');r.preserve=!!pending;return r;
@@ -2446,7 +2498,7 @@ function createSyncKernel(DB, environment = {}) {
     // An explicit choice belongs to the current choice set, not a new conversation.
     if(pending?.kind==='choose'&&/^(?:yes|no|okay|ok|sure|overview|purpose)$/.test(t))return reply('Which of these would you like to explore?',pending.options||neutral,[],'clarification');
     if(question(t)&&content(t).some(w=>!recoveryIgnored.has(w))||subject==='owner'&&question(t))return recoveryOffer([raw]);
-    const r=reply('I’m here to help. Tell me what you’re curious about or what you’d like to achieve, and we can take it from there.',neutral,[],'help');r.preserve=!!pending;return r;
+    const r=reply('I didn’t quite catch that. What did you have in mind?',neutral,[],'help');r.preserve=!!pending;return r;
   }
   function execute(n){
     switch(n.op){
@@ -2516,7 +2568,7 @@ function createSyncKernel(DB, environment = {}) {
         const isTeaching=n.relation==='teach'||n.relation==='train'&&/\b(?:me|us|staff|team|people|employees|dog)\b/.test(n.object);
         const matches=capMatches(n.object).slice(0,2);const relevant=matches.map(x=>x.c.id);
         if(!relevant.length||isTeaching){
-          const text='I understand you are asking whether Haytham can '+n.relation+' '+n.object+'. The portfolio does not establish that specific experience.';
+          const text='I don’t have enough information'+(n.object?' about his experience with '+n.object:'')+' to give you a definite answer.';
           if(state.questionFlow)return reply(text+' Your contact draft is still active.',['Help','Cancel'],[],'evidence-limit');
           const r=offerContact('question',n.raw);r.text=text+' Would you like to ask Haytham directly?';r.chips=['Ask Haytham','No thanks'];return r;
         }
@@ -2536,12 +2588,12 @@ function createSyncKernel(DB, environment = {}) {
       case 'select-projects':{const matches=projectMatches(n.query).slice(0,4);if(!matches.length)return reply('I do not have a documented project match for that subject. What skill or type of work are you looking for?',['Projects','Capabilities']);matches.forEach(x=>proof.push({source:'PROJ:'+x.p.id}));return reply('Relevant visual examples: '+matches.map(x=>x.p.n).join(', ')+'. The project selection is a sample, not the full scope of Haytham\'s capabilities.',matches.map(x=>x.p.n),[{type:'rank',ids:matches.map(x=>x.p.id),label:'Relevant work'}],'projects');}
       case 'engagement':return startEngagement(n);
       case 'engagement-answer':return engagementAnswer(n);
-      case 'semantic-project':{const r=startPlan('Your project');if(state.task)state.task.initial=n.raw;return r;}
+      case 'semantic-project':{const r=startPlan('Your project',n.raw);if(state.task&&state.task.target==='Your project'&&!state.task.initial&&!Object.keys(briefDetails(n.raw)).length)state.task.initial=n.raw;return r;}
       case 'semantic-overview':{const r=execute(op('properties',{records:n.records}));r.text='Here is the information documented in the portfolio. It may not establish every specific detail of your question.\n\n'+r.text;return r;}
-      case 'start-plan':return guardWorkflow('project')||startPlan(n.target);
+      case 'start-plan':return guardWorkflow('project')||startPlan(n.target,n.raw);
       case 'start-hiring':return guardWorkflow('hire')||(state.pending?.kind==='hire'?conversationalReply('Your hiring inquiry is still active. Share additional requirements or prepare the draft.',['Prepare message','Skills','Download CV']):startHiring(n.raw));
       case 'assess-requirements':return assessRequirements(n.raw);
-      case 'update-task':{const k={goal:'goal',audience:'context',budget:'limits',timeline:'limits',constraints:'limits'}[n.field];state.task[k]=(k==='limits'?pretty(n.field)+': ':'')+n.value;return reply('Updated '+n.field+'.\n'+planText(state.task),['Show plan','Prepare message'],[],'plan');}
+      case 'update-task':{const k={goal:'goal',audience:'context',budget:'limits',timeline:'limits',constraints:'limits'}[n.field];if(k==='limits')mergeLimit(state.task,n.field,n.value);else state.task[k]=n.value;const r=state.task.paused?reply('',['Show plan','Prepare message'],[],'plan'):promptPlan();r.text=('Updated '+n.field+'. '+(r.displayText||r.text)).trim();if(r.displayText)r.displayText=r.text;r.refreshDraft=refreshProjectDraft();return r;}
       case 'capture':return capture(n);
       case 'offer-contact':return offerContact(n.purpose);
       case 'communicate':return communicate(n);
@@ -2561,7 +2613,7 @@ function createSyncKernel(DB, environment = {}) {
       case 'confirm-introduction':state.pending={kind:'confirm-name',value:n.value};return reply('Are you introducing yourself as '+n.value+'? I will only remember it as your name after you confirm.',['Yes','No']);
       case 'confirm-name':{const name=state.pending.value;state.pending=null;if(n.accept){state.facts.name=name;return reply('Nice to meet you, '+name+'.',neutral);}return reply('Understood. I have not recorded that as your name.',neutral);}
       case 'social':{
-        const texts={greet:'Hi'+(state.facts.name?', '+state.facts.name:'')+'! How can I help?',mood:'I am here and ready to help. How are you doing?',activity:'I am helping you explore Haytham’s work and ideas. What are you up to?',reciprocal:state.preferences.likes.length?'I do not have personal tastes, but I can connect your interest in '+state.preferences.likes.join(', ')+' to relevant work here.':'I do not have a day of my own, but I am ready to help with yours.',thanks:'You are welcome!',praise:state.contentTopic==='joke'?'Glad you enjoyed it!':'Thank you! Glad you like it.',criticism:'Thanks for the honest feedback. Which part should I clarify or correct?',feeling:'Glad to hear it.', 'feeling-low':'Thanks for telling me. We can take this at your pace.',bye:'Take care! Your form has not been submitted.'};
+        const texts={greet:'Hi'+(state.facts.name?', '+state.facts.name:'')+'! How can I help?',mood:'Doing well, and ready to help. How are you doing?',activity:'I’m helping you explore Haytham’s work. What are you up to?',reciprocal:state.preferences.likes.length?'I do not have personal tastes, but I can connect your interest in '+state.preferences.likes.join(', ')+' to relevant work here.':'I do not have a day of my own, but I am ready to help with yours.',thanks:'You’re welcome!',praise:state.contentTopic==='joke'?'Glad you enjoyed it!':'Thank you! Glad you like it.',criticism:'Thanks for the honest feedback. Which part should I clarify or correct?',feeling:'Glad to hear it.', 'feeling-low':'Thanks for telling me. We can take this at your pace.',bye:state.questionFlow||state.draft?'Take care! Your message hasn’t been sent.':'Take care! Come back anytime.'};
         const r=reply(texts[n.kind],workflowChoices(),[],'social');r.preserve=true;return r;}
       case 'joke':{const a=records.joke.answers;return reply(a[state.jokes++%a.length],['Another one','Prepare message'],[],'joke');}
       case 'weather':return reply('I cannot check current weather or forecasts: SYNC has no live weather feed.'+(state.facts.location?' You told me you are in '+state.facts.location+'.':''),[],[],'weather');
@@ -2666,12 +2718,12 @@ function createSyncKernel(DB, environment = {}) {
       ['map','reset'].includes(a.type)||a.type==='draft'&&!!state.draft));
     r.chips=unique(r.chips||[]).slice(0,5);return r;
   }
-  const privateOps=new Set(['preferences','capture','remember','confirm-introduction','resolve-reference','engagement-answer','engagement','semantic-project','assess-requirements','start-hiring','role-fit','communicate']);
+  const privateOps=new Set(['start-plan','update-task','preferences','capture','remember','confirm-introduction','resolve-reference','engagement-answer','engagement','semantic-project','assess-requirements','start-hiring','role-fit','communicate']);
   const privateNode=n=>privateOps.has(n.op)||!!n.items?.some(x=>x.node&&privateNode(x.node));
   function traceSafe(node){
     if(node.op==='composition'||node.op==='sequence')return {op:node.op,items:node.items.map(x=>traceSafe(x.node)),style:node.style};
     // Inspect is opt-in. Avoid copying contact/body/personally supplied values into traces.
-    if(['preferences','capture','remember','confirm-introduction','resolve-reference','engagement-answer','engagement','semantic-project'].includes(node.op))return {op:node.op,workflow:node.workflow,slot:node.slot,fields:Object.keys(node.facts||{}),semantic:node.semantic,values:'not included in diagnostic trace'};
+    if(['start-plan','update-task','preferences','capture','remember','confirm-introduction','resolve-reference','engagement-answer','engagement','semantic-project'].includes(node.op))return {op:node.op,workflow:node.workflow,slot:node.slot,fields:Object.keys(node.facts||{}),semantic:node.semantic,values:'not included in diagnostic trace'};
     const x={...node};delete x.raw;return x;
   }
 
@@ -2967,11 +3019,7 @@ function createSyncKernel(DB, environment = {}) {
       for(const k of keys)if(k in payload){if(typeof payload[k]!=='string'||payload[k].length>4000)throw Error('Project field is too long');const value=payload[k].trim();if(value)state.task[k]=value;else delete state.task[k];}
       state.task.target=state.task.target||'Your project';
       if(state.task.target!=='Your project')state.referent=state.task.target;
-      let refreshDraft=false;
-      if(state.message?.source==='project'){
-        state.message.body=planText(state.task);
-        if(state.draft){state.draft.message=state.message.body;refreshDraft=true;}
-      }
+      const refreshDraft=refreshProjectDraft();
       let r;
       if(state.questionFlow)r=promptContact();
       else if(state.task.paused)r=reply('Project details updated. Your saved plan is paused.',['Resume planning','Prepare message'],[],'plan');
@@ -3023,15 +3071,14 @@ window.__bot=createSyncKernel(DB);
 <script>
 (()=>{'use strict';
  const $=id=>document.getElementById(id), bot=window.__bot, grid=document.querySelector('#projects .grid'), cards=[...grid.querySelectorAll('[data-project]')], byId=Object.fromEntries(cards.map(c=>[c.dataset.project,c]));
- const original=cards.map(c=>c.dataset.project), data=bot.projects, title=$('sync-project-title'), context=$('sync-context'), result=$('sync-result'), answer=$('sync-answer'), input=$('sync-query');
+ const original=cards.map(c=>c.dataset.project), title=$('sync-project-title'), context=$('sync-context'), result=$('sync-result'), answer=$('sync-answer'), input=$('sync-query');
  const profiles={explore:{tag:'Designer · Developer · Strategist',intro:'I connect design, code, commerce, analytics and growth — from the first idea to measurable digital experiences.',color:'var(--acc)',label:'Selected projects',ids:[],note:'Explore the full skillset, business outcomes and selected visual work. The projects are only a small sample.'},hire:{tag:'15+ years · Design · Code · Growth',intro:'A designer, developer and digital strategist connecting creative craft with measurable business outcomes.',color:'var(--cyan)',label:'Selected for hiring',ids:['p_match','p_res','p_mars','p_purr'],note:'Explore engineering, design, commerce, analytics and growth capabilities. Share role requirements to check documented skills.'},project:{tag:'Strategy · Design · Development',intro:'From a first idea to a digital experience that works. Let’s find the right direction for your project.',color:'var(--pink)',label:'Selected for your next project',ids:['p_res','p_match','p_sgh','p_egg'],note:'Tell SYNC your goal; it can connect the documented toolset to a potential approach, deliverables and measures of success.'},surprise:{tag:'Experimental · Interactive · Creative',intro:'A little unexpected. Discover the playful, experimental side of my work.',color:'var(--violet)',label:'The unexpected side',ids:['p_purr','p_egg','p_pop','p_mars'],note:'Explore games, storytelling, animation and conversational UX — or try the hidden Star Sync game.'}};
  const disciplines=[{name:'UI / UX',ids:['p_match','p_res','p_egg'],key:'ux'},{name:'Development',ids:['p_purr','p_match','p_mars','p_egg'],key:'development'},{name:'Branding',ids:['p_res','p_bis','p_rise'],key:'branding'},{name:'Motion',ids:['p_sgh','p_pop','p_egg'],key:'motion'},{name:'AI / NLP',ids:['p_mars'],key:'ai'},{name:'Marketing',ids:['p_covid','p_bis','p_mag','p_sgh'],key:'marketing'}];
- let mode='explore', selection=[], currentNote='', inline=false;
- cards.forEach((c,i)=>{c.querySelector('.m').dataset.fallback=String(i+1).padStart(2,'0')+' / '+c.querySelector('h3').textContent.toUpperCase();});
- const status=()=>{};
+ let mode='explore', selection=[];
+ cards.forEach((c,i)=>{c.querySelector('.m').dataset.fallback=String(i+1).padStart(2,'0')+' / '+c.querySelector('.pj-title').textContent.toUpperCase();});
  const navigate=(id)=>{const e=$(id);if(!e)return; if($('cap-lens').open)closeLens(false); e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
- function rankProjects(ids,label,note){selection=[...new Set(ids)].filter(x=>byId[x]);currentNote=note||'';const set=new Set(selection);for(const id of [...selection,...original.filter(x=>!set.has(x))]){const card=byId[id];grid.append(card);card.classList.toggle('sync-match',set.has(id));card.hidden=!!selection.length&&!set.has(id);card.querySelector('.sync-reason')?.remove();}title.textContent=label||'Selected projects';$('sync-project-label').textContent=selection.length?'SYNC / '+selection.length+' RELEVANT PROJECT'+(selection.length===1?'':'S'):'THE WORK / 01—11';context.hidden=!selection.length;$('sync-context-text').textContent=note||'';}
- function setMode(next){if(!profiles[next])return;mode=next;const p=profiles[next];document.documentElement.style.setProperty('--sync-color',p.color);$('sync-tag').textContent=p.tag;$('sync-intro').textContent=p.intro;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===next)));rankProjects(p.ids,p.label,p.note);status(next==='explore'?'':p.label+' · Local intelligence');}
+ function rankProjects(ids,label,note){selection=[...new Set(ids)].filter(x=>byId[x]);const set=new Set(selection);for(const id of [...selection,...original.filter(x=>!set.has(x))]){const card=byId[id];grid.append(card);card.classList.toggle('sync-match',set.has(id));card.hidden=!!selection.length&&!set.has(id);card.querySelector('.sync-reason')?.remove();}title.textContent=label||'Selected projects';$('sync-project-label').textContent=selection.length?'SYNC / '+selection.length+' RELEVANT PROJECT'+(selection.length===1?'':'S'):'THE WORK / 01—11';context.hidden=!selection.length;$('sync-context-text').textContent=note||'';}
+ function setMode(next){if(!profiles[next])return;mode=next;const p=profiles[next];document.documentElement.style.setProperty('--sync-color',p.color);$('sync-tag').textContent=p.tag;$('sync-intro').textContent=p.intro;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===next)));rankProjects(p.ids,p.label,p.note);}
  function reset(clear=true){$('sync-task').hidden=true;$('sync-task').removeAttribute('title');$('sync-preview').hidden=true;$('sync-turn').textContent='';setMode('explore');showMap(false);if(clear){answer.hidden=true;$('sync-reset').hidden=true;result.replaceChildren();$('sync-chips').replaceChildren();input.value='';}}
  function showMap(open=true,local=false){
   const map=$('sync-map'),toggle=$('sync-map-toggle'),slot=$('sync-map-slot');
@@ -3040,33 +3087,12 @@ window.__bot=createSyncKernel(DB);
   if(local){(open?$('sync-map-close'):toggle).focus({preventScroll:true});const delta=slot.getBoundingClientRect().top-top;if(Math.abs(delta)>0.5)window.scrollTo({top:window.scrollY+delta,behavior:'instant'});}
   else if(open)navigate('projects');
  }
- function showDiscipline(d){rankProjects(d.ids,d.name+' projects','Selected from the portfolio’s project tags.');preview();status('Exploring '+d.name);navigate('projects');}
+ function showDiscipline(d){rankProjects(d.ids,d.name+' projects','Selected from the portfolio’s project tags.');preview();navigate('projects');}
  function preview(){$('sync-preview').hidden=!selection.length;}
- // UI recovery is explicitly opt-in. The active engine always stays in memory.
- const storageKey='asaya.sync.continuity.v1',ttl=8*60*60*1000;
- let history=[],remember=false,recovery=null,editorOpen=false,formSaveTimer=0,expiryTimer=0;
- const plainAnswer=r=>String(r.text||'').slice(0,10000);
+ // Live conversations stay in memory. Remove obsolete recovery snapshots from earlier releases.
+ let editorOpen=false;
  function notice(text){$('sync-notice').textContent=text;$('sync-notice').hidden=!text;}
- function safeLoad(text){if(text.length>180000)throw Error('Oversized snapshot');return JSON.parse(text,(k,v)=>{if(['__proto__','prototype','constructor'].includes(k))throw Error('Invalid snapshot');return v;});}
- function dropSaved(){clearTimeout(expiryTimer);try{sessionStorage.removeItem(storageKey);}catch(_){}recovery=null;$('sync-recovery').hidden=true;}
- function persist(){
-  if(!remember)return;
-  try{const item={version:1,expires:Date.now()+ttl,progress:bot.exportProgress(),history:history.slice(-8),mode};const raw=JSON.stringify(item);if(raw.length>180000)throw Error('Progress too large');sessionStorage.setItem(storageKey,raw);clearTimeout(expiryTimer);expiryTimer=setTimeout(()=>{remember=false;$('sync-keep').checked=false;dropSaved();$('sync-storage-status').textContent='Saved recovery expired. The active conversation is still here.';},ttl);$('sync-storage-status').textContent='Recovery is on for this tab. Turning it off deletes the saved copy.';}
-  catch(_){remember=false;$('sync-keep').checked=false;try{sessionStorage.removeItem(storageKey);}catch(__){}$('sync-storage-status').textContent='Storage is unavailable or full. Your progress is still in memory while this page is open.';notice('Session recovery could not be saved. This conversation is still active.');}
- }
- function startFreshOnInput(){if(recovery){dropSaved();notice('Started a fresh conversation. The unresumed saved session was discarded.');}}
- function positionTools(){const box=$('sync-console'),b=box.getBoundingClientRect(),t=$('sync-reset').getBoundingClientRect();box.style.setProperty('--sync-menu-top',(t.bottom-b.top-box.clientTop+5)+'px');box.style.setProperty('--sync-menu-right',Math.max(0,b.right-box.clientLeft-t.right)+'px');}
- function setTools(open){if(open)positionTools();else{setHistory(false);$('sync-reset-confirm').hidden=true;}$('sync-tools').hidden=!open;$('sync-reset').setAttribute('aria-expanded',String(open));}
- function appendHistory(r){
-  const text=plainAnswer(r);if(!text||r.inspect||r.replay||history.at(-1)?.text===text)return;
-  history.push({text});if(history.length>8)history.shift();renderHistory();
- }
- function renderHistory(){
-  const list=$('sync-history-list');list.replaceChildren();
-  if(!history.length){const p=document.createElement('p');p.textContent='Your recent answers will appear here.';list.append(p);return;}
-  [...history].reverse().forEach((item,i)=>{const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');const first=item.text.replace(/\s+/g,' ').trim();s.textContent=first.length>85?first.slice(0,82)+'...':first;p.textContent=item.text;d.append(s,p);list.append(d);});
- }
- function setHistory(open){$('sync-history').hidden=!open;$('sync-history-toggle').setAttribute('aria-expanded',String(open));if(open)renderHistory();}
+ function dropSaved(){try{sessionStorage.removeItem('asaya.sync.continuity.v1');}catch(_){}}
  function renderTask(){
   const task=bot.state().task,el=$('sync-task');el.hidden=!task;
   if(!task){editorOpen=false;el.open=false;return;}
@@ -3087,7 +3113,7 @@ window.__bot=createSyncKernel(DB);
   if(open){const t=bot.state().task||{};for(const k of ['target','goal','context','limits'])$('brief-'+k).value=t[k]==='Your project'?'':t[k]||'';$('brief-goal').focus({preventScroll:true});}
   else $('sync-brief-edit').focus({preventScroll:true});
  }
- function action(command,payload){startFreshOnInput();const r=bot.dispatch(command,payload);render(r);return r;}
+ function action(command,payload){const r=bot.dispatch(command,payload);render(r);return r;}
  function renderAnswer(r){
   result.replaceChildren();result.style.whiteSpace='pre-line';
   const pres=r.presentation;
@@ -3100,7 +3126,7 @@ window.__bot=createSyncKernel(DB);
   }else result.textContent=r.displayText||r.text;
  }
  function render(r){
-  const wasHidden=answer.hidden;r=bot.decorate(r);
+  notice('');const wasHidden=answer.hidden;r=bot.decorate(r);
   window.dispatchEvent(new CustomEvent('sync:render',{detail:{trace:r.trace,inspect:r.inspect}}));
   answer.hidden=false;$('sync-reset').hidden=false;renderAnswer(r);result.scrollTop=0;
   if(wasHidden)$('sync-explore').open=false;
@@ -3109,72 +3135,49 @@ window.__bot=createSyncKernel(DB);
   (r.choices||[]).filter(c=>c.label!=='Inspect SYNC').forEach((c,i)=>{
    if(i===3){extra=document.createElement('details');extra.className='sync-more-choices';const s=document.createElement('summary');s.textContent='More options';const div=document.createElement('div');extra.append(s,div);wrap.append(extra);}
    const b=document.createElement('button');b.type='button';b.textContent=c.label;b.dataset.choice=c.token;
-   b.onclick=()=>{startFreshOnInput();const next=bot.choose(c.token);if(next.openCV)$('sync-cv').click();render(next);};
+   b.onclick=()=>{const next=bot.choose(c.token);if(next.openCV)$('sync-cv').click();render(next);};
    if(i<3)wrap.append(b);else extra.lastElementChild.append(b);
   });
   if(r.restored){editorOpen=false;if(profiles[r.restoredMode])setMode(r.restoredMode);}
   renderTask();
-  for(const a of r.actions||[]){switch(a.type){case 'navigate':navigate(a.value);break;case 'theme':if(document.documentElement.dataset.theme!==a.value)$('t').click();break;case 'mode':setMode(a.value);break;case 'rank':rankProjects(a.ids,a.label,'Selected from documented portfolio tags.');break;case 'map':showMap();break;case 'reset':clearExperience(false);break;case 'draft':bot.applyDraft();navigate('contact');break;}}
+  for(const a of r.actions||[]){switch(a.type){case 'navigate':navigate(a.value);break;case 'theme':if(document.documentElement.dataset.theme!==a.value)$('t').click();break;case 'mode':setMode(a.value);break;case 'rank':rankProjects(a.ids,a.label,'Selected from documented portfolio tags.');break;case 'map':showMap();break;case 'reset':clearExperience();break;case 'draft':bot.applyDraft();navigate('contact');break;}}
   if(r.refreshDraft)bot.applyDraft();
-  preview();appendHistory(r);$('sync-undo').disabled=!bot.canUndo();persist();if(!$('sync-tools').hidden)positionTools();
+  preview();
  }
- function submit(text,suggestion=false){if(!text.trim())return;startFreshOnInput();try{const r=bot.ask(text.trim(),suggestion);render(r);if(r.error)input.value=text;}catch(e){input.value=text;console.error(e);notice('That request was not completed. Your current progress remains available.');}}
+ function submit(text,suggestion=false){if(!text.trim())return;try{const r=bot.ask(text.trim(),suggestion);render(r);if(r.error)input.value=text;}catch(e){input.value=text;console.error(e);notice('That request was not completed. Your current progress remains available.');}}
  function clearExperience(clearEngine=true){
-  if(clearEngine)bot.reset();remember=false;history=[];editorOpen=false;dropSaved();$('sync-keep').checked=false;$('sync-storage-status').textContent='Recovery is off. No conversation is saved by SYNC.';
-  $('sync-reset-confirm').hidden=true;$('sync-settings').hidden=true;setHistory(false);setTools(false);reset(true);$('sync-explore').open=true;$('sync-undo').disabled=true;
+  if(clearEngine)bot.reset();editorOpen=false;dropSaved();reset(true);$('sync-explore').open=true;notice('');
+  $('sync-task').open=false;$('sync-brief-values').replaceChildren();$('sync-brief-editor').hidden=true;
+  for(const k of ['target','goal','context','limits'])$('brief-'+k).value='';
   document.querySelector('#contact [name=consent]').checked=false;
   dispatchEvent(new Event('sync:cleared'));
  }
  function initContinuity(){
   $('sync-reset').onclick=()=>{clearExperience();input.focus({preventScroll:true});};
-  document.addEventListener('pointerdown',e=>{if(!$('sync-tools').hidden&&!$('sync-tools').contains(e.target)&&!$('sync-reset').contains(e.target))setTools(false);});
-  addEventListener('resize',()=>{if(!$('sync-tools').hidden)positionTools();});
-  $('sync-history-toggle').onclick=()=>setHistory($('sync-history').hidden);
-  $('sync-history-close').onclick=()=>{setHistory(false);$('sync-history-toggle').focus({preventScroll:true});};
-  $('sync-undo').onclick=()=>action('undo');
-  $('sync-start-over').onclick=()=>{$('sync-reset-confirm').hidden=false;$('sync-keep-working').focus({preventScroll:true});};
-  $('sync-keep-working').onclick=()=>{setTools(false);$('sync-reset').focus({preventScroll:true});};
-  $('sync-clear-confirm').onclick=()=>{clearExperience();input.focus({preventScroll:true});};
-  $('sync-keep').onchange=()=>{remember=$('sync-keep').checked;if(remember)persist();else{dropSaved();$('sync-storage-status').textContent='Recovery is off. The saved copy was deleted. Your current conversation remains in memory.';}};
-  $('sync-resume-saved').onclick=()=>{
-   const saved=recovery;if(!saved)return;
-   if(saved.expires<=Date.now()){dropSaved();notice('That saved session has expired. Start a fresh conversation.');return;}
-   const r=bot.restoreProgress(saved.progress);
-   if(r.error){dropSaved();notice(r.error);return;}
-   history=Array.isArray(saved.history)?saved.history.filter(x=>x&&typeof x.text==='string').slice(-8).map(x=>({text:x.text.slice(0,10000)})):[];
-   if(profiles[saved.mode])setMode(saved.mode);else setMode('explore');
-   recovery=null;$('sync-recovery').hidden=true;remember=true;$('sync-keep').checked=true;r.replay=true;render(r);notice('Progress restored. Nothing was sent; consent remains unchecked.');
-  };
-  $('sync-discard-saved').onclick=()=>{dropSaved();notice('Saved progress discarded. You can start fresh.');input.focus({preventScroll:true});};
   $('sync-brief-edit').onclick=()=>editBrief(true);$('sync-brief-cancel').onclick=()=>editBrief(false);
   $('sync-brief-editor').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();editBrief(false);}});
   $('sync-brief-save').onclick=()=>{const values=Object.fromEntries(['target','goal','context','limits'].map(k=>[k,$('brief-'+k).value]));const r=bot.dispatch('editBrief',values);if(!r.error)editorOpen=false;render(r);if(!r.error){notice('Project details saved.');$('sync-brief-edit').focus({preventScroll:true});}};
   $('sync-brief-pause').onclick=()=>action(bot.state().task?.paused?'resume':'pause');
   $('sync-brief-review').onclick=()=>action('review');
   $('sync-cap-button').onclick=()=>action('capabilities');
-  $('sync-tools').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setTools(false);$('sync-reset').focus({preventScroll:true});}});
-  document.querySelector('#contact form').addEventListener('change',()=>{clearTimeout(formSaveTimer);if(remember)formSaveTimer=setTimeout(persist,250);});
-  addEventListener('sync:sent',()=>{clearTimeout(formSaveTimer);clearExperience(false);notice('Your inquiry was submitted. SYNC\'s temporary progress has been cleared.');});
-  addEventListener('pagehide',()=>{if(remember)persist();});
+  addEventListener('sync:sent',()=>{clearExperience(false);notice('Your inquiry was submitted. SYNC\'s temporary progress has been cleared.');});
   dropSaved();
-  renderHistory();
   const viewport=window.visualViewport;
   if(viewport){let raf=0;const adjust=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const focused=document.activeElement?.closest?.('#sync-console');document.documentElement.style.setProperty('--sync-visible-height',viewport.height+'px');document.documentElement.style.setProperty('--sync-keyboard-inset',(focused?Math.max(0,innerHeight-viewport.height-viewport.offsetTop):0)+'px');if(focused&&lens.open&&document.activeElement===input){const r=input.getBoundingClientRect();if(r.bottom>viewport.offsetTop+viewport.height-12)input.scrollIntoView({block:'nearest',behavior:'instant'});}});};viewport.addEventListener('resize',adjust,{passive:true});adjust();}
  }
 
- window.SYNC={submit,reset};
- $('sync-cap-button').onclick=()=>submit('Capabilities');
+ window.SYNC={submit,reset:()=>clearExperience()};
  const lens=$('cap-lens'),consoleEl=$('sync-console'),lensHost=$('cap-lens-host');let lensAnchor=null,lensSpace=null,lensTop=0;
  function instantScroll(y){window.scrollTo({top:y,left:0,behavior:'instant'});}
- function restoreConsole(returnToCard=true){if(!lensSpace)return;const trigger=lensAnchor;const top=lensTop;lensSpace.replaceWith(consoleEl);clearProjectArt();lensSpace=null;lensAnchor=null;if(trigger){trigger.setAttribute('aria-expanded','false');if(returnToCard){trigger.focus({preventScroll:true});instantScroll(window.scrollY+trigger.closest('.cap-card,.pj').getBoundingClientRect().top-top);}}}
+ function restoreConsole(returnToCard=true){if(!lensSpace)return;const trigger=lensAnchor;const top=lensTop;lensSpace.replaceWith(consoleEl);clearProjectArt();lensSpace=null;lensAnchor=null;if(trigger){trigger.setAttribute('aria-expanded','false');if(returnToCard){const card=trigger.closest('.cap-card,.pj');if(card&&!card.hidden&&trigger.getClientRects().length){trigger.focus({preventScroll:true});instantScroll(window.scrollY+card.getBoundingClientRect().top-top);}else{consoleEl.setAttribute('tabindex','-1');consoleEl.focus({preventScroll:true});}}}}
  function closeLens(returnToCard=true){if(lens.open)lens.close();restoreConsole(returnToCard);}
  function clearProjectArt(){const media=$('project-media');media.querySelector('video')?.pause();media.replaceChildren();$('project-art').hidden=true;$('project-media-error').hidden=true;lens.removeAttribute('data-project-view');}
  function setupProjectArt(card){
   clearProjectArt();lens.setAttribute('data-project-view','');$('project-art').hidden=false;
   const thumb=card.querySelector('.m img,.m video'), media=$('project-media'), item=document.createElement(thumb.tagName.toLowerCase());
   const src=thumb.dataset.src||thumb.dataset.artSrc||thumb.getAttribute('src');
-  if(item.tagName==='IMG'){item.alt=thumb.alt||card.querySelector('h3').textContent;item.decoding='async';}
-  else{item.controls=true;item.muted=true;item.playsInline=true;item.loop=true;item.preload='metadata';item.setAttribute('aria-label',card.querySelector('h3').textContent+' animation');}
+  if(item.tagName==='IMG'){item.alt=thumb.alt||card.querySelector('.pj-title,h3').textContent;item.decoding='async';}
+  else{item.controls=true;item.muted=true;item.playsInline=true;item.loop=true;item.preload='metadata';item.setAttribute('aria-label',card.querySelector('.pj-title,h3').textContent+' animation');}
   item.addEventListener('error',()=>{if(item.tagName==='IMG'&&location.protocol==='file:'&&!item.dataset.retried&&!item.src.startsWith('https://'))return;$('project-media-error').hidden=false;},{once:false});
   media.append(item);if(src)item.src=location.protocol==='file:'?new URL(src,'https://asaya.netlify.app/').href:src;else $('project-media-error').hidden=false;
   if(item.tagName==='VIDEO'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)item.play().catch(()=>{});
@@ -3183,14 +3186,14 @@ window.__bot=createSyncKernel(DB);
   if(typeof lens.showModal!=='function'){if(!view.busy)render(view.response);navigate('sync-console');return;}
   lensAnchor=button;lensTop=card.getBoundingClientRect().top;const pos=window.scrollY,box=consoleEl.getBoundingClientRect(),cs=getComputedStyle(consoleEl);lensSpace=document.createElement('div');lensSpace.setAttribute('aria-hidden','true');lensSpace.style.cssText='height:'+box.height+'px;flex:none;margin:'+cs.margin+';width:'+box.width+'px';consoleEl.before(lensSpace);lensHost.append(consoleEl);
   if(isProject)setupProjectArt(card);else clearProjectArt();
-  lens.querySelector('.cap-lens-kicker').textContent=isProject?'PROJECT / SYNC':'CAPABILITY / SYNC';$('cap-lens-title').textContent=card.querySelector('h3').textContent;const preview=$('cap-lens-preview');preview.hidden=!view.busy;preview.querySelector('summary').textContent=isProject?'About this project':'About this capability';preview.querySelector('details').open=!!view.busy;$('cap-lens-preview-text').textContent=view.busy?view.text:'';
+  lens.querySelector('.cap-lens-kicker').textContent=isProject?'PROJECT / SYNC':'CAPABILITY / SYNC';$('cap-lens-title').textContent=card.querySelector('.pj-title,h3').textContent;const preview=$('cap-lens-preview');preview.hidden=!view.busy;preview.querySelector('summary').textContent=isProject?'About this project':'About this capability';preview.querySelector('details').open=!!view.busy;$('cap-lens-preview-text').textContent=view.busy?view.text:'';
   if(!view.busy)render(view.response);button.setAttribute('aria-expanded','true');lens.showModal();instantScroll(pos);lens.scrollTop=0;$('cap-lens-close').focus({preventScroll:true});}
  lens.addEventListener('cancel',e=>{e.preventDefault();closeLens();});lens.addEventListener('close',()=>{if(!lens.open)restoreConsole();});$('cap-lens-close').onclick=()=>closeLens();
  let downOutside=false;lens.addEventListener('pointerdown',e=>{downOutside=e.target===lens;});lens.addEventListener('click',e=>{if(downOutside&&e.target===lens)closeLens();downOutside=false;});
- cards.forEach(card=>{const img=card.querySelector('img');if(img&&!img.dataset.artSrc)img.dataset.artSrc=img.getAttribute('src')||'';card.addEventListener('click',e=>{e.preventDefault();openLens(card)});card.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();openLens(card)}});});
- document.querySelectorAll('[data-cap-query]').forEach(b=>{b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Explore with SYNC: '+b.closest('.cap-card').querySelector('h3').textContent);b.onclick=()=>openLens(b);});
+ cards.forEach(card=>{const img=card.querySelector('img');if(img&&!img.dataset.artSrc)img.dataset.artSrc=img.getAttribute('src')||'';card.addEventListener('click',()=>openLens(card));});
+ document.querySelectorAll('[data-cap-query]').forEach(b=>{b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','cap-lens');b.setAttribute('aria-label','Explore with SYNC: '+b.closest('.cap-card').querySelector('h3').textContent);b.onclick=()=>openLens(b);});
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
-  const next=b.dataset.mode;startFreshOnInput();
+  const next=b.dataset.mode;
   if(next==='project'||next==='hire'){const r=bot.dispatch(next);if(!r.blocked&&!r.error&&!bot.state().questionFlow)setMode(next);render(r);return;}
   if(bot.state().pending||bot.state().questionFlow){render({...bot.state().last,actions:[],replay:true});notice('Your current task is still active. Pause or cancel it before changing experience.');return;}
   setMode(next);bot.pause();render({text:profiles[mode].note,chips:mode==='surprise'?['Play Star Sync']:['Capabilities','Everything']});
@@ -3198,7 +3201,7 @@ window.__bot=createSyncKernel(DB);
  input.addEventListener('input',()=>{$('sync-reset').hidden=answer.hidden&&!input.value.trim();});
  $('sync-send').onclick=()=>{const v=input.value;input.value='';submit(v);$('sync-reset').hidden=answer.hidden&&!input.value.trim();};input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('sync-send').click()}});
  $('sync-view-work').onclick=()=>navigate('projects');
- $('sync-back').onclick=()=>navigate('sync-console');$('sync-reset').onclick=()=>{bot.reset();reset(true);input.focus({preventScroll:true})};$('sync-all').onclick=()=>{rankProjects([],'Selected projects','');preview()};$('sync-map-toggle').onclick=()=>showMap(true,true);$('sync-map-close').onclick=()=>showMap(false,true);
+ $('sync-back').onclick=()=>navigate('sync-console');$('sync-all').onclick=()=>{rankProjects([],'Selected projects','');preview()};$('sync-map-toggle').onclick=()=>showMap(true,true);$('sync-map-close').onclick=()=>showMap(false,true);
  for(const d of disciplines){const b=document.createElement('button');b.type='button';b.textContent=d.name;const small=document.createElement('small');small.textContent=d.ids.length+' connected project'+(d.ids.length===1?'':'s');b.append(small);b.onclick=()=>showDiscipline(d);$('sync-nodes').append(b)}
  // Star Sync celebrates locally without changing the assistant or page position.
  if(location.protocol==='file:')$('sync-cv').href='https://asaya.netlify.app/ASAYA.pdf';setMode('explore');initContinuity();
@@ -3225,17 +3228,6 @@ window.__bot=createSyncKernel(DB);
 
 })();
 </script>
-
-
-
-
-
-
-
-
-
-
-
 
 <script id="sync-disclosure-ui">
 (()=>{'use strict';
