@@ -8,7 +8,7 @@
     /    _____\
 =========================
 Haytham Asaya
-V 26.1
+V 26.2
 =========================
 -->
 <html lang=en>
@@ -24,7 +24,7 @@ V 26.1
 <meta property=og:type content=website>
 <link rel=canonical href=https://asaya.netlify.app/>
 <meta name=theme-color content=#0b0b0c media="(prefers-color-scheme: dark)">
-<meta name=theme-color content=#fafaf8 media="(prefers-color-scheme: light)">
+<meta name=theme-color content=#eeeae0 media="(prefers-color-scheme: light)">
 <meta name=author content="Haytham Asaya">
 <link rel=icon type=image/png href=png.png>
 <link rel=apple-touch-icon href=png.png>
@@ -57,6 +57,83 @@ V 26.1
 <style id="sync-source-links">#sync-result .sync-source-link{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}#sync-result .sync-source-link:hover{color:var(--a)}#sync-result .sync-source-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}[data-sync-source]{scroll-margin-top:90px}</style>
 <style>.scv{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;cursor:pointer}</style>
 <style>.sync-introduction{display:none}.hero #sync-console:focus-within:not(:has(#sync-answer:not([hidden]))){.sync-introduction{display:block;grid-area:2/1/3/-1;margin:0;padding:10px 2px 6px;border-top:1px solid var(--l);font-size:clamp(15px,1.3vw,16px)}.sync-input{grid-area:3/1/4/-1}#sync-explore{grid-row:4}}</style>
+<style id="surface-and-starsync-balance">
+:root{--bg:#0c0d0f;--c:#202328;--ve:#15181c;--input:#101216;--l:#41454d;--vd:#777c84}
+[data-theme=light]{--bg:#eeeae0;--c:#faf7ef;--ve:#deded0;--input:#e1ddd2;--l:#929487;--vd:#65766a}
+nav,[data-theme=light] nav{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+#work,#contact,[data-theme=light] #work,[data-theme=light] #contact{background:var(--ve)}
+.hero #sync-console,[data-theme=light] .hero #sync-console{background:var(--c)}
+#sync-console .sync-input,#sync-console .sync-input:focus-within,[data-theme=light] #sync-console .sync-input,[data-theme=light] #sync-console .sync-input:focus-within,#contact input:not([type=hidden]):not([type=checkbox]),#contact textarea,#sync-brief-editor input,#sync-brief-editor textarea{background:var(--input)}
+[data-theme=light] .cap-card .cap-ask,[data-theme=light] .sol{background:var(--c)}
+[data-theme=light] .cap-card:last-child .cap-ask{background:#222e20}
+#star-sync{--ext:80px}
+#star-sync .hud{width:min(650px,calc(100% - 24px));height:auto;min-height:64px;bottom:14px;padding:10px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;transform:translateY(10px);border-color:var(--vd);border-radius:24px}
+#star-sync.on .hud{transform:none;opacity:1}
+#star-sync .ss-score,#star-sync .ss-progress,#star-sync .ss-rank{display:flex;flex-direction:column;gap:5px;min-width:0}
+#star-sync .ss-score b{font-size:clamp(20px,3vw,30px);color:var(--a);text-align:left;line-height:1}
+#star-sync .ss-meta{display:flex;justify-content:space-between;gap:4px;font-size:12px;color:var(--fg);white-space:nowrap;letter-spacing:0}
+#star-sync .ss-percent,#star-sync .ss-rank small{color:var(--m);font-size:11px}
+#star-sync .meter{height:20px;min-width:0;flex:none;background:var(--input);border:1px solid var(--vd);border-radius:12px}
+#star-sync .meter i{height:100%;background:linear-gradient(90deg,#c6ff3d,#00c2ff,#ff4fd8);transform:scaleX(0);border-radius:10px}
+[data-theme=light] #star-sync .meter i{background:linear-gradient(90deg,#568a20,#0076a0,#a32070)}
+#star-sync .ss-rank{text-align:right}#star-sync .ss-rank .bdg{color:var(--a);font-size:11px!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.15}
+#star-sync .ss-celebration{position:absolute;z-index:5;top:calc((100% - var(--ext))/2);left:50%;transform:translate(-50%,-50%) scale(.94);opacity:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 20px;width:max-content;max-width:94%;text-align:center;white-space:normal;line-height:1.1;letter-spacing:0;background:color-mix(in srgb,var(--bg) 90%,transparent);border:1px solid var(--a);border-radius:18px;color:var(--a);transition:opacity .2s,transform .25s}
+#star-sync .ss-celebration small{font-size:12px;letter-spacing:.13em}#star-sync .ss-celebration strong{font-size:clamp(23px,5vw,46px);letter-spacing:-.04em}#star-sync .ss-celebration span{font-size:12px;color:var(--fg);letter-spacing:.2em}
+#star-sync.celebrating .ss-celebration{opacity:1;transform:translate(-50%,-50%) scale(1)}#star-sync .row{transition:opacity .2s}#star-sync.celebrating .row{opacity:.22}
+[data-theme=light] #star-sync.nova em:not(.special),[data-theme=light] #star-sync.meteor em:not(.special),[data-theme=light] #star-sync.meteor .meteorWord:after{color:#926000!important}
+[data-theme=light] #star-sync.phantom em:not(.special){color:#7045a6!important}
+@media(max-width:600px){#star-sync .hud{gap:8px;padding:9px 10px;grid-template-columns:auto minmax(0,1fr) minmax(58px,80px);border-radius:18px}#star-sync .ss-meta{font-size:10px}#star-sync .ss-percent,#star-sync .ss-rank small{font-size:10px}#star-sync .ss-rank .bdg{font-size:10px!important}#star-sync .meter{height:18px}#star-sync .ss-score b{font-size:18px}#star-sync .ss-score .t{font-size:9px}}
+@media(prefers-reduced-motion:reduce){#star-sync .ss-celebration,#star-sync .row{transition:none}}
+</style>
+<style id="star-sync-hud-refinement">
+#star-sync .hud{background:var(--c);border:0;box-shadow:0 6px 24px #00000020;border-radius:999px;grid-template-columns:minmax(74px,auto) minmax(0,1fr) minmax(74px,auto);gap:18px;padding:12px 24px;align-items:center}
+[data-theme=light] #star-sync .hud{box-shadow:0 5px 18px #463c2520}
+#star-sync .ss-score,#star-sync .ss-rank{gap:7px;align-self:end;padding-bottom:1px}
+#star-sync .ss-rank{text-align:right;align-items:flex-end}
+#star-sync .ss-rank .t{font-size:10px;letter-spacing:.1em}
+#star-sync .ss-level{font-size:clamp(20px,3vw,30px);font-weight:700;line-height:1;color:var(--fg);font-variant-numeric:tabular-nums}
+#star-sync .ss-progress{gap:7px}
+#star-sync .ss-meta{justify-content:center;text-align:center;min-height:14px}
+#star-sync .ss-meta .bdg{font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:12px!important;font-weight:700;letter-spacing:.19em;text-transform:uppercase;line-height:1.15;color:var(--a);white-space:nowrap!important;max-width:none!important}
+#star-sync .meter{border:0;background:#24272b;height:20px;border-radius:12px}
+[data-theme=light] #star-sync .meter{background:#d5d0c3}
+@media(max-width:600px){#star-sync .hud{width:calc(100% - 2 * var(--vf));grid-template-columns:minmax(44px,auto) minmax(0,1fr) minmax(58px,auto);gap:9px;padding:10px 15px;border-radius:999px}#star-sync .ss-meta .bdg{font-size:10px!important;letter-spacing:.09em}#star-sync .ss-rank .t{font-size:9px;letter-spacing:.05em}#star-sync .ss-level{font-size:18px}#star-sync .meter{height:18px}}
+/* Center the two readouts and restore the corruption-only outline. */
+#star-sync .ss-score,#star-sync .ss-rank{align-items:center;text-align:center;justify-self:stretch}
+#star-sync .ss-score b{ text-align:center;min-width:0 }
+#star-sync .hud{grid-template-columns:minmax(74px,auto) minmax(0,1fr) minmax(74px,auto)}
+#star-sync .hud.corrupted{box-shadow:0 0 0 2px #ff4567,0 6px 24px #ff45672b}
+[data-theme=light] #star-sync .hud.corrupted{box-shadow:0 0 0 2px #b51e40,0 5px 18px #b51e4026}
+@media(max-width:600px){#star-sync .hud{grid-template-columns:minmax(58px,auto) minmax(0,1fr) minmax(58px,auto)}}
+</style>
+<style id="star-sync-ribbon-first">
+#star-sync .hud{width:min(510px,calc(100% - 2 * var(--vf)));min-height:0;bottom:15px;padding:8px 18px;gap:12px;grid-template-columns:minmax(62px,auto) minmax(0,1fr) minmax(62px,auto);box-shadow:0 3px 12px #00000014}
+#star-sync .ss-score,#star-sync .ss-rank{gap:4px;align-self:center;padding:0}
+#star-sync .ss-score b,#star-sync .ss-level{font-size:clamp(17px,2.4vw,23px)}
+#star-sync .ss-progress{gap:4px}#star-sync .ss-meta{min-height:0}
+#star-sync .ss-meta .bdg{font-size:10px!important;letter-spacing:.15em}
+#star-sync .meter{height:12px;border:0}
+#star-sync .ss-celebration{top:calc((100% - var(--ext))/2);gap:7px;padding:10px 16px;background:color-mix(in srgb,var(--bg) 78%,transparent);border:0;border-radius:14px;text-shadow:0 1px 8px var(--bg)}
+#star-sync .ss-celebration strong{font-size:clamp(23px,5vw,46px);letter-spacing:-.02em}
+#star-sync .ss-celebration small{font-size:11px;letter-spacing:.18em}
+#star-sync .ss-celebration .ss-continue{font-size:10px;letter-spacing:.1em;color:var(--m);margin-top:3px}
+#star-sync.celebrating .row{opacity:.42}
+#star-sync.celebrating canvas.fx{z-index:6}
+@media(max-width:600px){#star-sync .hud{width:calc(100% - 2 * var(--vf));padding:7px 12px;gap:8px;grid-template-columns:minmax(49px,auto) minmax(0,1fr) minmax(49px,auto);bottom:14px}#star-sync .ss-score b,#star-sync .ss-level{font-size:17px}#star-sync .ss-meta .bdg{font-size:9px!important;letter-spacing:.075em}#star-sync .ss-rank .t,#star-sync .ss-score .t{font-size:8px;letter-spacing:.035em}#star-sync .meter{height:10px}#star-sync .ss-celebration{gap:4px;padding:7px 10px}#star-sync .ss-celebration span{font-size:10px}}
+</style>
+<style id="star-sync-hud-spacing">
+/* Anchor the pill to the ribbons, leaving breathing room before the projects. */
+#star-sync .hud{bottom:38px}
+@media(max-width:600px){#star-sync .hud{bottom:34px}}
+</style>
+<style id="star-sync-phantom-finish">
+#star-sync:not(.on){--ext:0px;min-height:0;padding-bottom:24px}
+#star-sync .ss-celebration{color:#e7d4ff;text-shadow:0 0 18px #a99aff88,0 1px 8px var(--bg)}
+#star-sync .ss-celebration span:not(.ss-continue){color:inherit}
+[data-theme=light] #star-sync .ss-celebration{color:#7045a6;text-shadow:0 0 14px #a99aff55,0 1px 5px var(--bg)}
+#star-sync .ss-celebration .ss-continue{text-shadow:none}
+@media(max-width:600px){#star-sync:not(.on){padding-bottom:16px}}
+</style>
 </head>
 <body>
 
@@ -177,25 +254,25 @@ m.el.style.transform='';}
 const B=document.getElementById('star-sync');if(!B)return;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;const aG=matchMedia('(pointer:coarse)').matches;const W=[
 ["UI/UX Design","Web Apps","Motion","Branding","Graphic Design","Strategy"],
 ["Let's create","Bold ideas","Pixel perfect","Fast & clean"]
-];const K=RM?.6:1,ba=78*K,cP=215*K,cn=6;const bB=100,aH=1,bb=.4,br=8;const aQ=[$8,'var(--y0)','var(--p)','var(--vg)'];const cc=[$7,'#00c2ff','#ff4fd8','#7b5cff'];const cd=['#3a5f0b','#0077b6','#c41e8a','#5a38e8'];const bg=[261.63,293.66,329.63,392.00,440.00,523.25,587.33,659.25];const bC=[
+];const K=RM?.6:1,ba=78*K,cP=215*K,cn=6;const bB=100,aH=1,bb=.5,br=3;const aQ=[$8,'var(--y0)','var(--p)','var(--vg)'];const cc=[$7,'#00c2ff','#ff4fd8','#7b5cff'];const cd=['#3a5f0b','#0077b6','#c41e8a','#5a38e8'];const bg=[261.63,293.66,329.63,392.00,440.00,523.25,587.33,659.25];const bC=[
 {streak:14,id:'spark',label:'✦ SPARK'},
 {streak:34,id:'prism',label:'✦ PRISM'},
 {streak:63,id:'supernova',label:'✦ SUPERNOVA'},
 {streak:100,id:'eternal',label:'✦ ETERNAL'}
 ];const KEY='asaya_starsync_badges_v2',aR='asaya_starsync_best';let H=new Set(),bD=0;try{const s=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(s))s.forEach(x=>H.add(x))}catch(_){}
 try{bD=+localStorage.getItem(aR)||0}catch(_){}
-const aq=()=>{let c='';for(const b of bC)if(H.has(b.id))c=b.label;return c};B.innerHTML='<canvas class="fx" aria-hidden="true"></canvas><div class="hud"><span class="t">Score</span><b>0</b><span class="meter"><i></i></span><span class="bdg"></span></div><div class="ribbon-hint" id="ribbon-hint" aria-live="polite">✦ Match the stars</div><div class="win"><span>✦ Synced! Let\'s build something together</span><a href="#" onclick="event.preventDefault();this.closest(\'.mq\').classList.remove(\'won\')">Play again →</a></div>';const cvs=B.querySelector('canvas.fx'),ctx=cvs.getContext('2d');const hud=B.querySelector('.hud'),sc=hud.querySelector('b'),bar=hud.querySelector('i'),aS=hud.querySelector('.bdg'),bE=B.querySelector('#ribbon-hint');aS.textContent=aq();const I=[{name:'Classic',color:$7,window:1,rate:1,gain:1},{name:'Precision',color:'#ff9f43',window:.72,rate:1,gain:1.65},{name:'Gravity',color:'#a99aff',window:1.5,rate:.9,gain:.65},{name:'Corruption',color:'#ff4567',window:.95,rate:1.35,gain:1},{name:'Nova',color:$0,window:1,rate:1,gain:1},{name:'Phantom',color:'#e7d4ff',window:2.5,rate:1,gain:1},{name:'Reverse',color:'#00c2ff',window:1,rate:1,gain:1}];let M=0,aw=1,aI=4,bs=0,bt=0,ao=0,z=0,bh=0,aT=20+Math.floor(Math.random()*12),ab=0;const ax={mystery:{name:'Mystery',color:'#bdbdbd',glyph:'?'},purity:{name:'Purity',color:'#ffffff',glyph:'○'}};const co=['✦','✧','✧','✖','✷','✵','⇄'];let O='core',u=0;function af(){
+const aq=()=>{let c='';for(const b of bC)if(H.has(b.id))c=b.label;return c};B.innerHTML='<canvas class="fx" aria-hidden="true"></canvas><div class="hud"><div class="ss-score"><span class="t">Score</span><b>0</b></div><div class="ss-progress"><div class="ss-meta"><span class="bdg"></span></div><span class="meter" role="progressbar" aria-label="Ascension progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span></div><div class="ss-rank"><span class="t">Ascension</span><span class="ss-level">1</span></div></div><div class="ribbon-hint" id="ribbon-hint" aria-live="polite">✦ Match the stars</div><div class="ss-celebration" role="status" aria-live="polite"><small></small><strong></strong><span></span><span class="ss-continue">Tap to continue</span></div>';const cvs=B.querySelector('canvas.fx'),ctx=cvs.getContext('2d');const hud=B.querySelector('.hud'),sc=hud.querySelector('b'),bar=hud.querySelector('i'),aS=hud.querySelector('.bdg'),bE=B.querySelector('#ribbon-hint');aS.textContent=aq();const I=[{name:'Classic',color:$7,window:1,rate:1,gain:1},{name:'Rush',color:'#ff9f43',window:1,rate:1.2,gain:2},{name:'Gravity',color:'#a99aff',window:1.5,rate:.9,gain:.85},{name:'Corruption',color:'#ff4567',window:.95,rate:1.35,gain:1},{name:'×2',color:$0,window:1,rate:1,gain:1},{name:'Phantom',color:'#e7d4ff',window:2.5,rate:1,gain:1},{name:'Reverse',color:'#00c2ff',window:1,rate:1,gain:1.25}];let M=0,reverseFlip=false,aw=1,aI=4,bs=0,bt=0,ao=0,z=0,bh=0,aT=20+Math.floor(Math.random()*12),ab=0,meteorTaps=0,meteorCooldown=0,tapProgress=0,celebration=0,celebrationAge=0,celebrationBurst=0;const ax={mystery:{name:'Mystery',color:'#bdbdbd',glyph:'?'},purity:{name:'Purity',color:'#ffffff',glyph:'○'}};const co=['✦','ϟ','✧','✖','✷','✵','⇄'];let O='core',u=0;function af(){
  const c=O==='core'?aw:O;const b=[1,2,3,4,5,6,'mystery','purity'].filter(v=>v!==c);const a=b[Math.floor(Math.random()*b.length)];O=typeof a==='number'?'core':a;if(O==='core')aw=a;aI=bs+4;u=0;}
 function bu(a){
  if(z>0||bs<aI)return;if(u<=0)u=7;u-=a;if(u<=0){af();D();}
 }
-function aJ(p){M=p;ab=p===4?5:p===5?10:0;bt=p===4?1:0;ao=p===5?1:0;bh=0;S=Q();B.classList.toggle('nova',!!bt);B.classList.toggle('phantom',!!ao);hud.classList.toggle('corrupted',p===3);for(const r of l){if(r.anim&&r.anim.currentTime<r.dur*2)r.anim.currentTime+=r.dur*10000;}ag();D();}
-function aU(a){if(ac>=2){J+=a;if(J>=18){J=0;bv=!bv;bG=ac>=3?(bv?1.12:1):1;for(const r of l)if(r.anim&&r.anim.currentTime<r.dur*2)r.anim.currentTime+=r.dur*10000;S=Q();ag();}}bu(a);if(ab>0){ab-=a;if(ab<=0)aJ(0);}if(M===3){bh+=a;if(bh>=1){bh-=1;T=Math.max(0,T-1);sc.textContent=T;}}if(z>0){z-=a;if(z<=0){z=0;bd(!1);}}}
+function aJ(p){reverseFlip=p===6?!reverseFlip:false;M=p;ab=p===4?7:p===5?10:0;bt=p===4?1:0;ao=p===5?1:0;bh=0;S=Q();B.classList.toggle('nova',!!bt);B.classList.toggle('phantom',!!ao);hud.classList.toggle('corrupted',p===3);for(const r of l){if(r.anim&&r.anim.currentTime<r.dur*2)r.anim.currentTime+=r.dur*10000;}ag();D();}
+function aU(a){if(celebration>0){celebrationAge+=a;if(!RM&&celebrationBurst<2&&celebrationAge>(celebrationBurst+1)*.65){celebrationBurst++;celebrateBurst(celebrationBurst);}return;}if(z<=0)meteorCooldown=Math.max(0,meteorCooldown-a);if(ac>=2){J+=a;if(J>=reverseAfter){J=0;reverseAfter=12+Math.random()*12;bv=!bv;bG=ac>=3?(bv?1.12:1):1;for(const r of l)if(r.anim&&r.anim.currentTime<r.dur*2)r.anim.currentTime+=r.dur*10000;S=Q();ag();}}bu(a);if(ab>0){ab-=a;if(ab<=0)aJ(0);}if(M===3){bh+=a;if(bh>=1){bh-=1;T=Math.max(0,T-Math.min(6,1+Math.floor(ac/10)));sc.textContent=T;E();}}if(z>0){z-=a;if(z<=0){z=0;meteorCooldown=25;bd(!1);}}}
 function aV(j){const n=l[1].stars.length/2;j=j%n;if(z>0)return '';if(bs>=aI&&j%3===1)return O;return '';}
 function bd(a){B.classList.toggle('meteor',a);for(const r of l){for(const b of r.tr.querySelectorAll('span'))b.classList.toggle('meteorWord',a);}U();D();}
-let ay=0,ce=0,S=ba,vis=ba,T=0,cz=!1,A=0,on=!1,az=!1,aA=0,cp=0,bI=0,raf=0,bJ=null,bK=null;const cA='starsync_ascension_v1';let ac=0,bv=!1,bG=1,J=0;try{const bj=JSON.parse(localStorage.getItem(cA)||'null');if(bj){ac=Math.max(0,Math.min(999999,Math.floor(Number(bj.cycle)||0)));T=Math.max(0,Math.floor(Number(bj.score)||0));ay=Math.max(0,Math.min(99.99,Number(bj.prog)||0));}}catch(_){}
-const bL=['ETERNAL','TRANSCENDENT','CELESTIAL','INFINITE','SINGULARITY'];const be=()=>bL[Math.min(ac,bL.length-1)];function E(){try{localStorage.setItem(cA,JSON.stringify({cycle:ac,score:T,prog:ay}));}catch(_){}}
-addEventListener('pagehide',E);document.addEventListener($2,()=>{if(document.hidden)E();});let ar=!0,q=RM?.5:1,bM=.0167,cf=0,cq=!1,Z=0,ad=$7,aK=0,aL=0,pn=0;let F=0,aB=0,aM=0,bN=40,bk=28,dpr=1,sx=1,sy=1,fs=40,y0=0,y1=0,aN=0;const V=()=>document.documentElement.dataset.theme==='light';const PAL=()=>V()?cd:cc;const at=()=>M?I[M].color:PAL()[Math.floor(A/3)%4];const cr=()=>V()?'#d92648':'#ff4f6d';const bX=()=>V()?'#5f5f5c':'#8a8a88';const aO=a=>{if(aG)try{navigator.vibrate&&navigator.vibrate(a)}catch(_){}};function bO(){
+let ay=0,ce=0,S=ba,vis=ba,T=0,cz=!1,A=0,on=!1,az=!1,aA=0,cp=0,bI=0,raf=0,bJ=null,bK=null;const cA='starsync_ascension_v1';let ac=0,bv=!1,bG=1,J=0,reverseAfter=12+Math.random()*12;try{const bj=JSON.parse(localStorage.getItem(cA)||'null');if(bj){ac=Math.max(0,Math.min(999999,Math.floor(Number(bj.cycle)||0)));T=Math.max(0,Math.floor(Number(bj.score)||0));ay=Math.max(0,Math.min(99.99,Number(bj.prog)||0));}}catch(_){}
+const ranks=[['DISCOVERY','I',1],['MASTERY','II',5],['TRANSCENDENCE','III',10],['CELESTIAL','IV',20],['INFINITE','V',30],['SINGULARITY','VI',50]];const rank=(n=ac+1)=>ranks.filter(r=>n>=r[2]).at(-1);const target=()=>Math.min(300,Math.round(100+12*Math.sqrt(ac)));const precision=()=>1-Math.min(.25, .05*Math.log2(1+ac));const be=()=>rank()[0];function E(){try{localStorage.setItem(cA,JSON.stringify({cycle:ac,score:T,prog:ay}));}catch(_){}}
+addEventListener('pagehide',E);document.addEventListener($2,()=>{if(document.hidden)E();});let ar=!0,q=RM?.5:1,bM=.0167,cf=0,cq=!1,Z=0,ad=$7,aK=0,aL=0,pn=0;let F=0,aB=0,aM=0,bN=40,bk=28,dpr=1,sx=1,sy=1,fs=40,y0=0,y1=0,aN=0;const V=()=>document.documentElement.dataset.theme==='light';const PAL=()=>V()?cd:cc;const lightModes=['#3a5f0b','#a14a00','#5940b0','#b51e40','#926000','#7045a6','#00628a'];const modeColor=n=>V()?lightModes[n]:I[n].color;const specialColor=d=>d==='purity'?(V()?'#39483e':'#ffffff'):(V()?'#65665d':'#bdbdbd');const gold=()=>V()?'#926000':$0;const at=()=>M?modeColor(M):PAL()[Math.floor(A/3)%4];const cr=()=>V()?'#d92648':'#ff4f6d';const bX=()=>V()?'#5f5f5c':'#8a8a88';const aO=a=>{if(aG)try{navigator.vibrate&&navigator.vibrate(a)}catch(_){}};function bO(){
 try{
 if(!bJ){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;bJ=new C()}
 if(bJ.state!=='running'){bJ.resume().catch(()=>{});return null}
@@ -213,8 +290,8 @@ const b=document.createElement('div');b.className='row r'+k;const c=document.cre
 c.innerHTML=a+a;return {row:b,tr:c,dir:k?1:-1,stars:[],half:0,anim:null,dur:0};});const bP=r=>{const t=r.anim&&+r.anim.currentTime;return(!t||!r.dur)?0:(((t%r.dur)+r.dur)%r.dur)/r.dur};function aC(){
 const a=cvs.getBoundingClientRect();for(const r of l){const b=r.tr.getBoundingClientRect();r.x=b.left-a.left;r.y=b.top-a.top;}
 }
-const ag=()=>{const a=vis/ba;for(const r of l)if(r.anim)r.anim.playbackRate=a*((M===6)!==bv?-1:1)};function bw(r,p){
-if(r.anim)r.anim.cancel();r.dur=r.half/ba*1000;const a=r.dir<0?0:-r.half,b=r.dir<0?-r.half:0;r.anim=r.tr.animate([{transform:`translate3d(${a}px,0,0)`},{transform:`translate3d(${b}px,0,0)`}],{duration:r.dur,iterations:Infinity,easing:'linear'});r.anim.currentTime=(p+((M===6||bv)?10000:0))*r.dur;r.anim.playbackRate=vis/ba*(M===6?-1:1);if(!ar)r.anim.pause();}
+const ag=()=>{const a=vis/ba*(celebration>0?0:1);for(const r of l)if(r.anim)r.anim.playbackRate=a*(reverseFlip!==bv?-1:1)};function bw(r,p){
+if(r.anim)r.anim.cancel();r.dur=r.half/ba*1000;const a=r.dir<0?0:-r.half,b=r.dir<0?-r.half:0;r.anim=r.tr.animate([{transform:`translate3d(${a}px,0,0)`},{transform:`translate3d(${b}px,0,0)`}],{duration:r.dur,iterations:Infinity,easing:'linear'});r.anim.currentTime=(p+((reverseFlip||bv)?10000:0))*r.dur;r.anim.playbackRate=vis/ba*(celebration>0?0:1)*(reverseFlip!==bv?-1:1);if(!ar)r.anim.pause();}
 const U=()=>{
 const d=l.map(bP);F=B.clientWidth;aB=B.clientHeight;dpr=Math.min(aG?1.5:2,window.devicePixelRatio||1);cvs.width=Math.max(1,Math.round(F*dpr));cvs.height=Math.max(1,Math.round(aB*dpr));const c=cvs.getBoundingClientRect();sx=cvs.width/(c.width||F||1);sy=cvs.height/(c.height||aB||1);ctx.setTransform(sx,0,0,sy,0,0);fs=parseFloat(getComputedStyle(B).fontSize)||40;const a=l[0].row,b=l[1].row;aM=a.offsetTop+a.offsetHeight*.25;bN=Math.max(24,(b.offsetTop+b.offsetHeight*.75)-aM);bk=Math.min(34,Math.max(24,a.offsetHeight*.34))*(aG?1.3:1);aN=(a.offsetTop+b.offsetTop+b.offsetHeight)/2;y0=a.offsetTop+(a.offsetHeight-fs*.16)/2;y1=b.offsetTop+(b.offsetHeight-fs*.16)/2;l.forEach((r,i)=>{
 const f=r.tr.getBoundingClientRect(), k=r.tr.querySelector('em'), h=getComputedStyle(k);ctx.font=`${h.fontStyle} ${h.fontWeight} ${h.fontSize} ${h.fontFamily}`;ctx.textAlign='left';ctx.textBaseline='alphabetic';const m=ctx.measureText('✦');const j=Number.isFinite(m.actualBoundingBoxAscent)&&Number.isFinite(m.actualBoundingBoxDescent)&&m.actualBoundingBoxAscent+m.actualBoundingBoxDescent>0&&Number.isFinite(m.actualBoundingBoxLeft)&&Number.isFinite(m.actualBoundingBoxRight)&&m.actualBoundingBoxLeft+m.actualBoundingBoxRight>0;const o=document.createRange();o.selectNode(k.lastChild);const e=o.getBoundingClientRect(), p=k.firstElementChild.getBoundingClientRect().top;const q=j?-m.actualBoundingBoxLeft:0,l=j?m.actualBoundingBoxRight:e.width;r.top=j?p-m.actualBoundingBoxAscent-f.top:e.top-f.top;r.bottom=j?p+m.actualBoundingBoxDescent-f.top:e.bottom-f.top;r.center=(r.top+r.bottom)/2;r.half=f.width/2;r.stars=[];for(const n of r.tr.children)if(n.tagName==='EM'||(z>0&&n.tagName==='SPAN')){
@@ -240,24 +317,24 @@ const e=[],g=l[0].stars,h=l[1].stars;for(let i=0;i<g.length;i++){
 }
 e.sort((a,b)=>Number(!!b.kind)-Number(!!a.kind)||a.diff-b.diff);const k=new Set(),m=new Set(),n=[];for(const p of e){if(k.has(p.i)||m.has(p.j))continue;k.add(p.i);m.add(p.j);n.push(p);}
 return n;}
-const aE=()=>Math.max(aG?15:11,bk*(1-Math.min(.35,A*.012)),S*2*.07)*I[M].window*(z>0?1.6:1);function bz(){clearTimeout(aA);B.classList.add('on');bE.classList.remove('show')}
+const aE=()=>Math.max(aG?15:11,Math.max(bk*(1-Math.min(.35,A*.012)),S*2*.07)*precision())*I[M].window*(z>0?1.6:1);function bz(){clearTimeout(aA);B.classList.add('on');bE.classList.remove('show')}
 function an(){
 if(az)return;az=!0;bE.classList.add('show');aA=setTimeout(bz,1300);}
-const Q=()=>(ba+(cP-ba)*Math.pow(ay/bB,.7))*I[M].rate*(1+Math.min(ac,4)*.08)*bG;function cE(d){
-const a=ay;ay=Math.min(bB,ay+d*I[M].gain);S=Q();let r=null;for(const b of bC)if(a<b.streak&&ay>=b.streak&&b.streak<bB){
+const Q=()=>Math.min(400*K,(ba+(cP-ba)*Math.pow(ay/bB,.7))*I[M].rate*(1+Math.min(.52,.08*Math.min(ac,4)+.04*Math.log2(1+Math.max(0,ac-4))))*bG);function cE(d){
+const a=ay;const amount=Math.min(d*I[M].gain,z>0?Math.max(0,2-tapProgress):Infinity);tapProgress+=amount;ay=Math.min(bB,ay+amount*100/target());S=Q();let r=null;for(const b of bC)if(a<b.streak&&ay>=b.streak&&b.streak<bB){
 const c=!H.has(b.id);H.add(b.id);r={label:b.label,isNew:c};}
-if(r){aS.textContent=aq();try{localStorage.setItem(KEY,JSON.stringify([...H]))}catch(_){}}
+if(r){try{localStorage.setItem(KEY,JSON.stringify([...H]))}catch(_){}}
 return r;}
 function X(){
-sc.textContent=T;if(!RM)sc.animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});bar.style.transform=`scaleX(${(.06+(ay/bB)*.94).toFixed(3)})`;}
-const cF=(b,a)=>{if(RM)return;b.animate([{transform:$1},{transform:`translate3d(${-a}px,0,0)`},{transform:`translate3d(${a*.8}px,0,0)`},{transform:`translate3d(${-a*.4}px,0,0)`},{transform:$1}],{duration:320,easing:'ease-out'})};function D(){
- const p=I[M];hud.style.setProperty($3,p.color);aS.textContent=(ac?'✦'+(ac+1)+' · ':'')+(z>0?$4:p.name.toUpperCase());aS.style.color=z>0?$0:p.color;const b=l[1].tr.querySelectorAll('em');b.forEach((c,j)=>{const d=aV(j),a=d==='core'?{color:I[aw].color,glyph:co[aw]}:ax[d];c.classList.toggle('special',!!a);c.style.color=a?a.color:'';c.style.textShadow='';c.lastChild.textContent=a?a.glyph:'✦'});}
+sc.textContent=T;if(!RM)sc.animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});bar.style.transform=`scaleX(${(ay/bB).toFixed(4)})`;hud.querySelector(".meter").setAttribute("aria-valuenow",Math.floor(ay));hud.querySelector(".ss-level").textContent=ac+1;aS.textContent=rank()[0];}
+const cF=(b,a)=>{if(RM)return;b.animate([{transform:$1},{transform:`translate3d(${-a}px,0,0)`},{transform:`translate3d(${a*.8}px,0,0)`},{transform:`translate3d(${-a*.4}px,0,0)`},{transform:$1}],{duration:320,easing:'ease-out'})};let glyphState="";function D(){
+ const p=I[M];hud.style.setProperty($3,modeColor(M));const key=[V(),z>0,bs>=aI,O,aw].join("|");if(key===glyphState)return;glyphState=key;const b=l[1].tr.querySelectorAll('em');b.forEach((c,j)=>{const d=aV(j),a=d==='core'?{color:modeColor(aw),glyph:co[aw]}:ax[d];c.classList.toggle('special',!!a);c.style.color=a?(d==='core'?modeColor(aw):specialColor(d)):'';c.style.textShadow='';c.lastChild.textContent=a?a.glyph:'✦'});}
 function hit(x,y,f,b,c){
- bs++;const d=(bt?2:1)*(z>0?2:1),e=T;if(c){const p=c==='core'?aw:c==='purity'?0:1+Math.floor(Math.random()*6);aJ(p);af();av.push({sp:G(I[p].name.toUpperCase(),I[p].color,19),x:ah(x),y:y-35,t:0,dur:1.3});}
+ bs++;const e=T;if(c){const p=c==='core'?aw:c==='purity'?0:1+Math.floor(Math.random()*6);aJ(p);af();av.push({sp:G(I[p].name.toUpperCase(),modeColor(p),19),x:ah(x),y:y-35,t:0,dur:1.3});}
  
-bI=performance.now()+280;const g=f<=b*.38;if(g){
-A++;hud.style.setProperty($3,aQ[Math.floor(A/3)%4]);T+=Math.round((1+(A/5|0))*I[M].gain)*d;const a=cE(aH);const h=a?(a.isNew?`NEW ${a.label}!`:`${a.label} ×${A}`):(A>=3?`PERFECT ×${A}`:'PERFECT +1');ai(x,y,d>1?'+'+(T-e)+' ✦':h,bt>0?$0:at(),!!a,!0);bl(A-1,!1,A>=5);aO(A%5===0?[12,40,18]:12);}else{
-T+=d;cE(bb);ai(x,y,'+'+(T-e),bt>0?$0:bX(),!1,!1);bl(Math.max(0,A-1),!1,!1);aO(8);}
+const d=(bt?2:1)*(z>0?2:1);bI=performance.now()+280;const g=f<=b*.38;if(g){
+hud.style.setProperty($3,aQ[Math.floor(A/3)%4]);T+=Math.round((1+(A/5|0))*I[M].gain)*d;const a=cE(aH);const h=a&&a.isNew?`NEW ${a.label}! +${T-e}`:A>=3?`PERFECT ×${A} +${T-e}`:`PERFECT +${T-e}`;ai(x,y,h,bt>0?gold():at(),!!a,!0);bl(A-1,!1,A>=5);aO(A%5===0?[12,40,18]:12);}else{
+T+=d;cE(bb);ai(x,y,'+'+(T-e),bt>0?gold():bX(),!1,!1);bl(Math.max(0,A-1),!1,!1);aO(8);}
 if(T>bD){
 if(bD>0&&!cz){cz=!0;av.push({sp:G('NEW BEST ✦',at(),15),x:ah(x),y:y-30,t:-.25,dur:.9})}
 bD=T;try{localStorage.setItem(aR,bD)}catch(_){}
@@ -265,27 +342,29 @@ bD=T;try{localStorage.setItem(aR,bD)}catch(_){}
 }
 function cJ(x,y){
 if(ao>0){bI=performance.now()+280;ai(x,y,'PROTECTED',PAL()[Math.floor(Math.random()*4)],!1,!1);return;}
-bI=performance.now()+450;A=0;hud.style.setProperty($3,I[M].color);ay=Math.max(0,ay-br);S=Q();const b=cr();ad=b;aK=x;Z=.7;am.push({x,y,t:0,dur:.45,c:b,w:2});for(let i=0,n=Math.round(5*q);i<n;i++){const a=Math.random()*6.283,s=50+Math.random()*90;bZ(x,y,Math.cos(a)*s,Math.sin(a)*s,.4,3+Math.random()*2,b,0)}
+bI=performance.now()+450;A=0;hud.style.setProperty($3,modeColor(M));ay=Math.max(0,ay-br*100/target());S=Q();const b=cr();ad=b;aK=x;Z=.7;am.push({x,y,t:0,dur:.45,c:b,w:2});for(let i=0,n=Math.round(5*q);i<n;i++){const a=Math.random()*6.283,s=50+Math.random()*90;bZ(x,y,Math.cos(a)*s,Math.sin(a)*s,.4,3+Math.random()*2,b,0)}
 av.push({sp:G('off-beat',b,16),x:ah(x),y,t:0,dur:.7});cF(hud,7);for(const r of l)cF(r.row,6);bl(0,!0);aO(35);X();E();}
 function bo(){
 const a=bO();if(!a)return;try{const t=a.currentTime;[0,2,4,5,7].forEach((n,i)=>{aW(a,'sine',bg[n],t+i*.09,.06,.5);aW(a,'sine',bg[n]*2,t+i*.09,.02,.6)})}catch(_){}
 }
+function celebrateBurst(wave){const P=PAL(),n=Math.round((RM?12:wave?32:80)*q);for(let i=0;i<n;i++){const side=i%2?1:-1,x=F*(side>0?.80:.20),y=aN+(Math.random()-.5)*Math.min(45,bN*.6),a=-Math.PI*(.12+Math.random()*.76),e=130+Math.random()*230;bZ(x,y,Math.cos(a)*e,Math.sin(a)*e-25,1.8+Math.random()*.8,4+Math.random()*6,P[i%4],1);}}
 function ca(){
 const P=PAL(),f=be(),b=ac===0;H.add('eternal');aS.textContent=aq();try{localStorage.setItem(KEY,JSON.stringify([...H]))}catch(_){}
 for(let i=0;i<6;i++){const x=F*(.08+i*.168),c=P[i%4];aF.push({x,t:-i*.07,dur:.7,c});am.push({x,y:aN,t:-i*.07,dur:.8,c,w:3})}
-for(let i=0,n=Math.round(40*q);i<n;i++){const a=-Math.PI*(.1+Math.random()*.8),e=160+Math.random()*320;bZ(F*.5,aN,Math.cos(a)*e,Math.sin(a)*e-40,1+Math.random()*.6,5+Math.random()*6,P[i%4],1)}
-ad=P[0];aK=F*.5;Z=1;av.push({sp:G('✦ SYNCED ✦',P[0],26),x:ah(F*.5),y:aN-6,t:0,dur:1.6});bo();aO([20,40,20,40,60]);if(b)dispatchEvent(new Event('starsync'));ac++;bv=!1;bG=1;J=0;aJ(0);if(z>0){z=0;bd(!1);}af();const d=B.querySelector('.win');d.querySelector('span').textContent=b?'✦ ETERNAL! Synced — let’s build something together':'✦ '+f+' · Ascension '+ac+' complete';d.querySelector('a').textContent=b?'Let’s sync →':'Continue →';d.querySelector('a').onclick=(a)=>{a.preventDefault();B.classList.remove('won');if(b){const h=document.querySelector('#contact h2');if(h){h.classList.add('in');h.setAttribute('tabindex','-1');h.focus({preventScroll:!0});window.scrollTo({top:Math.max(0,scrollY+h.getBoundingClientRect().top-(document.querySelector('nav')?.getBoundingClientRect().height||0)-20),behavior:RM?'instant':'smooth'});}}};B.classList.add('won');clearTimeout(ce);ce=setTimeout(()=>B.classList.remove('won'),7000);ay=0;S=Q();A=0;E();hud.style.setProperty($3,$8);X();}
+celebrateBurst(0);
+ad=P[0];aK=F*.5;Z=1;bo();aO([20,40,20,40,60]);if(b)dispatchEvent(new Event('starsync'));const previous=rank()[0];ac++;bv=!1;bG=1;J=0;reverseAfter=12+Math.random()*12;aJ(0);if(z>0){z=0;meteorCooldown=25;bd(!1);}af();ay=0;S=Q();A=0;E();X();const next=rank()[0],d=B.querySelector('.ss-celebration');d.querySelector('small').textContent=next!==previous?'✦ NEW RANK · '+next:'✦ '+previous;d.querySelector('strong').textContent='ASCENSION '+ac;d.querySelector('span').textContent='COMPLETE';celebration=1;celebrationAge=0;celebrationBurst=0;B.classList.add('celebrating');ag();}
+
 function bU(){
-if(B.classList.contains('won')||performance.now()<bI)return 'cool';const a=aE();aC();const b=Y(l[0].x,l[1].x,a);if(!b.length)return 'miss';let c=!1;for(const p of b){const d=!c?p.kind:'';if(d)c=!0;hit(p.x,aN,p.diff,a,d);}
-if(bs>=aT&&z<=0){z=8;aT=bs+35+Math.floor(Math.random()*25);bd(!0);av.push({sp:G($4,$0,22),x:ah(b[0].x),y:aN-45,t:0,dur:2});bo();}
+if(celebration>0){if(celebrationAge>=1.5){celebration=0;B.classList.remove('celebrating');bI=performance.now()+220;ag();cu();}return 'cool';}if(performance.now()<bI)return 'cool';const a=aE();aC();const b=Y(l[0].x,l[1].x,a);if(!b.length)return 'miss';tapProgress=0;if(b.some(p=>p.diff<=a*.38))A++;const normal=z<=0;let c=!1;for(const p of b){const d=!c?p.kind:'';if(d)c=!0;hit(p.x,aN,p.diff,a,d);}
+if(normal&&meteorCooldown<=0)meteorTaps++;if(normal&&meteorCooldown<=0&&meteorTaps>=aT&&ay<bB){z=8;meteorTaps=0;aT=45+Math.floor(Math.random()*31);bd(!0);av.push({sp:G($4,gold(),22),x:ah(b[0].x),y:aN-45,t:0,dur:2});bo();}
 X();D();if(ay>=bB){ca();D();}E();return 'hit';}
-function bW(){on=!0;S=Q();D();(window.requestIdleCallback||setTimeout)(cW);an();bl(0,!1);X();cu()}
+new MutationObserver(()=>{if(on)D();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});function bW(){on=!0;S=Q();D();(window.requestIdleCallback||setTimeout)(cW);an();bl(0,!1);X();cu()}
 function cl(x,y){if(!on)return bW();if(bU()==='miss')cJ(x,y)}
 B.addEventListener('pointerdown',e=>{
 if(e.target.closest&&e.target.closest('.win'))return;if(e.pointerType==='mouse'){if(e.button===0)cl(e.offsetX,e.offsetY);return}
-bK={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,ox:e.offsetX,oy:e.offsetY,s:0};if(on){const s=bU();bK.s=s==='hit'?1:s==='miss'?2:0}
+bK={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,ox:e.offsetX,oy:e.offsetY,s:0};
 },{passive:!0});B.addEventListener('pointerup',e=>{
-bO();const d=bK;bK=null;if(!d||e.pointerType==='mouse'||d.id!==e.pointerId||d.s===1)return;if(Math.abs(e.clientX-d.x)>12||Math.abs(e.clientY-d.y)>12||e.timeStamp-d.t>450)return;if(!on)return bW();if(d.s===2&&performance.now()>=bI)cJ(d.ox,d.oy);},{passive:!0});B.addEventListener('pointercancel',()=>{bK=null},{passive:!0});B.addEventListener('contextmenu',e=>e.preventDefault());B.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();cl(F*.5,aN)}});const N=200,px=new Float32Array(N),py=new Float32Array(N),pvx=new Float32Array(N),pvy=new Float32Array(N),
+bO();const d=bK;bK=null;if(!d||e.pointerType==='mouse'||d.id!==e.pointerId||d.s===1)return;if(Math.abs(e.clientX-d.x)>12||Math.abs(e.clientY-d.y)>12||e.timeStamp-d.t>450)return;cl(d.ox,d.oy);},{passive:!0});B.addEventListener('pointercancel',()=>{bK=null},{passive:!0});B.addEventListener('contextmenu',e=>e.preventDefault());B.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)cl(F*.5,aN)}});const N=200,px=new Float32Array(N),py=new Float32Array(N),pvx=new Float32Array(N),pvy=new Float32Array(N),
 pt=new Float32Array(N),pd=new Float32Array(N),ps=new Float32Array(N),pk=new Uint8Array(N),pc=new Array(N);const aF=[],am=[],av=[];const ah=x=>Math.max(70,Math.min(F-70,x));function bZ(x,y,b,d,a,e,c,f){
 const i=pn=(pn+1)%N;px[i]=x;py[i]=y;pvx[i]=b;pvy[i]=d;pt[i]=0;pd[i]=a;ps[i]=e;pc[i]=c;pk[i]=f;aL=Math.max(aL,performance.now()+a*1000+60);}
 const bq={},cm={};function aj(a){
@@ -308,7 +387,7 @@ function da(o){
 const L=V(),E=L?$6:'lighter',f=performance.now(),g=L?.55:1;aC();const G=l[0].x,H=l[1].x,j=aE(),M=j*2.6;const B=l[0].y+l[0].center,C=l[1].y+l[1].center;bS(G,H);const D=BP.best<M,O=q>.6&&A>=2;if(!D&&!O&&!aF.length&&!am.length&&!av.length&&Z<=0&&f>=aL){
 if(cq){ctx.clearRect(0,0,F,aB);cq=!1}
 return;}
-ctx.clearRect(0,0,F,aB);cq=!0;const n=bt>0||z>0?$0:ao>0?PAL()[Math.floor(f/150)%4]:at();ctx.globalCompositeOperation=E;if(Z>0){
+ctx.clearRect(0,0,F,aB);cq=!0;const n=bt>0||z>0?gold():ao>0?PAL()[Math.floor(f/150)%4]:at();ctx.globalCompositeOperation=E;if(Z>0){
 const R=Math.max(120,Math.min(F*.6,aB*.8));ctx.globalAlpha=Math.min(1,Z)*.5*g;ctx.drawImage(aj(ad),aK-R,aN-R,R*2,R*2);Z-=o*3.2;}
 if(O){
 const e=fs*.85,S=Math.min(.5,.14+A*.02)*g,T=aj(n);ctx.globalAlpha=S;for(let k=0;k<2;k++){
@@ -320,7 +399,7 @@ const k=1-BP.best/M,u=fs*(.7+k*.6),P=aj(n);ctx.globalAlpha=k*.75*g;ctx.strokeSty
 }
 if(BP.best<=j){
  for(const p of Y(G,H,j)){
-  if(p.a===BP.a&&p.d===BP.d)continue;const c=p.kind==='core'?I[aw].color:ax[p.kind]?.color||n;ctx.globalAlpha=.6*g;ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.a,l[0].y+l[0].bottom);ctx.lineTo(p.d,l[1].y+l[1].top);ctx.stroke();const v=fs*.85,Q=aj(c);ctx.drawImage(Q,p.a-v,B-v,v*2,v*2);ctx.drawImage(Q,p.d-v,C-v,v*2,v*2);}
+  if(p.a===BP.a&&p.d===BP.d)continue;const c=p.kind==='core'?modeColor(aw):(p.kind?specialColor(p.kind):n);ctx.globalAlpha=.6*g;ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.a,l[0].y+l[0].bottom);ctx.lineTo(p.d,l[1].y+l[1].top);ctx.stroke();const v=fs*.85,Q=aj(c);ctx.drawImage(Q,p.a-v,B-v,v*2,v*2);ctx.drawImage(Q,p.d-v,C-v,v*2,v*2);}
 }
 for(let i=aF.length-1;i>=0;i--){
 const b=aF[i];b.t+=o;if(b.t<0)continue;const p=b.t/b.dur;if(p>=1){aF.splice(i,1);continue}
@@ -330,7 +409,7 @@ const r=am[i];r.t+=o;if(r.t<0)continue;const p=r.t/r.dur;if(p>=1){am.splice(i,1)
 ctx.globalAlpha=(1-p)*.9*g;ctx.strokeStyle=r.c;ctx.lineWidth=r.w*(1-p*.5);ctx.beginPath();ctx.arc(r.x,r.y,8+(1-Math.pow(1-p,3))*fs*2.4,0,6.283);ctx.stroke();}
 if(f<aL){
 for(let i=0;i<N;i++){
-if(pt[i]>=pd[i])continue;pt[i]+=o;const p=pt[i]/pd[i];if(p>=1)continue;pvx[i]*=.94;pvy[i]=pvy[i]*.94+(pk[i]===1?180*o:0);px[i]+=pvx[i]*o;py[i]+=pvy[i]*o;const s=ps[i]*(1-p*.6);ctx.globalAlpha=(1-p)*g;ctx.drawImage(pk[i]===1?au(pc[i]):aj(pc[i]),px[i]-s,py[i]-s,s*2,s*2);}
+if(pt[i]>=pd[i])continue;pt[i]+=o;const p=pt[i]/pd[i];if(p>=1)continue;pvx[i]*=.94;pvy[i]=pvy[i]*.94+(pk[i]===1?180*o:0);px[i]+=pvx[i]*o;py[i]+=pvy[i]*o;const s=ps[i]*(1-p*.6);ctx.globalAlpha=(1-p)*(celebration>0&&pk[i]===1?1:g);ctx.drawImage(pk[i]===1?au(pc[i]):aj(pc[i]),px[i]-s,py[i]-s,s*2,s*2);}
 }
 ctx.globalCompositeOperation=$6;for(let i=av.length-1;i>=0;i--){
 const m=av[i];m.t+=o;if(m.t<0)continue;const p=m.t/m.dur;if(p>=1){av.splice(i,1);continue}
@@ -339,7 +418,7 @@ ctx.setTransform(sx,0,0,sy,0,0);ctx.globalAlpha=1;}
 function ch(t){
 raf=0;if(!ar||document.hidden)return;const a=Math.min((t-cp)/1000||.016,.05);cp=t;bM+=(a-bM)*.06;if(q>.5&&bM>.027){if(++cf>40)q=.5}else cf=0;   // weak device? quietly use fewer particles
 if(vis!==S){vis+=(S-vis)*(1-Math.exp(-a*cn));if(Math.abs(vis-S)<.3)vis=S;ag()}
-aU(a);da(a);raf=requestAnimationFrame(ch);}
+aU(a);da(a);if(celebration>0&&celebrationAge>=4.5&&t>=aL&&!aF.length&&!am.length&&!av.length&&Z<=0){ctx.clearRect(0,0,F,aB);cq=!1;return;}raf=requestAnimationFrame(ch);}
 })();</script>
 <template id="sync-editorial">
 <article data-id="p_purr"><p data-part="overview">Purrple Sky is a clicker game. A tap has to feel connected to what happens next, even on a small screen.</p><p data-part="insight">Try imagining the same game with half a second between every tap and its response. The rules haven’t changed, but the game would feel completely different.</p><p data-part="build">The game uses JavaScript for the interaction and responsive CSS for the layout.</p><p data-part="outcome">I don’t have player numbers or performance data for Purrple Sky.</p></article><article data-id="p_sgh"><p data-part="overview">SGH Animation breaks a greenhouse build into steps you can follow with your eyes.</p><p data-part="insight">Imagine describing where two parts fit together over the phone. A few seconds of motion can show both the angle and the order in one go.</p><p data-part="build">The animation shows the greenhouse coming together step by step. Haytham hasn’t listed the animation software here.</p><p data-part="outcome">The aim was to make assembly easier to follow. I don’t have feedback from people who used it.</p></article><article data-id="p_res"><p data-part="overview">Residens Arkitekt takes an architecture studio’s identity from the logo all the way through its website.</p><p data-part="insight">Cover the logo. Could you still recognize the studio from the layout and the way the work is presented? That’s the test I’d use here.</p><p data-part="build">Haytham worked on the visual identity, logo and the full UI and UX. I don’t have details on the site’s code.</p><p data-part="outcome">I can show you the design, but I don’t have figures for enquiries or usability after launch.</p></article><article data-id="p_match"><p data-part="overview">Matchin is a social planner. The interesting question is how quickly someone can go from signing up to making a plan with friends.</p><p data-part="insight">The project reports a 40% lift in onboarding and engagement after the redesign. I’d ask how the team defined an engaged user and what they compared against.</p><p data-part="build">Haytham refined the onboarding flow in a responsive web app. I don’t have the exact tech stack.</p><p data-part="outcome">Matchin reports a 40% lift in onboarding and engagement. I’d want to see the baseline and how the team measured it before drawing a wider conclusion.</p></article><article data-id="p_egg"><p data-part="overview">The Egg uses motion and responsive design to tell a story. Think of the screen as a page that can control the pace at which you read.</p><p data-part="insight">I’d watch where your eye goes just before the scene changes. If you’re already looking at the next important detail, the motion is doing its job.</p><p data-part="build">It brings together animation, storytelling and responsive web design. I don’t have a list of the libraries used.</p><p data-part="outcome">I don’t have completion rates or audience feedback for The Egg.</p></article><article data-id="p_mars"><p data-part="overview">Mars Bot is a chatbot prototype. Here, writing the conversation is part of designing the interface.</p><p data-part="insight">I’d try asking the same question three different ways, then deliberately misunderstand the answer. How well can the conversation recover? That’s a test I’d run beyond the reported usability scores.</p><p data-part="build">Mars Bot uses natural language processing. Haytham hasn’t named the model or training data here.</p><p data-part="outcome">It scored well in usability testing. I don’t have the exact score or the test setup.</p></article><article data-id="p_mag"><p data-part="overview">Skapa Stilen is a magazine about what people can do with a greenhouse once they have one.</p><p data-part="insight">I’d look for an idea a reader could try that weekend. That’s a useful way to judge a product magazine.</p><p data-part="build">Haytham used editorial design to turn greenhouse advice into a product magazine. I don’t know which software he used.</p><p data-part="outcome">I don’t have readership or sales figures for the magazine.</p></article><article data-id="p_rise"><p data-part="overview">Rise of The Beast has two jobs as a poster. Get someone excited about an event and help them find it.</p><p data-part="insight">Give the poster a three-second glance. Can you remember both the event and where to go?</p><p data-part="build">It’s an event poster. I don’t know which tools Haytham used to produce it.</p><p data-part="outcome">I don’t have attendance figures or a way to tie them to the poster.</p></article><article data-id="p_bis"><p data-part="overview">The Bisnode event identity had to work on a web banner and a printed roll-up.</p><p data-part="insight">A banner is seen up close and a roll-up from across a room. I’d look at what stays recognizable as the scale changes.</p><p data-part="build">The design spans a web banner and a printed roll-up. I don’t know which software Haytham used.</p><p data-part="outcome">I don’t have event or engagement figures for Bisnode.</p></article><article data-id="p_covid"><p data-part="overview">The COVID-19 campaign carries one visual identity across posters, digital ads and social posts.</p><p data-part="insight">I’d compare the smallest social post with the largest poster. Which detail tells you they belong together?</p><p data-part="build">It brings the same visual identity to posters, digital ads and social content. I don’t know which production tools the team used.</p><p data-part="outcome">I don’t have figures for how many people the campaign reached.</p></article><article data-id="p_pop"><p data-part="overview">Pop Elephant plays with bold colour and shifting viewpoints in a pop-art animation.</p><p data-part="insight">Watch what happens to the silhouette as the angle changes. How little of the shape do you need to recognize the elephant?</p><p data-part="build">It uses pop-art animation and shifts in perspective. I don’t know which animation tools Haytham used.</p><p data-part="outcome">This is a visual experiment. I don’t have audience data for it.</p></article><article data-id="web"><p data-part="overview">Web engineering — HTML, CSS, JavaScript, PHP, Git, Responsive design. Responsive websites, interactive interfaces, custom PHP-backed functionality, forms, dashboards and lightweight web applications.</p><p data-part="method">Define the user journey; prototype the interface; implement, version with Git, test accessibility and performance.</p><p data-part="measure">Core Web Vitals, task completion, error rates and conversion.</p><p data-part="scope">Hosting, databases, security and integrations need to be scoped for the actual product.</p></article><article data-id="cms"><p data-part="overview">Content platforms — WordPress, PHP, HTML, CSS, JavaScript, Git. Editable websites, structured content, custom themes, content workflows and practical site improvements.</p><p data-part="method">Model the content, design reusable page templates, implement and validate the editor experience.</p><p data-part="measure">Publishing effort, accessibility, organic visibility and site speed.</p><p data-part="scope">Plugin licensing, hosting, migration and maintenance need review.</p></article><article data-id="commerce"><p data-part="overview">E-commerce — Shopify, HTML, CSS, JavaScript, UI/UX, GA4, A/B Testing. Online stores, product discovery, merchandising, storefront improvements and conversion-focused customer journeys.</p><p data-part="method">Map discovery to checkout; improve mobile storefronts; measure drop-offs; prioritize experiments.</p><p data-part="measure">Add-to-cart rate, checkout completion, conversion rate and revenue per visit.</p><p data-part="scope">Payments, stock, logistics and checkout customization depend on the platform and business.</p></article><article data-id="design"><p data-part="overview">Product &amp; experience design — UI/UX, Responsive design, Figma, Adobe, HTML, CSS. User journeys, wireframes, clickable prototypes, responsive interfaces, component systems and usability improvements.</p><p data-part="method">Research the audience; map tasks; prototype; test with users; refine and hand off to development.</p><p data-part="measure">Task completion, usability feedback, onboarding completion and accessibility.</p><p data-part="scope">Research findings and outcomes need real user validation.</p></article><article data-id="brand"><p data-part="overview">Visual identity &amp; content — Adobe, Figma, UI/UX, Meta Business Suite. Brand identities, campaign visuals, social assets, digital and print materials, and consistent creative systems.</p><p data-part="method">Clarify positioning and audience; develop a visual direction; build reusable assets; validate across channels.</p><p data-part="measure">Brand consistency, creative engagement and campaign response.</p><p data-part="scope">Specific deliverables, rights and production needs should be agreed.</p></article><article data-id="insight"><p data-part="overview">Analytics &amp; optimization — GA4, Microsoft Clarity, A/B Testing, Bing Webmaster Tools, JavaScript. Event measurement plans, funnel analysis, behavioral diagnostics, conversion experiments and performance reporting.</p><p data-part="method">Define KPIs; instrument consent-aware events; inspect funnels and interaction patterns; test one hypothesis at a time.</p><p data-part="measure">Event quality, conversion, engagement and experiment lift with uncertainty.</p><p data-part="scope">Consent, tracking access, traffic volume and attribution limitations matter; no lift is guaranteed.</p></article><article data-id="growth"><p data-part="overview">Acquisition &amp; digital growth — Google Ads, Meta Business Suite, Bing Webmaster Tools, GA4, A/B Testing, UI/UX. Search visibility improvements, paid acquisition campaigns, landing-page strategies, social publishing and performance optimization.</p><p data-part="method">Align audience, offer and creative; fix search issues; connect campaigns to measurement; iterate landing pages.</p><p data-part="measure">Qualified leads, cost per acquisition, search visibility and return on ad spend where measurable.</p><p data-part="scope">Ad budgets, account access, competition and conversion data affect results.</p></article><article data-id="ops"><p data-part="overview">Digital operations — Microsoft 365, Git, WordPress, GA4. Structured documentation, collaborative workflows, reporting routines and practical digital process improvements.</p><p data-part="method">Map the current process; organize ownership and information; automate only where justified; document handoffs.</p><p data-part="measure">Time saved, fewer handoff errors and clearer reporting.</p><p data-part="scope">Access, data governance and any advanced automation integrations need confirmation.</p></article><article data-id="ai"><p data-part="overview">Applied AI &amp; intelligent interfaces — JavaScript, HTML, CSS, UI/UX, Git. Local intelligent interfaces, contextual search, guided assistants, adaptive portfolios and AI-assisted workflow prototypes.</p><p data-part="method">Define the task and privacy boundary; combine structured knowledge, language classification and controlled actions; test failures and refine.</p><p data-part="measure">Intent accuracy on unseen inputs, successful tasks, latency, privacy and safe fallback.</p><p data-part="scope">SYNC demonstrates bounded local rule-based language processing and retrieval, not broad generative AI or superintelligence. External models and integrations require separate scoping.</p></article>
